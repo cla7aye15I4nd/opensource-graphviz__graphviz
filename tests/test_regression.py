@@ -6189,7 +6189,7 @@ def test_2722():
 
     # The SHA1 digest of ../lib/cdt/cdt.h. This should be updated whenever you update
     # ../lib/cdt/cdt.h.
-    reference = "43c41531381ed1cec4259a08a80dd69b53189100"
+    reference = "aa6e748c9166d2d7eb404fd1fe24bafb970a887b"
 
     # read in the current cdt.h, accounting for Windows vs Unix line ending differences
     cdt_h = Path(__file__).absolute().parents[1] / "lib/cdt/cdt.h"

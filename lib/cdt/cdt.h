@@ -21,7 +21,7 @@ extern "C" {
 **      Written by Kiem-Phong Vo
 */
 
-#define CDT_VERSION 20241216L
+#define CDT_VERSION 20261206L
 
 #include <stddef.h> /* size_t */
 #include <string.h>
@@ -133,7 +133,6 @@ typedef struct {
 #define DT_LAST 0000400    /* get last object			*/
 #define DT_MATCH 0001000   /* find object matching key		*/
 #define DT_VSEARCH 0002000 /* search using internal representation	*/
-#define DT_DETACH 0010000  /* detach an object from the dictionary	*/
 
 CDT_API extern Dtmethod_t *Dtset;  ///< set with unique elements
 CDT_API extern Dtmethod_t *Dtoset; ///< ordered set (self-adjusting tree)
@@ -185,7 +184,6 @@ CDT_API unsigned int dtstrhash(void *, int);
 #define dtmatch(d, o) (*(_DT(d)->searchf))((d), (void *)(o), DT_MATCH)
 #define dtinsert(d, o) (*(_DT(d)->searchf))((d), (void *)(o), DT_INSERT)
 #define dtdelete(d, o) (*(_DT(d)->searchf))((d), (void *)(o), DT_DELETE)
-#define dtdetach(d, o) (*(_DT(d)->searchf))((d), (void *)(o), DT_DETACH)
 #define dtclear(d) (*(_DT(d)->searchf))((d), (void *)(0), DT_CLEAR)
 
 /**

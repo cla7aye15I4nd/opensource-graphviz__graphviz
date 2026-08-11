@@ -13,6 +13,8 @@ and this project adheres to
   that buffer. Previously it returned its input when no quoting was needed, and
   a string literal for an empty input, so a caller that released the input
   before using the result read freed memory. #2876
+- **Breaking**: The libcdt `dtdetach` macro and `DT_DETACH` constant have been
+  removed.
 
 ### Fixed
 

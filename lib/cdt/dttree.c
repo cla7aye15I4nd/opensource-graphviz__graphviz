@@ -64,7 +64,7 @@ static void* dttree(Dt_t* dt, void* obj, int type)
 	l = r = &link;
 
 	/* allow apps to delete an object "actually" in the dictionary */
-	if(dt->meth->type == DT_OBAG && (type&(DT_DELETE|DT_DETACH)) )
+	if (dt->meth->type == DT_OBAG && (type & DT_DELETE))
 	{	key = _DTKEY(obj,ky,sz);
 		for(o = dtsearch(dt,obj); o; o = dtnext(dt,o) )
 		{	k = _DTKEY(o,ky,sz);
@@ -208,7 +208,7 @@ static void* dttree(Dt_t* dt, void* obj, int type)
 			}
 			else	goto no_root;
 		}
-		else if(type&(DT_DELETE|DT_DETACH))
+		else if(type & DT_DELETE)
 		{	/* taking an object out of the dictionary */
 		dt_delete:
 			obj = _DTOBJ(root,lk);
