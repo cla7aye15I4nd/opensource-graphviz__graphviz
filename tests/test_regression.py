@@ -5726,7 +5726,6 @@ def test_2643():
 
 
 @pytest.mark.slow  # ~13min
-@pytest.mark.xfail(raises=subprocess.CalledProcessError, reason="FIXME")
 def test_2646():
     """
     Graphviz should not crash when processing this large graph
@@ -5741,7 +5740,6 @@ def test_2646():
     dot("pdf", input)
 
 
-@pytest.mark.xfail(raises=subprocess.CalledProcessError, reason="FIXME")
 def test_2646_1():
     """
     It was observed that `test_2646` could crash early on when minor changes subtly
