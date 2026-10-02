@@ -573,9 +573,7 @@ subtree_t *STextractmin(STheap_t *heap)
     return rv;
 }
 
-static
-void tree_adjust(Agnode_t *v, Agnode_t *from, int delta)
-{
+static void tree_adjust(Agnode_t *v, int delta) {
   typedef struct {
     Agnode_t *v;
     Agnode_t *from;
@@ -636,12 +634,12 @@ subtree_t *merge_trees(network_simplex_ctx_t *ctx, Agedge_t *e)   /* entering tr
   if (!on_heap(t0)) { // move t0
     const int delta = SLACK(e);
     if (delta != 0)
-      tree_adjust(t0->rep,NULL,delta);
+      tree_adjust(t0->rep, delta);
   }
   else {  // move t1
     const int delta = -SLACK(e);
     if (delta != 0)
-      tree_adjust(t1->rep,NULL,delta);
+      tree_adjust(t1->rep, delta);
   }
   if (add_tree_edge(ctx, e) != 0) {
     return NULL;
