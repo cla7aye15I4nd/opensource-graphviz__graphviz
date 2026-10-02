@@ -40,6 +40,26 @@ static inline bool sadd_overflow(int a, int b, int *res) {
   return false;
 }
 
+/// add two integers, clamping to lower and upper type bounds
+///
+/// @param a Operand 1
+/// @param b Operand 2
+/// @return The sum `a + b`, or `INT_MAX`/`INT_MIN` on overflow/underflow
+static inline int sadd_saturate(int a, int b) {
+
+  // overflow?
+  if (b > 0 && INT_MAX - b < a) {
+    return INT_MAX;
+  }
+
+  // underflow?
+  if (b < 0 && INT_MIN - b > a) {
+    return INT_MIN;
+  }
+
+  return a + b;
+}
+
 /// add two sizes, checking for overflow
 ///
 /// @param a Operand 1

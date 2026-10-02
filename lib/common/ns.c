@@ -577,7 +577,7 @@ static
 void tree_adjust(Agnode_t *v, Agnode_t *from, int delta)
 {
     Agedge_t *e;
-    ND_rank(v) += delta;
+    ND_rank(v) = sadd_saturate(ND_rank(v), delta);
     for (int i = 0; (e = ND_tree_in(v).list[i]); i++) {
       Agnode_t *const w = agtail(e);
       if (w != from)
