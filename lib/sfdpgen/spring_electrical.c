@@ -386,7 +386,7 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
   /* a version that does vertex moves in one go, instead of one at a time, use for debugging the fast version. Quadtree is not used. */
   /* x is a point to a 1D array, x[i*dim+j] gives the coordinate of the i-th node at dimension j.  */
   SparseMatrix A = A0;
-  int i, j, k;
+  int j, k;
   double p = ctrl->p, K = ctrl->K, CRK, maxiter = ctrl->maxiter, step = ctrl->step, KP;
   int *ia = NULL, *ja = NULL;
   double *f = NULL, dist, F, Fnorm = 0, Fnorm0;
@@ -419,7 +419,7 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
 
   if (ctrl->random_start){
     srand(ctrl->random_seed);
-    for (i = 0; i < dim*n; i++) x[i] = drand();
+    for (int i = 0; i < dim*n; i++) x[i] = drand();
   }
   if (K < 0){
     ctrl->K = K = average_edge_length(A, dim, x);
@@ -430,7 +430,7 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
 
   f = gv_calloc(dim, sizeof(double));
   do {
-    for (i = 0; i < dim*n; i++) force[i] = 0;
+    for (int i = 0; i < dim*n; i++) force[i] = 0;
 
     iter++;
     Fnorm0 = Fnorm;
@@ -441,7 +441,7 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
 #endif
 
 
-    for (i = 0; i < n; i++){
+    for (int i = 0; i < n; i++){
       for (k = 0; k < dim; k++) f[k] = 0.;
      /* repulsive force K^(1 - p)/||x_i-x_j||^(1 - p) (x_i - x_j) */
       for (j = 0; j < n; j++){
@@ -456,7 +456,7 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
 
 
 
-    for (i = 0; i < n; i++){
+    for (int i = 0; i < n; i++){
       for (k = 0; k < dim; k++) f[k] = 0.;
       /* attractive force   C^((2-p)/3) ||x_i-x_j||/K * (x_j - x_i) */
       for (j = ia[i]; j < ia[i+1]; j++){
@@ -471,7 +471,7 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
 
 
 
-    for (i = 0; i < n; i++){
+    for (int i = 0; i < n; i++){
      /* normalize force */
       for (k = 0; k < dim; k++) f[k] = force[i*dim+k];
 
