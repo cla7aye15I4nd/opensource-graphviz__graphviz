@@ -386,7 +386,6 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
   /* a version that does vertex moves in one go, instead of one at a time, use for debugging the fast version. Quadtree is not used. */
   /* x is a point to a 1D array, x[i*dim+j] gives the coordinate of the i-th node at dimension j.  */
   SparseMatrix A = A0;
-  int k;
   double p = ctrl->p, K = ctrl->K, CRK, maxiter = ctrl->maxiter, step = ctrl->step, KP;
   int *ia = NULL, *ja = NULL;
   double *f = NULL, dist, F, Fnorm = 0, Fnorm0;
@@ -442,47 +441,47 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
 
 
     for (int i = 0; i < n; i++){
-      for (k = 0; k < dim; k++) f[k] = 0.;
+      for (int k = 0; k < dim; k++) f[k] = 0.;
      /* repulsive force K^(1 - p)/||x_i-x_j||^(1 - p) (x_i - x_j) */
       for (int j = 0; j < n; j++){
 	if (j == i) continue;
 	dist = distance_cropped(x, dim, i, j);
-	for (k = 0; k < dim; k++){
+	for (int k = 0; k < dim; k++){
 	  f[k] += KP*(x[i*dim+k] - x[j*dim+k])/pow(dist, 1.- p);
 	}
       }
-      for (k = 0; k < dim; k++) force[i*dim+k] += f[k];
+      for (int k = 0; k < dim; k++) force[i*dim+k] += f[k];
     }
 
 
 
     for (int i = 0; i < n; i++){
-      for (k = 0; k < dim; k++) f[k] = 0.;
+      for (int k = 0; k < dim; k++) f[k] = 0.;
       /* attractive force   C^((2-p)/3) ||x_i-x_j||/K * (x_j - x_i) */
       for (int j = ia[i]; j < ia[i+1]; j++){
 	if (ja[j] == i) continue;
 	dist = distance(x, dim, i, ja[j]);
-	for (k = 0; k < dim; k++){
+	for (int k = 0; k < dim; k++){
 	  f[k] -= CRK*(x[i*dim+k] - x[ja[j]*dim+k])*dist;
 	}
       }
-      for (k = 0; k < dim; k++) force[i*dim+k] += f[k];
+      for (int k = 0; k < dim; k++) force[i*dim+k] += f[k];
     }
 
 
 
     for (int i = 0; i < n; i++){
      /* normalize force */
-      for (k = 0; k < dim; k++) f[k] = force[i*dim+k];
+      for (int k = 0; k < dim; k++) f[k] = force[i*dim+k];
 
       F = 0.;
-      for (k = 0; k < dim; k++) F += f[k]*f[k];
+      for (int k = 0; k < dim; k++) F += f[k]*f[k];
       F = sqrt(F);
       Fnorm += F;
 
-      if (F > 0) for (k = 0; k < dim; k++) f[k] /= F;
+      if (F > 0) for (int k = 0; k < dim; k++) f[k] /= F;
 
-      for (k = 0; k < dim; k++) x[i*dim+k] += step*f[k];
+      for (int k = 0; k < dim; k++) x[i*dim+k] += step*f[k];
 
     }/* done vertex i */
 
