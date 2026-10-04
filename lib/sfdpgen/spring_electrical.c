@@ -386,7 +386,6 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
   /* a version that does vertex moves in one go, instead of one at a time, use for debugging the fast version. Quadtree is not used. */
   /* x is a point to a 1D array, x[i*dim+j] gives the coordinate of the i-th node at dimension j.  */
   SparseMatrix A = A0;
-  int n;
   int i, j, k;
   double p = ctrl->p, K = ctrl->K, CRK, maxiter = ctrl->maxiter, step = ctrl->step, KP;
   int *ia = NULL, *ja = NULL;
@@ -404,7 +403,7 @@ static void spring_electrical_embedding_slow(int dim, SparseMatrix A0,
   if (!A || maxiter <= 0) return;
 
   const size_t m = A->m;
-  n = A->n;
+  const int n = A->n;
   if (n <= 0 || dim <= 0) return;
   force = gv_calloc(n *dim, sizeof(double));
 
