@@ -756,7 +756,7 @@ static void get_polygon_solids(int nt, SparseMatrix E, size_t ncomps,
 	ecur = neighbor(head, 0, edim, elist);
 	if (same_edge(ecur, elast, edge_table)){
 	  ecur = neighbor(head, 1, edim, elist);
-	};
+	}
 
 	if (DEBUG_CYCLE) fprintf(stderr, "forwarding now from edge %d = {%d, %d}, try to reach vtx %d, first edge from voro = %d\n",
 				 ehead, edge_head(ehead), edge_tail(ehead), tail, ecur);
