@@ -56,8 +56,7 @@ void Multilevel_delete(Multilevel grid){
 }
 
 static void maximal_independent_edge_set_heavest_edge_pernode_supernodes_first(SparseMatrix A, int **cluster, int **clusterp, int *ncluster){
-  int j, *ia, *ja, n;
-  (void)n;
+  int j, *ia, *ja;
   double *a, amax = 0;
   int jamax = 0;
   int nz, nz0;
@@ -69,8 +68,7 @@ static void maximal_independent_edge_set_heavest_edge_pernode_supernodes_first(S
   ia = A->ia;
   ja = A->ja;
   const size_t m = A->m;
-  n = A->n;
-  assert((size_t)n == m);
+  assert((size_t)A->n == m);
   *cluster = gv_calloc(m, sizeof(int));
   *clusterp = gv_calloc(m + 1, sizeof(int));
   size_t *const matched = gv_calloc(m, sizeof(size_t));
