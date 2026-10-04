@@ -245,7 +245,6 @@ static void spring_electrical_embedding_fast(int dim, SparseMatrix A0,
                                              double *x, int *flag) {
   /* x is a point to a 1D array, x[i*dim+j] gives the coordinate of the i-th node at dimension j.  */
   SparseMatrix A = A0;
-  int n;
   int i, j, k;
   double p = ctrl->p, K = ctrl->K, CRK, maxiter = ctrl->maxiter, step = ctrl->step, KP;
   int *ia = NULL, *ja = NULL;
@@ -264,7 +263,7 @@ static void spring_electrical_embedding_fast(int dim, SparseMatrix A0,
   if (!A || maxiter <= 0) return;
 
   const size_t m = A->m;
-  n = A->n;
+  const int n = A->n;
   if (n <= 0 || dim <= 0) return;
 
   oned_optimizer qtree_level_optimizer = oned_optimizer_new(max_qtree_level);
