@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <sparse/SparseMatrix.h>
 #include <vector>
 
 void agglomerative_ink_bundling(int dim, SparseMatrix A,
