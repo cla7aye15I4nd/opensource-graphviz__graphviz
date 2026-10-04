@@ -288,7 +288,6 @@ EXCLUDE = (
     "lib/label/split.q.c",
     "lib/label/split.q.h",
     "lib/label/xlabels.h",
-    "lib/mingle/edge_bundling.cpp",
     "lib/mingle/ink.cpp",
     "lib/mingle/ink.h",
     "lib/mingle/nearest_neighbor_graph.cpp",
