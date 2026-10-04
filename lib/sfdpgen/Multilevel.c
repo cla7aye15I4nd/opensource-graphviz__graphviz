@@ -204,11 +204,11 @@ static void Multilevel_coarsen_internal(SparseMatrix A, SparseMatrix *cA,
 static void Multilevel_coarsen(SparseMatrix A, SparseMatrix *cA,
                                SparseMatrix *P, SparseMatrix *R) {
   SparseMatrix cA0 = A, P0 = NULL, R0 = NULL, M;
-  int nc = 0, n;
+  int nc = 0;
   
   *P = NULL; *R = NULL; *cA = NULL;
 
-  n = A->n;
+  const int n = A->n;
 
   do {/* this loop force a sufficient reduction */
     Multilevel_coarsen_internal(A, &cA0, &P0, &R0);
