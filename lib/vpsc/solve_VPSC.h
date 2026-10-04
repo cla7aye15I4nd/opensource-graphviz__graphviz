@@ -46,7 +46,6 @@ private:
 
 struct IncVPSC : VPSC {
 public:
-	unsigned splitCnt;
 	void satisfy();
 	void solve();
 	void moveBlocks();
