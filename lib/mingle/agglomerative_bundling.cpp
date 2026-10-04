@@ -11,6 +11,7 @@
 #include "config.h"
 
 #include <algorithm>
+#include <cassert>
 #include <common/types.h>
 #include <common/globals.h>
 #include <sparse/general.h>
@@ -58,11 +59,11 @@ using aib_t = std::vector<Agglomerative_Ink_Bundling>;
 static aib_t Agglomerative_Ink_Bundling_init(SparseMatrix A,
                                              const std::vector<pedge> &edges,
                                              int level) {
+  assert(A != nullptr);
   int n = A->n, i;
 
   assert(SparseMatrix_is_symmetric(A, true));
 
-  if (!A) return {};
   assert(A->m == (size_t)n);
   Agglomerative_Ink_Bundling grid(level, n, A, edges);
   if (level == 0){
