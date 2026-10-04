@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <mingle/edge_bundling.h>
 #include <sparse/SparseMatrix.h>
 #include <vector>
 
