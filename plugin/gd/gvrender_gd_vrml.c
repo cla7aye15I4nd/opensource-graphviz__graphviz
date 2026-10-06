@@ -69,8 +69,7 @@ static void vrml_end_job(GVJ_t *job) {
   free(job->context);
 }
 
-/* gdirname:
- * Returns directory pathname prefix
+/* Returns directory pathname prefix
  * Code adapted from dgk
  */
 static strview_t gdirname(const char *pathname){
@@ -370,8 +369,7 @@ static void vrml_textspan(GVJ_t *job, pointf p, textspan_t * span)
 	span->str);
 }
 
-/* interpolate_zcoord:
- * Given 2 points in 3D p = (fst.x,fst.y,fstz) and q = (snd.x, snd.y, sndz),
+/* Given 2 points in 3D p = (fst.x,fst.y,fstz) and q = (snd.x, snd.y, sndz),
  * and a point p1 in the xy plane lying on the line segment connecting 
  * the projections of the p and q, find the z coordinate of p1 when it
  * is projected up onto the segment (p,q) in 3-space. 
@@ -395,9 +393,7 @@ interpolate_zcoord(GVJ_t *job, pointf p1, pointf fst, double fstz, pointf snd, d
     return fstz + d * (sndz - fstz);
 }
 
-/* collinear:
- * Return true if the 3 points starting at A are collinear.
- */
+/// return true if the 3 points starting at A are collinear
 static int
 collinear (pointf * A)
 {
@@ -405,8 +401,7 @@ collinear (pointf * A)
     return fabs(w) <= 1;
 }
 
-/* straight:
- * Return true if Bézier points are collinear
+/* Return true if Bézier points are collinear
  * At present, just check with 4 points, the common case.
  */
 static int straight(pointf *A, size_t n) {
@@ -450,8 +445,7 @@ doSegment (GVJ_t *job, pointf* A, pointf p0, double z0, pointf p1, double z1)
                   "    }\n");
 }
 
-/* nearTail:
- * Given a point a and edge e, return true if a is closer to the
+/* Given a point a and edge e, return true if a is closer to the
  * tail of e than the head.
  */
 static int
@@ -516,9 +510,7 @@ static void vrml_bezier(GVJ_t *job, pointf *A, size_t n, int filled) {
                   "}\n");
 }
 
-/* doArrowhead:
- * If edge is straight, we attach a cone to the edge as a group.
- */
+/// if edge is straight, we attach a cone to the edge as a group
 static void doArrowhead (GVJ_t *job, pointf * A)
 {
     obj_state_t *obj = job->obj;
@@ -672,9 +664,7 @@ static void vrml_polygon(GVJ_t *job, pointf *A, size_t np, int filled) {
     }
 }
 
-/* doSphere:
- * Output sphere in VRML for point nodes.
- */
+/// output sphere in VRML for point nodes
 static void doSphere(GVJ_t *job, pointf p, double z, double rx) {
     obj_state_t *obj = job->obj;
 
