@@ -383,7 +383,7 @@ interpolate_zcoord(GVJ_t *job, pointf p1, pointf fst, double fstz, pointf snd, d
 {
     obj_state_t *obj = job->obj;
     edge_t *e = obj->u.e;
-    double len, d;
+    double d;
 
     if (ND_rank(agtail(e)) != ND_rank(aghead(e))) {
 	double res;
@@ -391,7 +391,7 @@ interpolate_zcoord(GVJ_t *job, pointf p1, pointf fst, double fstz, pointf snd, d
 	    return (fstz + sndz) / 2.0;
 	return res;
     } 
-    len = DIST(fst, snd);
+    const double len = DIST(fst, snd);
     d = DIST(p1, fst) / len;
     return fstz + d * (sndz - fstz);
 }
