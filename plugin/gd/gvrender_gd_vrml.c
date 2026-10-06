@@ -401,9 +401,7 @@ interpolate_zcoord(GVJ_t *job, pointf p1, pointf fst, double fstz, pointf snd, d
 static int
 collinear (pointf * A)
 {
-    double w;
-
-    w = wind(A[0],A[1],A[2]);
+    const double w = wind(A[0],A[1],A[2]);
     return fabs(w) <= 1;
 }
 
