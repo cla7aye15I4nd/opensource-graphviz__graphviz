@@ -948,8 +948,7 @@ static void bend(pointf spl[4], pointf centroid) {
   const pointf a = {.x = midpt.x - vX / magV * r,
                     .y = midpt.y - vY / magV * r}; // + would be closest point
   /* this can be improved */
-  spl[1].x = spl[2].x = a.x;
-  spl[1].y = spl[2].y = a.y;
+  spl[1] = spl[2] = a;
 }
 
 // FIX: handle ports on boundary?
