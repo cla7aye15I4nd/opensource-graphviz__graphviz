@@ -24,6 +24,7 @@
 #include <string.h>
 #include <util/alloc.h>
 #include <util/gv_math.h>
+#include <util/overflow.h>
 #include <util/streq.h>
 #include <util/unreachable.h>
 
@@ -2463,11 +2464,9 @@ static bool poly_inside(inside_t * inside_context, pointf p)
 
 	/* scale */
 	inside_context->s.scalex = n_width;
-	if (!is_exactly_zero(xsize))
-	    inside_context->s.scalex /= xsize;
+	(void)fdiv_overflow(inside_context->s.scalex, xsize, &inside_context->s.scalex);
 	inside_context->s.scaley = n_height;
-	if (!is_exactly_zero(ysize))
-	    inside_context->s.scaley /= ysize;
+	(void)fdiv_overflow(inside_context->s.scaley, ysize, &inside_context->s.scaley);
 	inside_context->s.box_URx = n_outline_width / 2;
 	inside_context->s.box_URy = n_outline_height / 2;
 
