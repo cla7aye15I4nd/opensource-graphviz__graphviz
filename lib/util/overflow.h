@@ -152,3 +152,23 @@ static inline bool fdiv_overflow(double n, double d, double *res) {
   *res = r;
   return false;
 }
+
+/// divide two floating-point values, checking for overflow
+///
+/// @param n Division numerator
+/// @param d Division denominator
+/// @param res [out] Result on success
+/// @return True if overflow would occur
+static inline bool fdivf_overflow(float n, float d, float *res) {
+  assert(res != NULL);
+
+  const float r = n / d;
+
+  // did we overflow?
+  if (!isfinite(r)) {
+    return true;
+  }
+
+  *res = r;
+  return false;
+}
