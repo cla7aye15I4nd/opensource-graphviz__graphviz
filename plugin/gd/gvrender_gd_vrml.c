@@ -36,6 +36,7 @@
 #include <util/agxbuf.h>
 #include <util/alloc.h>
 #include <util/gv_math.h>
+#include <util/overflow.h>
 #include <util/strview.h>
 #include <util/unreachable.h>
 
@@ -385,9 +386,10 @@ interpolate_zcoord(GVJ_t *job, pointf p1, pointf fst, double fstz, pointf snd, d
     double len, d;
 
     if (ND_rank(agtail(e)) != ND_rank(aghead(e))) {
-	if (is_exactly_zero(snd.y - fst.y))
+	double res;
+	if (fdiv_overflow(fstz + (sndz - fstz) * (p1.y - fst.y), snd.y - fst.y, &res))
 	    return (fstz + sndz) / 2.0;
-	return fstz + (sndz - fstz) * (p1.y - fst.y) / (snd.y - fst.y);
+	return res;
     } 
     len = DIST(fst, snd);
     d = DIST(p1, fst) / len;
