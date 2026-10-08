@@ -573,21 +573,54 @@ subtree_t *STextractmin(STheap_t *heap)
     return rv;
 }
 
-static
-void tree_adjust(Agnode_t *v, Agnode_t *from, int delta)
-{
+static void tree_adjust(Agnode_t *v, int delta) {
+  typedef struct {
+    Agnode_t *v;
+    Agnode_t *from;
+    int in_i;
+    int out_i;
+  } frame_t;
+
+  LIST(frame_t) todo = {0};
+  LIST_APPEND(&todo, (frame_t){.v = v});
+
+  while (!LIST_IS_EMPTY(&todo)) {
+    bool updated = false;
+    frame_t *const top = LIST_BACK(&todo);
+
+    if (top->in_i == 0 && top->out_i == 0) {
+      ND_rank(top->v) = sadd_saturate(ND_rank(top->v), delta);
+    }
     Agedge_t *e;
-    ND_rank(v) += delta;
-    for (int i = 0; (e = ND_tree_in(v).list[i]); i++) {
+    while ((e = ND_tree_in(top->v).list[top->in_i])) {
       Agnode_t *const w = agtail(e);
-      if (w != from)
-        tree_adjust(w, v, delta);
+      ++top->in_i;
+      if (w != top->from) {
+        LIST_APPEND(&todo, (frame_t){.v = w, .from = top->v});
+        updated = true;
+        break;
+      }
     }
-    for (int i = 0; (e = ND_tree_out(v).list[i]); i++) {
+    if (updated) {
+      continue;
+    }
+    while ((e = ND_tree_out(top->v).list[top->out_i])) {
       Agnode_t *const w = aghead(e);
-      if (w != from)
-        tree_adjust(w, v, delta);
+      ++top->out_i;
+      if (w != top->from) {
+        LIST_APPEND(&todo, (frame_t){.v = w, .from = top->v});
+        updated = true;
+        break;
+      }
     }
+    if (updated) {
+      continue;
+    }
+
+    LIST_DROP_BACK(&todo);
+  }
+
+  LIST_FREE(&todo);
 }
 
 static
@@ -601,12 +634,12 @@ subtree_t *merge_trees(network_simplex_ctx_t *ctx, Agedge_t *e)   /* entering tr
   if (!on_heap(t0)) { // move t0
     const int delta = SLACK(e);
     if (delta != 0)
-      tree_adjust(t0->rep,NULL,delta);
+      tree_adjust(t0->rep, delta);
   }
   else {  // move t1
     const int delta = -SLACK(e);
     if (delta != 0)
-      tree_adjust(t1->rep,NULL,delta);
+      tree_adjust(t1->rep, delta);
   }
   if (add_tree_edge(ctx, e) != 0) {
     return NULL;
