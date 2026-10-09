@@ -110,7 +110,7 @@ static unsigned readPos(char *s, char **e) {
 	return 0;
     }
     if (d < MIN) {
-	fprintf(stderr, "integer \"%s\" less than %d", s, MIN);
+	fprintf(stderr, "integer \"%s\" less than %u", s, MIN);
 	return 0;
     }
     return (unsigned)d;
