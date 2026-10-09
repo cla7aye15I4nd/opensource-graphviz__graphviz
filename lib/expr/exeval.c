@@ -1737,15 +1737,11 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		switch (exnode->op)
 		{
 		case I2F:
-#ifdef _WIN32
-			v.floating = v.integer;
-#else
+#ifndef _WIN32
 			if (exnode->type == UNSIGNED)
-				v.floating = (unsigned long long)v.integer;
-			else
-				v.floating = v.integer;
+				return (Extype_t){.floating = (unsigned long long)v.integer};
 #endif
-			return v;
+			return (Extype_t){.floating = v.integer};
 		case I2S:
 			tmp = *exnode->data.operand.left;
 			tmp.data.constant.value = v;
