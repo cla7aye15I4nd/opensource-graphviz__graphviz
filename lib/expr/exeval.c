@@ -1680,8 +1680,8 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			return (Extype_t){.integer =
 			  (long long)((unsigned long long)v.floating << (long long)r.floating)};
 		case RSH:
-			v.integer = (long long)((unsigned long long)v.floating >> (long long)r.floating);
-			return v;
+			return (Extype_t){.integer =
+			  (long long)((unsigned long long)v.floating >> (long long)r.floating)};
 		}
 		break;
 	default:
