@@ -1876,10 +1876,9 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			return tmp.data.constant.value;
 		case EQ:
 		case NE:
-			v.integer = ((v.string && r.string)
+			return (Extype_t){.integer = ((v.string && r.string)
 			              ? strmatch(v.string, r.string)
-			              : (v.string == r.string)) == (exnode->op == EQ);
-			return v;
+			              : (v.string == r.string)) == (exnode->op == EQ)};
 		case '+':
 			v.string = str_add(ex, v.string, r.string);
 			return v;
