@@ -1605,8 +1605,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		switch (exnode->op)
 		{
 		case F2I:
-			v.integer = v.floating;
-			return v;
+			return (Extype_t){.integer = v.floating};
 		case F2S:
 			tmp = *exnode->data.operand.left;
 			tmp.data.constant.value = v;
