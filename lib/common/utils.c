@@ -774,7 +774,7 @@ static void *newItem(void *p, Dtdisc_t *disc) {
 
 static Dtdisc_t mapDisc = {
     .key = offsetof(item, p),
-    .size = sizeof(2 * sizeof(void *)),
+    .size = 2 * sizeof(void *),
     .link = offsetof(item, link),
     .makef = newItem,
     .freef = free,
