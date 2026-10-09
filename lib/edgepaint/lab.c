@@ -212,7 +212,7 @@ double *color_blend_rgb2lab(const char *color_list, const int maxpoints) {
      color_list: either "#ff0000,#00ff00,...", or "pastel"
   */
 
-  int nc = 1, r, g, b, i, ii, jj, cdim = 3;
+  int nc = 1, i, ii, jj, cdim = 3;
   color_rgb rgb;
   double step, dist_current;
   const char *cp = color_palettes_get(color_list);
@@ -232,6 +232,7 @@ double *color_blend_rgb2lab(const char *color_list, const int maxpoints) {
   nc = 0;
   do {
     cl++;
+    unsigned r, g, b;
     if (sscanf(cl,"#%02X%02X%02X", &r, &g, &b) != 3) break;
     rgb.r = r; rgb.g = g; rgb.b = b;
     lab[nc++] = RGB2LAB(rgb);
