@@ -1836,7 +1836,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			return v;
 		}
 		break;
-	case STRING:
+	case STRING: {
 		switch (exnode->op)
 		{
 		case S2B:
@@ -1898,23 +1898,20 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			v.string = str_mpy(ex, v.string, r.string);
 			return v;
 		}
-		v.integer = strcoll(v.string, r.string);
+		const long long coll = strcoll(v.string, r.string);
 		switch (exnode->op)
 		{
 		case '<':
-			v.integer = v.integer < 0;
-			return v;
+			return (Extype_t){.integer = coll < 0};
 		case LE:
-			v.integer = v.integer <= 0;
-			return v;
+			return (Extype_t){.integer = coll <= 0};
 		case GE:
-			v.integer = v.integer >= 0;
-			return v;
+			return (Extype_t){.integer = coll >= 0};
 		case '>':
-			v.integer = v.integer > 0;
-			return v;
+			return (Extype_t){.integer = coll > 0};
 		}
 		goto huh;
+	}
 	}
  huh:;
 	char *left = lexname(exnode->data.operand.left->type, -1);
