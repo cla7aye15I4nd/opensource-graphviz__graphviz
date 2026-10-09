@@ -1675,8 +1675,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		case GE:
 			return (Extype_t){.integer = v.floating >= r.floating};
 		case '>':
-			v.integer = v.floating > r.floating;
-			return v;
+			return (Extype_t){.integer = v.floating > r.floating};
 		case LSH:
 			v.integer = (long long)((unsigned long long)v.floating << (long long)r.floating);
 			return v;
