@@ -1840,8 +1840,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		switch (exnode->op)
 		{
 		case S2B:
-			v.integer = *v.string != 0;
-			return v;
+			return (Extype_t){.integer = *v.string != 0};
 		case S2F:
 			tmp = *exnode->data.operand.left;
 			tmp.data.constant.value = v;
