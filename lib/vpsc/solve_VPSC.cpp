@@ -231,7 +231,6 @@ void IncVPSC::moveBlocks() {
 }
 void IncVPSC::splitBlocks() {
 	moveBlocks();
-	splitCnt=0;
 	// Split each block if necessary on min LM
 	for(Block *b : bs) {
 		Constraint* v=b->findMinLM();
@@ -240,7 +239,6 @@ void IncVPSC::splitBlocks() {
 				ofstream f(LOGFILE,ios::app);
 				f<<"    found split point: "<<*v<<" lm="<<v->lm<<"\n";
 			}
-			splitCnt++;
 			Block *b2 = v->left->block, *l=nullptr, *r=nullptr;
 			assert(v->left->block == v->right->block);
 			double pos = b2->posn;

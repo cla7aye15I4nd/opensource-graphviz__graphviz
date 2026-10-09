@@ -518,7 +518,6 @@ static void emit_html_tbl(GVJ_t * job, htmltbl_t * tbl, htmlenv_t * env)
 {
     boxf pts = tbl->data.box;
     pointf pos = env->pos;
-    htmlcell_t **cells = tbl->cells;
     htmlcell_t *cp;
     static textfont_t savef;
     htmlmap_data_t saved;
@@ -562,9 +561,8 @@ static void emit_html_tbl(GVJ_t * job, htmltbl_t * tbl, htmlenv_t * env)
 	 * At present, we set the penwidth to 1 for rules until we provide the calculations to take
 	 * into account wider rules.
 	 */
-	cells = tbl->cells;
 	gvrender_set_penwidth(job, 1.0);
-	while ((cp = *cells++)) {
+	for (htmlcell_t **cells = tbl->cells; (cp = *cells++); ) {
 	    if (cp->hruled || cp->vruled)
 		emit_html_rules(job, cp, env, tbl->data.pencolor, *cells);
 	}
@@ -572,10 +570,8 @@ static void emit_html_tbl(GVJ_t * job, htmltbl_t * tbl, htmlenv_t * env)
 	if (tbl->data.border)
 	    doBorder(job, &tbl->data, pts);
 
-	cells = tbl->cells;
-	while (*cells) {
+	for (htmlcell_t **cells = tbl->cells; *cells; ++cells) {
 	    emit_html_cell(job, *cells, env);
-	    cells++;
 	}
 
     }

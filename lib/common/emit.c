@@ -2394,7 +2394,7 @@ static void emit_edge_graphics(GVJ_t * job, edge_t * e, char** styles)
 		goto done;
 	}
 
-	fillcolor = pencolor = color;
+	pencolor = color;
 	if (ED_gui_state(e) & GUI_STATE_ACTIVE) {
 	    pencolor = default_pencolor(&buf, pencolor, DEFAULT_ACTIVEPENCOLOR);
 	    fillcolor = DEFAULT_ACTIVEFILLCOLOR;
