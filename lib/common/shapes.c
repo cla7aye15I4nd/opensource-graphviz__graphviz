@@ -2603,8 +2603,9 @@ static unsigned char invflip_side(unsigned char side, int rankdir) {
     return side;
 }
 
-static double invflip_angle(double angle, int rankdir)
-{
+/// @param angle Angle in units of ¼×π
+/// @return Computed angle in degrees
+static double invflip_angle(int angle, int rankdir) {
     switch (rankdir) {
     case RANKDIR_TB:
 	break;
@@ -2612,26 +2613,26 @@ static double invflip_angle(double angle, int rankdir)
 	angle *= -1;
 	break;
     case RANKDIR_LR:
-	angle -= M_PI * 0.5;
+	angle -= 2;
 	break;
     case RANKDIR_RL:
-	if (angle == M_PI)
-	    angle = -0.5 * M_PI;
-	else if (angle == M_PI * 0.75)
-	    angle = -0.25 * M_PI;
-	else if (angle == M_PI * 0.5)
+	if (angle == 4)
+	    angle = -2;
+	else if (angle == 3)
+	    angle = -1;
+	else if (angle == 2)
 	    angle = 0;
 	else if (angle == 0)
-	    angle = M_PI * 0.5;
-	else if (angle == M_PI * -0.25)
-	    angle = M_PI * 0.75;
-	else if (angle == M_PI * -0.5)
-	    angle = M_PI;
+	    angle = 2;
+	else if (angle == -1)
+	    angle = 3;
+	else if (angle == -2)
+	    angle = 4;
 	break;
     default:
 	UNREACHABLE();
     }
-    return angle;
+    return angle * 0.25 * M_PI;
 }
 
 /* compassPoint:
@@ -2700,7 +2701,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
     boxf b;
     pointf p, ctr;
     int rv = 0;
-    double theta = 0.0;
+    int theta = 0; // in units of ¼×π
     bool constrain = false;
     bool dyna = false;
     unsigned char side = 0;
@@ -2740,7 +2741,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
                     p = compassPoint(ictxt, ctr.y, maxv);
                 else
 		    p.x = b.UR.x;
-		theta = 0.0;
+		theta = 0;
 		constrain = true;
 		defined = true;
 		clip = false;
@@ -2753,7 +2754,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
 	    clip = false;
 	    switch (*compass) {
 	    case '\0':
-		theta = -M_PI * 0.5;
+		theta = -2;
 		defined = true;
                 if (ictxt)
                     p = compassPoint(ictxt, -maxv, ctr.x);
@@ -2762,7 +2763,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
 		side = sides & BOTTOM;
 		break;
 	    case 'e':
-		theta = -M_PI * 0.25;
+		theta = -1;
 		defined = true;
 		if (ictxt)
 		    p = compassPoint(ictxt, -maxv, maxv);
@@ -2771,7 +2772,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
 		side = sides & (BOTTOM | RIGHT);
 		break;
 	    case 'w':
-		theta = -M_PI * 0.75;
+		theta = -3;
 		defined = true;
 		if (ictxt)
 		    p = compassPoint(ictxt, -maxv, -maxv);
@@ -2795,7 +2796,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
                     p = compassPoint(ictxt, ctr.y, -maxv);
                 else
 		    p.x = b.LL.x;
-		theta = M_PI;
+		theta = 4;
 		constrain = true;
 		defined = true;
 		clip = false;
@@ -2809,7 +2810,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
 	    switch (*compass) {
 	    case '\0':
 		defined = true;
-		theta = M_PI * 0.5;
+		theta = 2;
                 if (ictxt)
                     p = compassPoint(ictxt, maxv, ctr.x);
                 else
@@ -2818,7 +2819,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
 		break;
 	    case 'e':
 		defined = true;
-		theta = M_PI * 0.25;
+		theta = 1;
 		if (ictxt)
 		    p = compassPoint(ictxt, maxv, maxv);
 		else
@@ -2827,7 +2828,7 @@ static int compassPort(node_t *n, boxf *bp, port *pp, const char *compass,
 		break;
 	    case 'w':
 		defined = true;
-		theta = M_PI * 0.75;
+		theta = 3;
 		if (ictxt)
 		    p = compassPoint(ictxt, maxv, -maxv);
 		else
