@@ -29,7 +29,7 @@
 #include <neatogen/digcola.h>
 #include <stdbool.h>
 #include <util/alloc.h>
-#include <util/gv_math.h>
+#include <util/overflow.h>
 #include <util/prisize_t.h>
 #ifdef IPSEPCOLA
 #include <math.h>
@@ -111,9 +111,7 @@ constrained_majorization_vpsc(CMajEnvVPSC * e, float *b, float *place,
 	    }
 	    denominator -= r * g[i];
 	}
-	if (denominator != 0)
-	    alpha = numerator / denominator;
-	else
+	if (fdivf_overflow(numerator, denominator, &alpha))
 	    alpha = 1.0;
 	for (size_t i = 0; i < n; i++) {
 	    place[i] -= alpha * g[i];
@@ -144,9 +142,7 @@ constrained_majorization_vpsc(CMajEnvVPSC * e, float *b, float *place,
 	    }
 	    denominator += r * d[i];
 	}
-	if (!is_exactly_zero(denominator))
-	    beta = numerator / denominator;
-	else
+	if (fdivf_overflow(numerator, denominator, &beta))
 	    beta = 1.0;
 
 	for (size_t i = 0; i < n; i++) {

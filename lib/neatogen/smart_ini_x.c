@@ -14,7 +14,6 @@
 #include <math.h>
 #include <neatogen/digcola.h>
 #include <util/alloc.h>
-#include <util/gv_math.h>
 #ifdef DIGCOLA
 #include <neatogen/kkutils.h>
 #include <neatogen/matrix_ops.h>
@@ -357,7 +356,7 @@ int IMDS_given_dim(vtx_data* graph, int n, double* given_coords,
 					
 				}
 			}
-			if (!is_exactly_zero(balance[i]) && fabs(1 - b / balance[i]) > 1e-5) {
+			if (fabs(1 - b / balance[i]) > 1e-5) {
 				converged = false;
 				balance[i]=b;
 			}

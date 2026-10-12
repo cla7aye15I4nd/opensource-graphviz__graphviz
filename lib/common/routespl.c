@@ -27,6 +27,7 @@
 #include <util/debug.h>
 #include <util/gv_math.h>
 #include <util/list.h>
+#include <util/overflow.h>
 #include <util/prisize_t.h>
 
 static int nedges;    ///< total no. of edges used in routing
@@ -940,14 +941,14 @@ static void bend(pointf spl[4], pointf centroid) {
   const double vX = centroid.x - midpt.x;
   const double vY = centroid.y - midpt.y;
   const double magV = hypot(vX, vY);
-  // if midpoint == centroid, do not divide by zero
-  if (is_exactly_zero(magV))
+  // avoid out of range division results
+  if (fdiv_overflow(vX, magV, &(double){0}) ||
+      fdiv_overflow(vY, magV, &(double){0}))
     return;
   const pointf a = {.x = midpt.x - vX / magV * r,
                     .y = midpt.y - vY / magV * r}; // + would be closest point
   /* this can be improved */
-  spl[1].x = spl[2].x = a.x;
-  spl[1].y = spl[2].y = a.y;
+  spl[1] = spl[2] = a;
 }
 
 // FIX: handle ports on boundary?
