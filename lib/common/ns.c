@@ -728,15 +728,53 @@ static Agnode_t *treeupdate(Agnode_t *v, Agnode_t *w, int cutvalue, bool dir) {
 }
 
 static void rerank(Agnode_t *v, int delta) {
+  typedef struct {
+    Agnode_t *v;
+    int out_i;
+    int in_i;
+  } state_t;
+
+  LIST(state_t) todo = {0};
+  LIST_APPEND(&todo, (state_t){.v = v});
+
   edge_t *e;
 
-  ND_rank(v) -= delta;
-  for (int i = 0; (e = ND_tree_out(v).list[i]); i++)
-    if (e != ND_par(v))
-      rerank(aghead(e), delta);
-  for (int i = 0; (e = ND_tree_in(v).list[i]); i++)
-    if (e != ND_par(v))
-      rerank(agtail(e), delta);
+  while (!LIST_IS_EMPTY(&todo)) {
+    bool updated = false;
+    state_t *const top = LIST_BACK(&todo);
+
+    if (top->out_i == 0 && top->in_i == 0) {
+      ND_rank(top->v) -= delta;
+    }
+
+    while ((e = ND_tree_out(top->v).list[top->out_i])) {
+      ++top->out_i;
+      if (e != ND_par(top->v)) {
+        LIST_APPEND(&todo, (state_t){.v = aghead(e)});
+        updated = true;
+        break;
+      }
+    }
+    if (updated) {
+      continue;
+    }
+
+    while ((e = ND_tree_in(top->v).list[top->in_i])) {
+      ++top->in_i;
+      if (e != ND_par(top->v)) {
+        LIST_APPEND(&todo, (state_t){.v = agtail(e)});
+        updated = true;
+        break;
+      }
+    }
+    if (updated) {
+      continue;
+    }
+
+    LIST_DROP_BACK(&todo);
+  }
+
+  LIST_FREE(&todo);
 }
 
 /* e is the tree edge that is leaving and f is the nontree edge that
