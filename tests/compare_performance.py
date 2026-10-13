@@ -37,11 +37,11 @@ path to our containing directory
 """
 
 TESTS: dict[str, list[Union[str, Path]]] = {
-    "#1172 1": ["dot", "-Ln3", "-Txdot", MY_DIR / "1172_1.xdot"],
-    "#1172 2": ["dot", "-Ln3", "-Txdot", MY_DIR / "1172_2.xdot"],
-    "#1652": ["neato", "-Tsvg", MY_DIR / "1652.dot"],
-    "#1718": ["circo", "-Tsvg", MY_DIR / "1718.dot"],
-    "#1864": ["neato", "-Tsvg", MY_DIR / "1864.dot"],
+    "#1172 1": ["dot", "-Ln3", "-Txdot", MY_DIR / "1172_1.xdot"],  # ~45s
+    "#1172 2": ["dot", "-Ln3", "-Txdot", MY_DIR / "1172_2.xdot"],  # ~20s
+    "#1652": ["neato", "-Tsvg", MY_DIR / "1652.dot"],  # ~20s
+    "#1718": ["circo", "-Tsvg", MY_DIR / "1718.dot"],  # ~2m20s
+    "#1864": ["neato", "-Tsvg", MY_DIR / "1864.dot"],  # ~31m35s
     "#2064": [
         "dot",
         "-Gnslimit=2",
@@ -49,11 +49,11 @@ TESTS: dict[str, list[Union[str, Path]]] = {
         "-Gmaxiter=5000",
         "-Tsvg",
         MY_DIR / "2064.dot",
-    ],
-    "#2095": ["dot", "-Tsvg", MY_DIR / "2095_1.dot"],
-    "#2108": ["dot", "-Tsvg", MY_DIR / "2108.dot"],
-    "#2222": ["dot", "-Tsvg", MY_DIR / "2222.dot"],
-    "#2343": ["dot", "-Tpng", MY_DIR / "2343.dot"],
+    ],  # ~7m30s
+    "#2095": ["dot", "-Tsvg", MY_DIR / "2095_1.dot"],  # ~1m15s
+    "#2108": ["dot", "-Tsvg", MY_DIR / "2108.dot"],  # ~30s
+    "#2222": ["dot", "-Tsvg", MY_DIR / "2222.dot"],  # ~40s
+    "#2343": ["dot", "-Tpng", MY_DIR / "2343.dot"],  # 1m50s
     "#2475 1": [
         "dot",
         "-Gnslimit=2",
@@ -64,7 +64,7 @@ TESTS: dict[str, list[Union[str, Path]]] = {
         "-Gsplines=false",
         "-Tsvg",
         MY_DIR / "2475_1.dot",
-    ],
+    ],  # ~55m00s
     "#2475 2": [
         "dot",
         "-Gnslimit=2",
@@ -75,13 +75,13 @@ TESTS: dict[str, list[Union[str, Path]]] = {
         "-Gsplines=false",
         "-Tsvg",
         MY_DIR / "2475_2.dot",
-    ],
-    "#2593": ["ccomps", MY_DIR / "2593.dot"],
-    "#2621": ["dot", "-Tpng", MY_DIR / "2621.dot"],
-    "#2646": ["dot", "-Tpdf", MY_DIR / "2646.dot"],
+    ],  # ~10s
+    "#2593": ["ccomps", MY_DIR / "2593.dot"],  # ~2s
+    "#2621": ["dot", "-Tpng", MY_DIR / "2621.dot"],  # ~12m00s
+    "#2646": ["dot", "-Tpdf", MY_DIR / "2646.dot"],  # ~5m30s
     # "#2834 1": ["dot", "-Tpng", MY_DIR / "2834.dot"],  # ~12h45m
     "#2834 2": ["dot", "-Gphase=2", MY_DIR / "2834.dot"],  # ~1m45s
-    "!2854": ["dot", "-Tsvg", MY_DIR / "2854.dot"],
+    "!2854": ["dot", "-Tsvg", MY_DIR / "2854.dot"],  # ~7m40s
 }
 """
 relevant workloads to evaluate
