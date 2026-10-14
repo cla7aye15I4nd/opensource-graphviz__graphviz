@@ -7,7 +7,7 @@ When making changes to Graphviz’s code that may affect performance, you can
 run this script to evaluate the effect of your changes.
 
 Candidates are identified by the path to the corresponding `dot` program to run,
-although tests involve other Graphviz programs as well (e.g., neato, circo)
+although tests involve other Graphviz programs as well (e.g., neato, circo, ccomps)
 
 Example usage:
   python3 compare_performance.py \
@@ -18,6 +18,7 @@ the two or more versions you gave it as tabulated results.
 """
 
 import argparse
+import dataclasses
 import io
 import os
 import platform
@@ -36,51 +37,67 @@ MY_DIR = Path(__file__).resolve().parent
 path to our containing directory
 """
 
-TESTS: dict[str, list[Union[str, Path]]] = {
-    "#1172 1": ["dot", "-Ln3", "-Txdot", MY_DIR / "1172_1.xdot"],
-    "#1172 2": ["dot", "-Ln3", "-Txdot", MY_DIR / "1172_2.xdot"],
-    "#1652": ["neato", "-Tsvg", MY_DIR / "1652.dot"],
-    "#1718": ["circo", "-Tsvg", MY_DIR / "1718.dot"],
-    "#1864": ["neato", "-Tsvg", MY_DIR / "1864.dot"],
-    "#2064": [
-        "dot",
-        "-Gnslimit=2",
-        "-Gnslimit1=2",
-        "-Gmaxiter=5000",
-        "-Tsvg",
-        MY_DIR / "2064.dot",
-    ],
-    "#2095": ["dot", "-Tsvg", MY_DIR / "2095_1.dot"],
-    "#2108": ["dot", "-Tsvg", MY_DIR / "2108.dot"],
-    "#2222": ["dot", "-Tsvg", MY_DIR / "2222.dot"],
-    "#2343": ["dot", "-Tpng", MY_DIR / "2343.dot"],
-    "#2475 1": [
-        "dot",
-        "-Gnslimit=2",
-        "-Gnslimit1=2",
-        "-Gmclimit=.33",
-        "-Gremincross=false",
-        "-Gsearchsize=20",
-        "-Gsplines=false",
-        "-Tsvg",
-        MY_DIR / "2475_1.dot",
-    ],
-    "#2475 2": [
-        "dot",
-        "-Gnslimit=2",
-        "-Gnslimit1=2",
-        "-Gmclimit=.33",
-        "-Gremincross=false",
-        "-Gsearchsize=20",
-        "-Gsplines=false",
-        "-Tsvg",
-        MY_DIR / "2475_2.dot",
-    ],
-    "#2621": ["dot", "-Tpng", MY_DIR / "2621.dot"],
-    "#2646": ["dot", "-Tpdf", MY_DIR / "2646.dot"],
-    # "#2834 1": ["dot", "-Tpng", MY_DIR / "2834.dot"],  # ~12h45m
-    "#2834 2": ["dot", "-Gphase=2", MY_DIR / "2834.dot"],  # ~1m45s
-    "!2854": ["dot", "-Tsvg", MY_DIR / "2854.dot"],
+
+@dataclasses.dataclass
+class Test:
+    """a workload for profiling"""
+
+    args: list[Union[str, Path]]
+    expect_success: bool = True
+
+
+TESTS: dict[str, Test] = {
+    "#1172 1": Test(["dot", "-Ln3", "-Txdot", MY_DIR / "1172_1.xdot"]),  # ~45s
+    "#1172 2": Test(["dot", "-Ln3", "-Txdot", MY_DIR / "1172_2.xdot"]),  # ~20s
+    "#1652": Test(["neato", "-Tsvg", MY_DIR / "1652.dot"]),  # ~20s
+    "#1718": Test(["circo", "-Tsvg", MY_DIR / "1718.dot"]),  # ~2m20s
+    "#1864": Test(["neato", "-Tsvg", MY_DIR / "1864.dot"]),  # ~31m35s
+    "#2064": Test(
+        [
+            "dot",
+            "-Gnslimit=2",
+            "-Gnslimit1=2",
+            "-Gmaxiter=5000",
+            "-Tsvg",
+            MY_DIR / "2064.dot",
+        ]
+    ),  # ~7m30s
+    "#2095": Test(["dot", "-Tsvg", MY_DIR / "2095_1.dot"]),  # ~1m15s
+    "#2108": Test(["dot", "-Tsvg", MY_DIR / "2108.dot"]),  # ~30s
+    "#2222": Test(["dot", "-Tsvg", MY_DIR / "2222.dot"]),  # ~40s
+    "#2343": Test(["dot", "-Tpng", MY_DIR / "2343.dot"]),  # 1m50s
+    "#2475 1": Test(
+        [
+            "dot",
+            "-Gnslimit=2",
+            "-Gnslimit1=2",
+            "-Gmclimit=.33",
+            "-Gremincross=false",
+            "-Gsearchsize=20",
+            "-Gsplines=false",
+            "-Tsvg",
+            MY_DIR / "2475_1.dot",
+        ]
+    ),  # ~55m00s
+    "#2475 2": Test(
+        [
+            "dot",
+            "-Gnslimit=2",
+            "-Gnslimit1=2",
+            "-Gmclimit=.33",
+            "-Gremincross=false",
+            "-Gsearchsize=20",
+            "-Gsplines=false",
+            "-Tsvg",
+            MY_DIR / "2475_2.dot",
+        ]
+    ),  # ~10s
+    "#2593": Test(["ccomps", MY_DIR / "2593.dot"], False),  # ~2s
+    "#2621": Test(["dot", "-Tpng", MY_DIR / "2621.dot"]),  # ~12m00s
+    "#2646": Test(["dot", "-Tpdf", MY_DIR / "2646.dot"]),  # ~5m30s
+    # "#2834 1": Test(["dot", "-Tpng", MY_DIR / "2834.dot"]),  # ~12h45m
+    "#2834 2": Test(["dot", "-Gphase=2", MY_DIR / "2834.dot"]),  # ~1m45s
+    "!2854": Test(["dot", "-Tsvg", MY_DIR / "2854.dot"]),  # ~7m40s
 }
 """
 relevant workloads to evaluate
@@ -90,15 +107,15 @@ implicit `-o /dev/null` added to them when executed.
 """
 
 
-def run(args: list[Union[str, Path]], root: Union[str, Path]):
+def run(test: Test, root: Union[str, Path]):
     """
     run a command, pre-echoing it like Bash’s `set -x`
 
     Args:
-        args: Command line to run
+        test: Workload to run
         root: Root directory of the Graphviz installation under test
     """
-    assert len(args) > 0
+    assert len(test.args) > 0
 
     exe = root / "bin"
     lib = root / "lib"
@@ -119,12 +136,12 @@ def run(args: list[Union[str, Path]], root: Union[str, Path]):
             env["LD_LIBRARY_PATH"] = str(lib)
             prefix = f'LD_LIBRARY_PATH="{lib}"'
 
-    arg0 = shutil.which(args[0], path=exe)
-    assert arg0 is not None, "{args[0]} not found in installation {root}"
-    argv = [arg0] + args[1:] + ["-o", os.devnull]
+    arg0 = shutil.which(test.args[0], path=exe)
+    assert arg0 is not None, "{test.args[0]} not found in installation {root}"
+    argv = [arg0] + test.args[1:] + ["-o", os.devnull]
 
     print(f"+ env {prefix} {shlex.join(str(x) for x in argv)}", flush=True)
-    subprocess.run(argv, check=True)
+    subprocess.run(argv, check=test.expect_success)
 
 
 def pretty_time(duration: float):
@@ -160,17 +177,17 @@ def main(args: list[str]) -> int:
     print(f"Comparing {[str(r) for r in roots]}…", flush=True)
 
     results: list[list[str]] = []
-    for name, cmd in TESTS.items():
+    for name, test in TESTS.items():
         result = []
         for root in roots:
             start = time.monotonic()
-            run(cmd, root)
+            run(test, root)
             stop = time.monotonic()
             result += [stop - start]
 
             # dump results progress, so that if the user interrupts they still have
             # something partial to analyze
-            row = [name, cmd[0]]
+            row = [name, test.args[0]]
 
             for index, r in enumerate(result):
                 cell = io.StringIO()
