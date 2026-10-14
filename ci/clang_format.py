@@ -371,7 +371,6 @@ EXCLUDE = (
     "lib/pathplan/cvt.c",
     "lib/pathplan/pathgeom.h",
     "lib/pathplan/pathplan.h",
-    "lib/pathplan/route.c",
     "lib/pathplan/shortestpth.c",
     "lib/pathplan/solvers.c",
     "lib/pathplan/solvers.h",
