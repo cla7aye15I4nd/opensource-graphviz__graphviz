@@ -17,6 +17,7 @@
 #include <pathplan/solvers.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <util/list.h>
 
 #define EPSILON1 1E-3
 #define EPSILON2 1E-6
@@ -29,10 +30,9 @@ typedef struct tna_t {
 #define DISTSQ(a, b)                                                           \
   ((((a).x - (b).x) * ((a).x - (b).x)) + (((a).y - (b).y) * ((a).y - (b).y)))
 
-#define POINTSIZE sizeof(Ppoint_t)
+typedef LIST(Ppoint_t) ops_t;
 
-static Ppoint_t *ops;
-static size_t opn, opl;
+static ops_t ops;
 
 static int reallyroutespline(Pedge_t *, size_t, Ppoint_t *, int, Ppoint_t,
                              Ppoint_t);
@@ -46,8 +46,6 @@ static void points2coeff(double, double, double, double, double *);
 static void addroot(double, double *, int *);
 
 static Pvector_t normv(Pvector_t);
-
-static int growops(size_t);
 
 static Ppoint_t add(Ppoint_t, Ppoint_t);
 static Ppoint_t sub(Ppoint_t, Ppoint_t);
@@ -79,16 +77,15 @@ int Proutespline(Pedge_t *barriers, size_t n_barriers, Ppolyline_t input_route,
   /* generate the splines */
   endpoint_slopes[0] = normv(endpoint_slopes[0]);
   endpoint_slopes[1] = normv(endpoint_slopes[1]);
-  opl = 0;
-  if (growops(4) < 0) {
+  LIST_CLEAR(&ops);
+  if (!LIST_TRY_APPEND(&ops, inps[0])) {
     return -1;
   }
-  ops[opl++] = inps[0];
   if (reallyroutespline(barriers, n_barriers, inps, inpn, endpoint_slopes[0],
                         endpoint_slopes[1]) == -1)
     return -1;
-  output_route->pn = opl;
-  output_route->ps = ops;
+  output_route->pn = LIST_SIZE(&ops);
+  output_route->ps = LIST_FRONT(&ops);
 
   return 0;
 }
@@ -240,11 +237,11 @@ static int splinefits(Pedge_t *edges, size_t edgen, Ppoint_t pa, Pvector_t va,
     first = 0;
 
     if (splineisinside(edges, edgen, &sps[0])) {
-      if (growops(opl + 4) < 0) {
-        return -1;
+      for (pi = 1; pi < 4; pi++) {
+        if (!LIST_TRY_APPEND(&ops, sps[pi])) {
+          return -1;
+        }
       }
-      for (pi = 1; pi < 4; pi++)
-        ops[opl].x = sps[pi].x, ops[opl++].y = sps[pi].y;
 #if defined(DEBUG) && DEBUG >= 1
       fprintf(stderr, "success: %f %f\n", a, a);
 #endif
@@ -254,11 +251,11 @@ static int splinefits(Pedge_t *edges, size_t edgen, Ppoint_t pa, Pvector_t va,
     // last loop iteration) below?
     if (a < 0.005) {
       if (forceflag) {
-        if (growops(opl + 4) < 0) {
-          return -1;
+        for (pi = 1; pi < 4; pi++) {
+          if (!LIST_TRY_APPEND(&ops, sps[pi])) {
+            return -1;
+          }
         }
-        for (pi = 1; pi < 4; pi++)
-          ops[opl].x = sps[pi].x, ops[opl++].y = sps[pi].y;
 #if defined(DEBUG) && DEBUG >= 1
         fprintf(stderr, "forced straight line: %f %f\n", a, a);
 #endif
@@ -400,16 +397,6 @@ static Pvector_t normv(Pvector_t v) {
     v.x /= d, v.y /= d;
   }
   return v;
-}
-
-static int growops(size_t newopn) {
-  if (newopn <= opn)
-    return 0;
-  if (!(ops = realloc(ops, POINTSIZE * newopn))) {
-    return -1;
-  }
-  opn = newopn;
-  return 0;
 }
 
 static Ppoint_t add(Ppoint_t p1, Ppoint_t p2) {
