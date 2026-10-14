@@ -557,8 +557,7 @@ void makeSpline(edge_t *e, Ppoly_t **obs, int npoly, bool chkPts) {
 
     size_t n_barriers;
     make_barriers(obs, npoly, pp, qp, &barriers, &n_barriers);
-    Pvector_t slopes[2] = {0};
-    if (Proutespline(barriers, n_barriers, line, slopes, &spline) < 0) {
+    if (Proutespline(barriers, n_barriers, line, (Pvector_t[2]){0}, &spline) < 0) {
 	agerrorf("makeSpline: failed to make spline edge (%s,%s)\n", agnameof(agtail(e)), agnameof(aghead(e)));
 	return;
     }
