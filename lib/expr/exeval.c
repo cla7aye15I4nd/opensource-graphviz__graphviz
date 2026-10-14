@@ -1605,8 +1605,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		switch (exnode->op)
 		{
 		case F2I:
-			v.integer = v.floating;
-			return v;
+			return (Extype_t){.integer = v.floating};
 		case F2S:
 			tmp = *exnode->data.operand.left;
 			tmp.data.constant.value = v;
@@ -1666,29 +1665,23 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 				v.floating = (long long)v.floating % r.integer;
 			return v;
 		case '<':
-			v.integer = v.floating < r.floating;
-			return v;
+			return (Extype_t){.integer = v.floating < r.floating};
 		case LE:
-			v.integer = v.floating <= r.floating;
-			return v;
+			return (Extype_t){.integer = v.floating <= r.floating};
 		case EQ:
-			v.integer = v.floating == r.floating;
-			return v;
+			return (Extype_t){.integer = v.floating == r.floating};
 		case NE:
-			v.integer = v.floating != r.floating;
-			return v;
+			return (Extype_t){.integer = v.floating != r.floating};
 		case GE:
-			v.integer = v.floating >= r.floating;
-			return v;
+			return (Extype_t){.integer = v.floating >= r.floating};
 		case '>':
-			v.integer = v.floating > r.floating;
-			return v;
+			return (Extype_t){.integer = v.floating > r.floating};
 		case LSH:
-			v.integer = (long long)((unsigned long long)v.floating << (long long)r.floating);
-			return v;
+			return (Extype_t){.integer =
+			  (long long)((unsigned long long)v.floating << (long long)r.floating)};
 		case RSH:
-			v.integer = (long long)((unsigned long long)v.floating >> (long long)r.floating);
-			return v;
+			return (Extype_t){.integer =
+			  (long long)((unsigned long long)v.floating >> (long long)r.floating)};
 		}
 		break;
 	default:
@@ -1744,15 +1737,11 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		switch (exnode->op)
 		{
 		case I2F:
-#ifdef _WIN32
-			v.floating = v.integer;
-#else
+#ifndef _WIN32
 			if (exnode->type == UNSIGNED)
-				v.floating = (unsigned long long)v.integer;
-			else
-				v.floating = v.integer;
+				return (Extype_t){.floating = (unsigned long long)v.integer};
 #endif
-			return v;
+			return (Extype_t){.floating = v.integer};
 		case I2S:
 			tmp = *exnode->data.operand.left;
 			tmp.data.constant.value = v;
@@ -1847,12 +1836,11 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			return v;
 		}
 		break;
-	case STRING:
+	case STRING: {
 		switch (exnode->op)
 		{
 		case S2B:
-			v.integer = *v.string != 0;
-			return v;
+			return (Extype_t){.integer = *v.string != 0};
 		case S2F:
 			tmp = *exnode->data.operand.left;
 			tmp.data.constant.value = v;
@@ -1888,10 +1876,9 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			return tmp.data.constant.value;
 		case EQ:
 		case NE:
-			v.integer = ((v.string && r.string)
+			return (Extype_t){.integer = ((v.string && r.string)
 			              ? strmatch(v.string, r.string)
-			              : (v.string == r.string)) == (exnode->op == EQ);
-			return v;
+			              : (v.string == r.string)) == (exnode->op == EQ)};
 		case '+':
 			v.string = str_add(ex, v.string, r.string);
 			return v;
@@ -1911,23 +1898,20 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			v.string = str_mpy(ex, v.string, r.string);
 			return v;
 		}
-		v.integer = strcoll(v.string, r.string);
+		const long long coll = strcoll(v.string, r.string);
 		switch (exnode->op)
 		{
 		case '<':
-			v.integer = v.integer < 0;
-			return v;
+			return (Extype_t){.integer = coll < 0};
 		case LE:
-			v.integer = v.integer <= 0;
-			return v;
+			return (Extype_t){.integer = coll <= 0};
 		case GE:
-			v.integer = v.integer >= 0;
-			return v;
+			return (Extype_t){.integer = coll >= 0};
 		case '>':
-			v.integer = v.integer > 0;
-			return v;
+			return (Extype_t){.integer = coll > 0};
 		}
 		goto huh;
+	}
 	}
  huh:;
 	char *left = lexname(exnode->data.operand.left->type, -1);
