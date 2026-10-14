@@ -418,7 +418,6 @@ vgpanecmd(ClientData clientData, Tcl_Interp * interp, int argc,
     vgpane_t *vgp;
     point p, q, *ps;
     double alpha, gain;
-    Pvector_t slopes[2];
     Ppolyline_t line, spline;
     Pedge_t *barriers;
 
@@ -731,9 +730,7 @@ vgpanecmd(ClientData clientData, Tcl_Interp * interp, int argc,
 	    Pobspath(vgp->vc, p, POLYID_UNKNOWN, q, POLYID_UNKNOWN, &line);
 	    size_t n_barriers;
 	    make_barriers(vgp, pp, qp, &barriers, &n_barriers);
-	    slopes[0].x = slopes[0].y = 0.0;
-	    slopes[1].x = slopes[1].y = 0.0;
-	    Proutespline(barriers, n_barriers, line, slopes, &spline);
+	    Proutespline(barriers, n_barriers, line, (Pvector_t[2]){0}, &spline);
 
 	    for (size_t i = 0; i < spline.pn; i++) {
 		appendpoint(interp, spline.ps[i]);
