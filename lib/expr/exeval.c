@@ -1658,12 +1658,14 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			else
 				v.floating /= r.floating;
 			return v;
-		case '%':
-			if ((r.integer = r.floating) == 0)
+		case '%': {
+			const long long denom = (long long)r.floating;
+			if (denom == 0)
 				exerror("floating 0 modulus");
 			else
-				v.floating = (long long)v.floating % r.integer;
+				v.floating = (long long)v.floating % denom;
 			return v;
+		}
 		case '<':
 			return (Extype_t){.integer = v.floating < r.floating};
 		case LE:
