@@ -113,7 +113,7 @@ static void gdgen_begin_page(GVJ_t * job)
 	if (truecolor_p) {
 	    if (job->common->verbose)
 		fprintf(stderr,
-			"%s: allocating a %0.fK TrueColor GD image (%d x %d pixels)\n",
+			"%s: allocating a %0.fK TrueColor GD image (%u x %u pixels)\n",
 			job->common->cmdname,
 			round(job->width * job->height * 4 / 1024.),
 			job->width, job->height);
@@ -121,7 +121,7 @@ static void gdgen_begin_page(GVJ_t * job)
 	} else {
 	    if (job->common->verbose)
 		fprintf(stderr,
-			"%s: allocating a %.0fK PaletteColor GD image (%d x %d pixels)\n",
+			"%s: allocating a %.0fK PaletteColor GD image (%u x %u pixels)\n",
 			job->common->cmdname,
 			round(job->width * job->height / 1024.),
 			job->width, job->height);
