@@ -7057,6 +7057,24 @@ def test_2860(variant: str):
     assert sorted(reference) == sorted(seen), "`nop` does not retain same edges"
 
 
+@pytest.mark.xfail(
+    raises=subprocess.CalledProcessError,
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2866",
+    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+)
+def test_2866():
+    """
+    circo should not crash when processing this graph
+    https://gitlab.com/graphviz/graphviz/-/issues/2866
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "2866.dot"
+    assert src.exists(), "unexpectedly missing test case"
+
+    run("dot", "-Kcirco", "-o", os.devnull, src)
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
