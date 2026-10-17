@@ -859,7 +859,7 @@ static size_t math_N(size_t n, size_t h) {
 
 /* Main routine to perform trapezoidation */
 traps_t construct_trapezoids(size_t nseg, segment_t *seg, size_t *permute) {
-    int segi = 0;
+    size_t segi = 0;
 
     // we will append later nodes by expanding this on-demand
     qnodes_t qs = {0};
