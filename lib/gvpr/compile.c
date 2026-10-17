@@ -440,7 +440,6 @@ static int lookup(Expr_t *pgm, Agobj_t *objp, Exid_t *sym, Extype_t *v) {
     default:
       error(ERROR_WARNING, "%s : illegal reference", sym->name);
       return -1;
-      break;
     }
   } else {
     Agsym_t *gsym = agattrsym(objp, sym->name);
