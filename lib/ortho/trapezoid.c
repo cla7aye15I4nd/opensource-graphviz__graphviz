@@ -53,7 +53,7 @@ static double cross(pointf v0, pointf v1, pointf v2) {
 
 typedef struct {
   int nodetype;         /* Y-node or S-node */
-  int segnum;
+  size_t segnum;
   pointf yval;
   size_t trnum;
   size_t parent;        ///< doubly linked DAG
@@ -148,7 +148,7 @@ static size_t init_query_structure(size_t segnum, segment_t *seg, traps_t *tr,
   const size_t i5 = newnode(qs);
   LIST_AT(qs, i3)->right = i5;
   LIST_AT(qs, i5)->nodetype = T_X;
-  LIST_AT(qs, i5)->segnum = (int)segnum;
+  LIST_AT(qs, i5)->segnum = segnum;
   LIST_AT(qs, i5)->parent = i3;
 
   const size_t i6 = newnode(qs);
@@ -176,8 +176,8 @@ static size_t init_query_structure(size_t segnum, segment_t *seg, traps_t *tr,
   LIST_AT(tr, t4)->hi.x = DBL_MAX;
   LIST_AT(tr, t3)->lo.y = -DBL_MAX;
   LIST_AT(tr, t3)->lo.x = -DBL_MAX;
-  LIST_AT(tr, t1)->rseg = (int)segnum;
-  LIST_AT(tr, t2)->lseg = (int)segnum;
+  LIST_AT(tr, t1)->rseg = segnum;
+  LIST_AT(tr, t2)->lseg = segnum;
   LIST_AT(tr, t1)->u0 = t4;
   LIST_AT(tr, t2)->u0 = t4;
   LIST_AT(tr, t1)->d0 = t3;
@@ -210,9 +210,7 @@ static size_t init_query_structure(size_t segnum, segment_t *seg, traps_t *tr,
  * segnum. Takes care of the degenerate cases when both the vertices
  * have the same y--cood, etc.
  */
-static bool
-is_left_of (int segnum, segment_t* seg, pointf *v)
-{
+static bool is_left_of(size_t segnum, segment_t *seg, pointf *v) {
   segment_t *s = &seg[segnum];
   double area;
 
@@ -256,8 +254,7 @@ is_left_of (int segnum, segment_t* seg, pointf *v)
 /* Returns true if the corresponding endpoint of the given segment is */
 /* already inserted into the segment tree. Use the simple test of */
 /* whether the segment which shares this endpoint is already inserted */
-static bool inserted (int segnum, segment_t* seg, int whichpt)
-{
+static bool inserted(size_t segnum, segment_t *seg, int whichpt) {
   if (whichpt == FIRSTPT)
     return seg[seg[segnum].prev].is_inserted;
   else
@@ -314,8 +311,8 @@ static size_t locate_endpoint(pointf *v, pointf *vo, size_t r, segment_t *seg,
  * possible trapezoids which flank this segment and have been recently
  * divided because of its insertion
  */
-static void merge_trapezoids(int segnum, size_t tfirst, size_t tlast, int side,
-                             traps_t *tr, qnodes_t *qs) {
+static void merge_trapezoids(size_t segnum, size_t tfirst, size_t tlast,
+                             int side, traps_t *tr, qnodes_t *qs) {
   /* First merge polys on the LHS */
   size_t t = tfirst;
   while (is_valid_trap(t) &&
@@ -455,7 +452,7 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
   size_t tfirstr = 0, tlastr = 0;
   bool tribot = false;
   bool is_swapped;
-  int tmptriseg;
+  size_t tmptriseg;
 
   s = seg[segnum];
   if (greater_than(s.v1, s.v0)) { // Get higher vertex in v0
@@ -465,7 +462,7 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
     }
   else is_swapped = false;
 
-  if (!inserted((int)segnum, seg, is_swapped ? LASTPT : FIRSTPT))
+  if (!inserted(segnum, seg, is_swapped ? LASTPT : FIRSTPT))
     /* insert v0 in the tree */
     {
       size_t tmp_d;
@@ -499,7 +496,7 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
 
       LIST_AT(qs, sk)->nodetype = T_Y;
       LIST_AT(qs, sk)->yval = s.v0;
-      LIST_AT(qs, sk)->segnum = (int)segnum; // not really required … maybe later
+      LIST_AT(qs, sk)->segnum = segnum; // not really required … maybe later
       LIST_AT(qs, sk)->left = i2;
       LIST_AT(qs, sk)->right = i1;
 
@@ -521,7 +518,7 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
     }
 
 
-  if (!inserted((int)segnum, seg, is_swapped ? FIRSTPT : LASTPT))
+  if (!inserted(segnum, seg, is_swapped ? FIRSTPT : LASTPT))
     /* insert v1 in the tree */
     {
       size_t tmp_d;
@@ -556,7 +553,7 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
 
       LIST_AT(qs, sk)->nodetype = T_Y;
       LIST_AT(qs, sk)->yval = s.v1;
-      LIST_AT(qs, sk)->segnum = (int)segnum; // not really required … maybe later
+      LIST_AT(qs, sk)->segnum = segnum; // not really required … maybe later
       LIST_AT(qs, sk)->left = i2;
       LIST_AT(qs, sk)->right = i1;
 
@@ -593,7 +590,7 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
       const size_t i2 = newnode(qs); // right trapezoid sink
 
       LIST_AT(qs, sk)->nodetype = T_X;
-      LIST_AT(qs, sk)->segnum = (int)segnum;
+      LIST_AT(qs, sk)->segnum = segnum;
       LIST_AT(qs, sk)->left = i1;
       LIST_AT(qs, sk)->right = i2;
 
@@ -807,8 +804,8 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
 	  t = tnext;
 	}
 
-      LIST_AT(tr, t_sav)->rseg = (int)segnum;
-      LIST_AT(tr, tn_sav)->lseg = (int)segnum;
+      LIST_AT(tr, t_sav)->rseg = segnum;
+      LIST_AT(tr, tn_sav)->lseg = segnum;
     } /* end-while */
 
   /* Now combine those trapezoids which share common segments. We can */
@@ -818,8 +815,8 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
 
   const size_t tfirstl = tfirst;
   const size_t tlastl = tlast;
-  merge_trapezoids((int)segnum, tfirstl, tlastl, S_LEFT, tr, qs);
-  merge_trapezoids((int)segnum, tfirstr, tlastr, S_RIGHT, tr, qs);
+  merge_trapezoids(segnum, tfirstl, tlastl, S_LEFT, tr, qs);
+  merge_trapezoids(segnum, tfirstr, tlastr, S_RIGHT, tr, qs);
 
   seg[segnum].is_inserted = true;
   return 0;
@@ -829,8 +826,8 @@ static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
  * This is done to speed up the location-query for the endpoint when
  * the segment is inserted into the trapezoidation subsequently
  */
-static void
-find_new_roots(int segnum, segment_t *seg, traps_t *tr, qnodes_t *qs) {
+static void find_new_roots(size_t segnum, segment_t *seg, traps_t *tr,
+                           qnodes_t *qs) {
   segment_t *s = &seg[segnum];
 
   if (s->is_inserted) return;
@@ -843,28 +840,25 @@ find_new_roots(int segnum, segment_t *seg, traps_t *tr, qnodes_t *qs) {
 }
 
 /* Get log*n for given n */
-static int math_logstar_n(int n)
-{
-  int i = 0;
-  for (double v = n; v >= 1; i++)
+static size_t math_logstar_n(size_t n) {
+  assert(n >= 1);
+  size_t i = 0;
+  for (double v = (double)n; v >= 1; i++)
       v = log2(v);
 
   return i - 1;
 }
 
-static int math_N(int n, int h)
-{
-  double v = n;
-  for (int i = 0; i < h; i++)
+static size_t math_N(size_t n, size_t h) {
+  double v = (double)n;
+  for (size_t i = 0; i < h; i++)
       v = log2(v);
 
-  return (int)ceil(n / v);
+  return (size_t)ceil((double)n / v);
 }
 
 /* Main routine to perform trapezoidation */
-traps_t construct_trapezoids(int nseg, segment_t *seg, size_t *permute) {
-    int i;
-    int h;
+traps_t construct_trapezoids(size_t nseg, segment_t *seg, size_t *permute) {
     int segi = 0;
 
     // we will append later nodes by expanding this on-demand
@@ -880,12 +874,12 @@ traps_t construct_trapezoids(int nseg, segment_t *seg, size_t *permute) {
 
     const size_t root = init_query_structure(permute[segi++], seg, &tr, &qs);
 
-    for (i = 1; i <= nseg; i++)
+    for (size_t i = 1; i <= nseg; i++)
 	seg[i].root0 = seg[i].root1 = root;
 
-    const int logstar = math_logstar_n(nseg);
-    for (h = 1; h <= logstar; h++) {
-	for (i = math_N(nseg, h -1) + 1; i <= math_N(nseg, h); i++) {
+    const size_t logstar = math_logstar_n(nseg);
+    for (size_t h = 1; h <= logstar; h++) {
+	for (size_t i = math_N(nseg, h -1) + 1; i <= math_N(nseg, h); i++) {
 	    if (add_segment(permute[segi++], seg, &tr, &qs) != 0) {
 	        LIST_FREE(&tr);
 	        goto done;
@@ -893,11 +887,11 @@ traps_t construct_trapezoids(int nseg, segment_t *seg, size_t *permute) {
 	}
 
       /* Find a new root for each of the segment endpoints */
-	for (i = 1; i <= nseg; i++)
+	for (size_t i = 1; i <= nseg; i++)
 	    find_new_roots(i, seg, &tr, &qs);
     }
 
-    for (i = math_N(nseg, logstar) + 1; i <= nseg; i++) {
+    for (size_t i = math_N(nseg, logstar) + 1; i <= nseg; i++) {
 	if (add_segment(permute[segi++], seg, &tr, &qs) != 0) {
 	    LIST_FREE(&tr);
 	    goto done;

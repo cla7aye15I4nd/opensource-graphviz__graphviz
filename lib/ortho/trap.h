@@ -30,15 +30,15 @@ typedef struct {
   pointf v0, v1;       /* two endpoints */ 
   bool is_inserted;      /* inserted in trapezoidation yet ? */
   size_t root0, root1;   ///< root nodes in Q
-  int next;         /* Next logical segment */
-  int prev;         /* Previous segment */
+  size_t next;           ///< next logical segment
+  size_t prev;           ///< previous segment
 } segment_t;
 
 
 /* Trapezoid attributes */
 
 typedef struct {
-  int lseg, rseg;       /* two adjoining segments */
+  size_t lseg, rseg;    ///< two adjoining segments
   pointf hi, lo;       /* max/min y-values */ 
   size_t u0, u1;
   size_t d0, d1;
@@ -94,4 +94,4 @@ static inline bool greater_than(pointf v0, pointf v1) {
                              : (v0.y < v1.y - C_EPS ? false : v0.x > v1.x);
 }
 
-traps_t construct_trapezoids(int, segment_t *, size_t *);
+traps_t construct_trapezoids(size_t, segment_t *, size_t *);

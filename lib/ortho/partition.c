@@ -9,10 +9,8 @@
  *************************************************************************/
 
 #include "config.h"
-#include <assert.h>
 #include <common/boxes.h>
 #include <common/geomprocs.h>
-#include <limits.h>
 #include <ortho/partition.h>
 #include <ortho/trap.h>
 #include <math.h>
@@ -50,24 +48,25 @@
 #define LENGTH(v0) hypot((v0).x, (v0).y)
 
 typedef struct {
-  int vnum;
-  int next;         /* Circularly linked list  */
-  int prev;         /* describing the monotone */
+  size_t vnum;
+  /// circularly linked list describing the monotone polygon
+  size_t next;
+  size_t prev;
   int marked;           /* polygon */
 } monchain_t;
 
 typedef struct {
   pointf pt;
-  int vnext[4];         /* next vertices for the 4 chains */
-  int vpos[4];          /* position of v in the 4 chains */
+  size_t vnext[4]; ///< next vertices for the 4 chains
+  size_t vpos[4];  ///< position of v in the 4 chains
   int nextfree;
 } vertexchain_t;
 
-static int chain_idx;
+static size_t chain_idx;
 static size_t mon_idx;
 	/* contains position of any vertex in */
 	/* the monotone chain for the polygon */
-static int* mon;
+static size_t *mon;
 
 /* return a new mon structure from the table */
 #define newmon() (++mon_idx)
@@ -99,13 +98,10 @@ convert (boxf bb, int flip, int ccw, pointf* pts)
     }
 }
 
-static int
-store (segment_t* seg, int first, pointf* pts)
-{
-    int i, last = first + NPOINTS - 1;
-    int j = 0;
+static size_t store(segment_t *seg, size_t first, pointf *pts) {
+    const size_t last = first + NPOINTS - 1;
 
-    for (i = first; i <= last; i++, j++) {
+    for (size_t i = first, j = 0; i <= last; i++, j++) {
 	if (i == first) {
 	    seg[i].next = first+1;
 	    seg[i].prev = last;
@@ -126,7 +122,7 @@ store (segment_t* seg, int first, pointf* pts)
 
 static void genSegments(cell *cells, size_t ncells, boxf bb, segment_t *seg,
                         int flip) {
-    int i = 1;
+    size_t i = 1;
     pointf pts[4];
 
     convert (bb, flip, 1, pts);
@@ -153,12 +149,12 @@ static size_t *generateRandomOrdering(size_t n) {
 static bool
 inside_polygon (trap_t *t, segment_t* seg)
 {
-  int rseg = t->rseg;
+  size_t rseg = t->rseg;
 
   if (!t->is_valid)
     return false;
 
-  if (t->lseg <= 0 || t->rseg <= 0)
+  if (t->lseg == 0 || t->rseg == 0)
     return false;
   
   if ((!is_valid_trap(t->u0) && !is_valid_trap(t->u1)) || (!is_valid_trap(t->d0) && !is_valid_trap(t->d1))) // triangle
@@ -180,7 +176,7 @@ static double get_angle(pointf vp0, pointf vpnext, pointf vp1) {
 /// chain to use and return the positions of v0 and v1 in p and q
 ///
 /// @param vert Chain initial information
-static void get_vertex_positions(const vertexchain_t *vert, int v0, int v1,
+static void get_vertex_positions(const vertexchain_t *vert, size_t v0, size_t v1,
                                  int *ip, int *iq) {
   int i;
   double angle, temp;
@@ -196,7 +192,7 @@ static void get_vertex_positions(const vertexchain_t *vert, int v0, int v1,
   angle = -4.0;
   for (i = 0; i < 4; i++)
     {
-      if (vp0->vnext[i] <= 0)
+      if (vp0->vnext[i] == 0)
 	continue;
       if ((temp = get_angle(vp0->pt, vert[vp0->vnext[i]].pt, vp1->pt)) > angle)
 	{
@@ -212,7 +208,7 @@ static void get_vertex_positions(const vertexchain_t *vert, int v0, int v1,
   angle = -4.0;
   for (i = 0; i < 4; i++)
     {
-      if (vp1->vnext[i] <= 0)
+      if (vp1->vnext[i] == 0)
 	continue;      
       if ((temp = get_angle(vp1->pt, vert[vp1->vnext[i]].pt, vp0->pt)) > angle)
 	{
@@ -232,10 +228,10 @@ static void get_vertex_positions(const vertexchain_t *vert, int v0, int v1,
  * @param chain Monotone polygon chain to operate on
  */
 static size_t make_new_monotone_poly(vertexchain_t *vert, monchain_t *chain,
-                                     size_t mcur, int v0, int v1) {
-  int p, q, ip, iq;
+                                     size_t mcur, size_t v0, size_t v1) {
+  int ip, iq;
   const size_t mnew = newmon();
-  int i, j, nf0, nf1;
+  int nf0, nf1;
   vertexchain_t *vp0, *vp1;
   
   vp0 = &vert[v0];
@@ -243,14 +239,14 @@ static size_t make_new_monotone_poly(vertexchain_t *vert, monchain_t *chain,
 
   get_vertex_positions(vert, v0, v1, &ip, &iq);
 
-  p = vp0->vpos[ip];
-  q = vp1->vpos[iq];
+  const size_t p = vp0->vpos[ip];
+  const size_t q = vp1->vpos[iq];
 
   /* At this stage, we have got the positions of v0 and v1 in the */
   /* desired chain. Now modify the linked lists */
 
-  i = new_chain_element();	/* for the new list */
-  j = new_chain_element();
+  const size_t i = new_chain_element(); // for the new list
+  const size_t j = new_chain_element();
 
   chain[i].vnum = v0;
   chain[j].vnum = v1;
@@ -279,9 +275,9 @@ static size_t make_new_monotone_poly(vertexchain_t *vert, monchain_t *chain,
   vp1->nextfree++;
 
 #if DEBUG > 0
-  fprintf(stderr, "make_poly: mcur = %" PRISIZE_T ", (v0, v1) = (%d, %d)\n",
+  fprintf(stderr, "make_poly: mcur = %" PRISIZE_T ", (v0, v1) = (%" PRISIZE_T ", %" PRISIZE_T ")\n",
           mcur, v0, v1);
-  fprintf(stderr, "next posns = (p, q) = (%d, %d)\n", p, q);
+  fprintf(stderr, "next posns = (p, q) = (%" PRISIZE_T ", %" PRISIZE_T ")\n", p, q);
 #endif
 
   mon[mcur] = p;
@@ -298,7 +294,6 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
                              size_t mcur, size_t trnum, size_t from, int flip,
                              int dir, monchain_t *chain) {
   size_t mnew;
-  int v0, v1;
 
   if (!is_valid_trap(trnum) || bitarray_get(*visited, trnum))
     return;
@@ -336,8 +331,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
   /* take care of this first */
   if (!is_valid_trap(t->u0) && !is_valid_trap(t->u1)) {
       if (is_valid_trap(t->d0) && is_valid_trap(t->d1)) { // downward opening triangle
-	  v0 = LIST_GET(tr, t->d1).lseg;
-	  v1 = t->lseg;
+	  const size_t v0 = LIST_GET(tr, t->d1).lseg;
+	  const size_t v1 = t->lseg;
 	  if (from == t->d1)
 	    {
 	      mnew = make_new_monotone_poly(vert, chain, mcur, v1, v0);
@@ -363,8 +358,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
   
   else if (!is_valid_trap(t->d0) && !is_valid_trap(t->d1)) {
       if (is_valid_trap(t->u0) && is_valid_trap(t->u1)) { // upward opening triangle
-	  v0 = t->rseg;
-	  v1 = LIST_GET(tr, t->u0).rseg;
+	  const size_t v0 = t->rseg;
+	  const size_t v1 = LIST_GET(tr, t->u0).rseg;
 	  if (from == t->u1)
 	    {
 	      mnew = make_new_monotone_poly(vert, chain, mcur, v1, v0);
@@ -390,8 +385,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
   
   else if (is_valid_trap(t->u0) && is_valid_trap(t->u1)) {
       if (is_valid_trap(t->d0) && is_valid_trap(t->d1)) { // downward + upward cusps
-	  v0 = LIST_GET(tr, t->d1).lseg;
-	  v1 = LIST_GET(tr, t->u0).rseg;
+	  const size_t v0 = LIST_GET(tr, t->d1).lseg;
+	  const size_t v1 = LIST_GET(tr, t->u0).rseg;
 	  if ((dir == TR_FROM_DN && t->d1 == from) ||
 	      (dir == TR_FROM_UP && t->u1 == from))
 	    {
@@ -413,8 +408,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
       else			/* only downward cusp */
 	{
 	  if (equal_to(t->lo, seg[t->lseg].v1)) {
-	      v0 = LIST_GET(tr, t->u0).rseg;
-	      v1 = seg[t->lseg].next;
+	      const size_t v0 = LIST_GET(tr, t->u0).rseg;
+	      const size_t v1 = seg[t->lseg].next;
 
 	      if (dir == TR_FROM_UP && t->u0 == from)
 		{
@@ -435,8 +430,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
 	    }
 	  else
 	    {
-	      v0 = t->rseg;
-	      v1 = LIST_GET(tr, t->u0).rseg;	
+	      const size_t v0 = t->rseg;
+	      const size_t v1 = LIST_GET(tr, t->u0).rseg;	
 	      if (dir == TR_FROM_UP && t->u1 == from)
 		{
 		  mnew = make_new_monotone_poly(vert, chain, mcur, v1, v0);
@@ -459,8 +454,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
   else if (is_valid_trap(t->u0) || is_valid_trap(t->u1)) { // no downward cusp
       if (is_valid_trap(t->d0) && is_valid_trap(t->d1)) { // only upward cusp
 	  if (equal_to(t->hi, seg[t->lseg].v0)) {
-	      v0 = LIST_GET(tr, t->d1).lseg;
-	      v1 = t->lseg;
+	      const size_t v0 = LIST_GET(tr, t->d1).lseg;
+	      const size_t v1 = t->lseg;
 	      if (!(dir == TR_FROM_DN && t->d0 == from))
 		{
 		  mnew = make_new_monotone_poly(vert, chain, mcur, v1, v0);
@@ -480,8 +475,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
 	    }
 	  else
 	    {
-	      v0 = LIST_GET(tr, t->d1).lseg;
-	      v1 = seg[t->rseg].next;
+	      const size_t v0 = LIST_GET(tr, t->d1).lseg;
+	      const size_t v1 = seg[t->rseg].next;
 
 	      if (dir == TR_FROM_DN && t->d1 == from)
 		{
@@ -504,8 +499,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
       else			/* no cusp */
 	{
 	  if (equal_to(t->hi, seg[t->lseg].v0) && equal_to(t->lo, seg[t->rseg].v0)) {
-	      v0 = t->rseg;
-	      v1 = t->lseg;
+	      const size_t v0 = t->rseg;
+	      const size_t v1 = t->lseg;
 	      if (dir == TR_FROM_UP)
 		{
 		  mnew = make_new_monotone_poly(vert, chain, mcur, v1, v0);
@@ -525,8 +520,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
 	    }
 	  else if (equal_to(t->hi, seg[t->rseg].v1) &&
 	           equal_to(t->lo, seg[t->lseg].v1)) {
-	      v0 = seg[t->rseg].next;
-	      v1 = seg[t->lseg].next;
+	      const size_t v0 = seg[t->rseg].next;
+	      const size_t v1 = seg[t->lseg].next;
 
 	      if (dir == TR_FROM_UP)
 		{
@@ -556,10 +551,8 @@ static void traverse_polygon(vertexchain_t *vert, bitarray_t *visited,
     }
 }
 
-static void
-monotonate_trapezoids(int nsegs, segment_t *seg, traps_t *tr, 
+static void monotonate_trapezoids(size_t nsegs, segment_t *seg, traps_t *tr,
     int flip, boxes_t *decomp) {
-    int i;
     bitarray_t visited = bitarray_new(LIST_SIZE(tr));
 
     // Table to hold all the monotone polygons. Each monotone polygon is a
@@ -570,7 +563,7 @@ monotonate_trapezoids(int nsegs, segment_t *seg, traps_t *tr,
     // to split if there are several other polygons touching the same vertex.
     vertexchain_t *const vert = gv_calloc(nsegs + 1, sizeof(vertexchain_t));
 
-    mon = gv_calloc(nsegs, sizeof(int));
+    mon = gv_calloc(nsegs, sizeof(size_t));
 
   /* First locate a trapezoid which lies inside the polygon */
   /* and which is triangular */
@@ -582,7 +575,7 @@ monotonate_trapezoids(int nsegs, segment_t *seg, traps_t *tr,
   /* Initialise the mon data-structure and start spanning all the */
   /* trapezoids within the polygon */
 
-    for (i = 1; i <= nsegs; i++) {
+    for (size_t i = 1; i <= nsegs; i++) {
 	mchain[i].prev = seg[i].prev;
 	mchain[i].next = seg[i].next;
 	mchain[i].vnum = i;
@@ -641,8 +634,7 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
 	}
     }
     size_t *permute = generateRandomOrdering(nsegs);
-    assert(nsegs <= INT_MAX);
-    traps_t hor_traps = construct_trapezoids((int)nsegs, segs, permute);
+    traps_t hor_traps = construct_trapezoids(nsegs, segs, permute);
     free(permute);
     if (DEBUG) {
 	fprintf(stderr, "hor traps = %" PRISIZE_T "\n", LIST_SIZE(&hor_traps));
@@ -653,12 +645,12 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
 	return NULL;
     }
     boxes_t hor_decomp = {0};
-    monotonate_trapezoids((int)nsegs, segs, &hor_traps, 0, &hor_decomp);
+    monotonate_trapezoids(nsegs, segs, &hor_traps, 0, &hor_decomp);
     LIST_FREE(&hor_traps);
 
     genSegments(cells, ncells, bb, segs, 1);
     permute = generateRandomOrdering(nsegs);
-    traps_t ver_traps = construct_trapezoids((int)nsegs, segs, permute);
+    traps_t ver_traps = construct_trapezoids(nsegs, segs, permute);
     free(permute);
     if (DEBUG) {
 	fprintf(stderr, "ver traps = %" PRISIZE_T "\n", LIST_SIZE(&ver_traps));
@@ -670,7 +662,7 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
 	return NULL;
     }
     boxes_t vert_decomp = {0};
-    monotonate_trapezoids((int)nsegs, segs, &ver_traps, 1, &vert_decomp);
+    monotonate_trapezoids(nsegs, segs, &ver_traps, 1, &vert_decomp);
     LIST_FREE(&ver_traps);
 
     boxes_t rs = {0};
