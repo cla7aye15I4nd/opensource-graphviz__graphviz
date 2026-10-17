@@ -52,7 +52,6 @@ typedef struct {
   /// circularly linked list describing the monotone polygon
   size_t next;
   size_t prev;
-  int marked;           /* polygon */
 } monchain_t;
 
 typedef struct {
