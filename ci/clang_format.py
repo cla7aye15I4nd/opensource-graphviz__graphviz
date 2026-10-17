@@ -166,7 +166,6 @@ EXCLUDE = (
     "lib/common/input.c",
     "lib/common/labels.c",
     "lib/common/macros.h",
-    "lib/common/ns.c",
     "lib/common/output.c",
     "lib/common/pointset.c",
     "lib/common/pointset.h",
