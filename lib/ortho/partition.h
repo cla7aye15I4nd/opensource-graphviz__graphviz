@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include <common/boxes.h>
 #include <ortho/maze.h>
 #include <stddef.h>
 
@@ -22,8 +23,7 @@
  * @brief partitions space around cells (nodes) into rectangular tiles
  * @param[in] cells rectangular borders of user's input graph's nodes
  * @param[in] bb range of the space to partition
- * @param[out] nrects number of tiles
  * @returns array of the tiles
  */
 
-boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb);
+boxes_t partition(cell *cells, size_t ncells, boxf bb);

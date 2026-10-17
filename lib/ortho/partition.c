@@ -620,7 +620,7 @@ static bool rectIntersect(boxf *d, const boxf r0, const boxf r1) {
     return !(d->LL.x >= d->UR.x || d->LL.y >= d->UR.y);
 }
 
-boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
+boxes_t partition(cell *cells, size_t ncells, boxf bb) {
     const size_t nsegs = 4 * (ncells + 1);
     segment_t* segs = gv_calloc(nsegs + 1, sizeof(segment_t));
 
@@ -646,7 +646,7 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
     if (LIST_SIZE(&hor_traps) == 0) {
 	free(segs);
 	fprintf(stderr, "horizontal trapezoid construction failed\n");
-	return NULL;
+	return (boxes_t){0};
     }
     boxes_t hor_decomp = {0};
     monotonate_trapezoids(nsegs, segs, &hor_traps, 0, &hor_decomp);
@@ -663,7 +663,7 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
 	LIST_FREE(&hor_decomp);
 	free(segs);
 	fprintf(stderr, "vertical trapezoid construction failed\n");
-	return NULL;
+	return (boxes_t){0};
     }
     boxes_t vert_decomp = {0};
     monotonate_trapezoids(nsegs, segs, &ver_traps, 1, &vert_decomp);
@@ -681,7 +681,5 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
     free (segs);
     LIST_FREE(&hor_decomp);
     LIST_FREE(&vert_decomp);
-    boxf *ret;
-    LIST_DETACH(&rs, &ret, nrects);
-    return ret;
+    return rs;
 }
