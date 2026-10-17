@@ -49,22 +49,16 @@ static void *get_glut_font(int ind)
     switch (ind) {
     case 0:
 	return GLUT_BITMAP_9_BY_15;
-	break;
     case 1:
 	return GLUT_BITMAP_8_BY_13;
-	break;
     case 2:
 	return GLUT_BITMAP_TIMES_ROMAN_10;
-	break;
     case 3:
 	return GLUT_BITMAP_HELVETICA_10;
-	break;
     case 4:
 	return GLUT_BITMAP_HELVETICA_12;
-	break;
     case 5:
 	return GLUT_BITMAP_HELVETICA_18;
-	break;
     default:
 	return GLUT_BITMAP_TIMES_ROMAN_10;
     }
