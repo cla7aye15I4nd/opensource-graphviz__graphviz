@@ -372,6 +372,18 @@ out-of-source-build:
     variables:
       IMAGE: ubuntu-26.04
 
+ubuntu-26.10-build:
+    <<: *deb_build_definition
+    needs:
+        - job: docker_build_ubuntu-26.10
+          artifacts: false
+        - job: portable-source
+          artifacts: true
+    tags:
+        - saas-linux-small-amd64
+    variables:
+      IMAGE: ubuntu-26.10
+
 macos-autotools-build:
     <<: *macos_build_definition
     needs:
@@ -571,6 +583,23 @@ ubuntu-26.04-cmake-ASan-build-and-test-including-ctest:
             - stuck_or_timeout_failure
             - runner_system_failure
             - job_execution_timeout
+
+ubuntu-26.10-cmake-build:
+    <<: *deb_build_definition
+    needs:
+        - job: docker_build_ubuntu-26.10
+          artifacts: false
+    before_script:
+        - export build_system="cmake"
+        # fail on any compiler warnings
+        - export CFLAGS="-Werror"
+        - export CXXFLAGS="-Werror"
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DWITH_SMYRNA=OFF"
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DENABLE_RUBY=OFF"
+    tags:
+        - saas-linux-small-amd64
+    variables:
+      IMAGE: ubuntu-26.10
 
 rocky8-cmake-build:
     <<: *rpm_build_definition
@@ -874,6 +903,18 @@ ubuntu-26.04-test:
     variables:
       IMAGE: ubuntu-26.04
 
+ubuntu-26.10-test:
+    <<: *linux_test_definition
+    before_script:
+        - export build_system="autotools"
+    needs:
+        - job: "ubuntu-26.10-build"
+          artifacts: true
+    tags:
+        - saas-linux-small-amd64
+    variables:
+      IMAGE: ubuntu-26.10
+
 rocky8-test:
     <<: *linux_test_definition
     before_script:
@@ -989,6 +1030,18 @@ ubuntu-26.04-cmake-test:
         - saas-linux-small-amd64
     variables:
       IMAGE: ubuntu-26.04
+
+ubuntu-26.10-cmake-test:
+    <<: *linux_test_definition
+    before_script:
+        - export build_system="cmake"
+    needs:
+        - job: "ubuntu-26.10-cmake-build"
+          artifacts: true
+    tags:
+        - saas-linux-small-amd64
+    variables:
+      IMAGE: ubuntu-26.10
 
 rocky8-cmake-test:
     <<: *linux_test_definition
@@ -1185,6 +1238,11 @@ docker_build_ubuntu-26.04:
   variables:
     IMAGE: ubuntu-26.04
 
+docker_build_ubuntu-26.10:
+  <<: *docker_build_definition
+  variables:
+    IMAGE: ubuntu-26.10
+
 docker_push_rocky8:
   <<: *docker_push_definition
   variables:
@@ -1240,6 +1298,13 @@ docker_push_ubuntu-26.04:
     IMAGE: ubuntu-26.04
   needs:
     - docker_build_ubuntu-26.04
+
+docker_push_ubuntu-26.10:
+  <<: *docker_push_definition
+  variables:
+    IMAGE: ubuntu-26.10
+  needs:
+    - docker_build_ubuntu-26.10
 
 lint_clang_format:
   stage: test
