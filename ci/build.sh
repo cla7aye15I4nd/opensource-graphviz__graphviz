@@ -19,11 +19,6 @@ else
     VERSION_ID=$( uname -r | sed "s/\([0-9\.]*\).*/\1/")
 fi
 
-if [ "${ID}" = "msys2" ]; then
-    # MSYS2/MinGW doesn't have VERSION_ID in /etc/os-release
-    VERSION_ID=$( uname -r )
-fi
-
 # validate we have Git and echo version into log
 git --version
 
@@ -49,9 +44,6 @@ if [ "${build_system}" = "cmake" ]; then
         mv build/Graphviz-${GV_VERSION}-Linux.rpm ${DIR}/${ID}_${VERSION_ID}_graphviz-${GV_VERSION}-cmake.rpm
     elif [ "${ID}" = "Darwin" ]; then
         mv build/Graphviz-${GV_VERSION}-Darwin.zip ${DIR}/${ID}_${VERSION_ID}_Graphviz-${GV_VERSION}-${ID}.zip
-    elif [ "${ID}" = "msys2" ]; then
-        mv build/Graphviz-${GV_VERSION}-win64.zip ${DIR}/${ID}_${VERSION_ID}_Graphviz-${GV_VERSION}-win64.zip
-        mv build/Graphviz-${GV_VERSION}-win64.exe ${DIR}/${ID}_${VERSION_ID}_Graphviz-${GV_VERSION}-win64.exe
     elif [[ ${ID} == CYGWIN* ]]; then
         mv build/Graphviz-${GV_VERSION}-CYGWIN-1.tar.bz2 ${DIR}/${ID}_${VERSION_ID}_Graphviz-${GV_VERSION}-CYGWIN-1.tar.bz2
     else
@@ -91,14 +83,9 @@ else
         make pkg
         cp graphviz-${ARCH}.pkg ${DIR}/${ID}_${VERSION_ID}_graphviz-${GV_VERSION}-${ARCH}.pkg
         popd
-    elif [[ ${ID} == CYGWIN* || ${ID} == msys* ]]; then
-        if [ "${ID}" = "msys2" ]; then
-            # ensure that MinGW tcl shell is used in order to find tcl functions
-            CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS:-} --with-tclsh=${MSYSTEM_PREFIX}/bin/tclsh86"
-        else # Cygwin
-            # avoid platform detection problems
-            CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS:-} --build=x86_64-pc-cygwin"
-        fi
+    elif [[ ${ID} == CYGWIN* ]]; then
+        # avoid platform detection problems
+        CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS:-} --build=x86_64-pc-cygwin"
         if [ "${use_autogen:-no}" = "yes" ]; then
             ./autogen.sh
             ./configure --disable-dependency-tracking ${CONFIGURE_OPTIONS:-} --prefix=$( pwd )/build | tee >(./ci/extract-configure-log.sh >${META_DATA_DIR}/configure.log)

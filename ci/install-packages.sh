@@ -19,11 +19,6 @@ else
     VERSION_ID=$( uname -r | sed "s/\([0-9\.]*\).*/\1/")
 fi
 
-if [ "${ID}" = "msys2" ]; then
-    # MSYS2/MinGW doesn't have VERSION_ID in /etc/os-release
-    VERSION_ID=$( uname -r )
-fi
-
 GV_VERSION=$(python3 gen_version.py)
 if [ "${CI_JOB_NAME}" = "lint_python" ]; then
   DIR=Packages/ubuntu-26.04-build
