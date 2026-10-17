@@ -55,10 +55,13 @@ typedef struct {
 } monchain_t;
 
 typedef struct {
+  size_t next; ///< next vertex in the chain
+  size_t pos;  ///< position of vertex in the chain
+} vertex_t;
+
+typedef struct {
   pointf pt;
-  size_t vnext[4]; ///< next vertices for the 4 chains
-  size_t vpos[4];  ///< position of v in the 4 chains
-  int nextfree;
+  LIST(vertex_t) vertex;
 } vertexchain_t;
 
 static size_t chain_idx;
@@ -176,10 +179,9 @@ static double get_angle(pointf vp0, pointf vpnext, pointf vp1) {
 ///
 /// @param vert Chain initial information
 static void get_vertex_positions(const vertexchain_t *vert, size_t v0, size_t v1,
-                                 int *ip, int *iq) {
-  int i;
+                                 size_t *ip, size_t *iq) {
   double angle, temp;
-  int tp = 0, tq = 0;
+  size_t tp = 0, tq = 0;
 
   const vertexchain_t *const vp0 = &vert[v0];
   const vertexchain_t *const vp1 = &vert[v1];
@@ -189,11 +191,12 @@ static void get_vertex_positions(const vertexchain_t *vert, size_t v0, size_t v1
   /* chain of our interest */
   
   angle = -4.0;
-  for (i = 0; i < 4; i++)
+  for (size_t i = 0; i < LIST_SIZE(&vp0->vertex); i++)
     {
-      if (vp0->vnext[i] == 0)
+      const size_t next = LIST_GET(&vp0->vertex, i).next;
+      if (next == 0)
 	continue;
-      if ((temp = get_angle(vp0->pt, vert[vp0->vnext[i]].pt, vp1->pt)) > angle)
+      if ((temp = get_angle(vp0->pt, vert[next].pt, vp1->pt)) > angle)
 	{
 	  angle = temp;
 	  tp = i;
@@ -205,11 +208,12 @@ static void get_vertex_positions(const vertexchain_t *vert, size_t v0, size_t v1
   /* Do similar actions for q */
 
   angle = -4.0;
-  for (i = 0; i < 4; i++)
+  for (size_t i = 0; i < LIST_SIZE(&vp1->vertex); i++)
     {
-      if (vp1->vnext[i] == 0)
+      const size_t next = LIST_GET(&vp1->vertex, i).next;
+      if (next == 0)
 	continue;      
-      if ((temp = get_angle(vp1->pt, vert[vp1->vnext[i]].pt, vp0->pt)) > angle)
+      if ((temp = get_angle(vp1->pt, vert[next].pt, vp0->pt)) > angle)
 	{
 	  angle = temp;
 	  tq = i;
@@ -228,9 +232,8 @@ static void get_vertex_positions(const vertexchain_t *vert, size_t v0, size_t v1
  */
 static size_t make_new_monotone_poly(vertexchain_t *vert, monchain_t *chain,
                                      size_t mcur, size_t v0, size_t v1) {
-  int ip, iq;
+  size_t ip, iq;
   const size_t mnew = newmon();
-  int nf0, nf1;
   vertexchain_t *vp0, *vp1;
   
   vp0 = &vert[v0];
@@ -238,8 +241,16 @@ static size_t make_new_monotone_poly(vertexchain_t *vert, monchain_t *chain,
 
   get_vertex_positions(vert, v0, v1, &ip, &iq);
 
-  const size_t p = vp0->vpos[ip];
-  const size_t q = vp1->vpos[iq];
+  // if a vertex has no chain yet, synthesize a zeroed element
+  if (ip == 0 && LIST_IS_EMPTY(&vp0->vertex)) {
+    LIST_APPEND(&vp0->vertex, (vertex_t){0});
+  }
+  if (iq == 0 && LIST_IS_EMPTY(&vp1->vertex)) {
+    LIST_APPEND(&vp1->vertex, (vertex_t){0});
+  }
+
+  const size_t p = LIST_GET(&vp0->vertex, ip).pos;
+  const size_t q = LIST_GET(&vp1->vertex, iq).pos;
 
   /* At this stage, we have got the positions of v0 and v1 in the */
   /* desired chain. Now modify the linked lists */
@@ -260,18 +271,11 @@ static size_t make_new_monotone_poly(vertexchain_t *vert, monchain_t *chain,
   chain[p].next = q;
   chain[q].prev = p;
 
-  nf0 = vp0->nextfree;
-  nf1 = vp1->nextfree;
+  LIST_AT(&vp0->vertex, ip)->next = v1;
 
-  vp0->vnext[ip] = v1;
-
-  vp0->vpos[nf0] = i;
-  vp0->vnext[nf0] = chain[chain[i].next].vnum;
-  vp1->vpos[nf1] = j;
-  vp1->vnext[nf1] = v0;
-
-  vp0->nextfree++;
-  vp1->nextfree++;
+  LIST_APPEND(&vp0->vertex,
+              (vertex_t){.next = chain[chain[i].next].vnum, .pos = i});
+  LIST_APPEND(&vp1->vertex, (vertex_t){.next = v0, .pos = j});
 
 #if DEBUG > 0
   fprintf(stderr, "make_poly: mcur = %" PRISIZE_T ", (v0, v1) = (%" PRISIZE_T ", %" PRISIZE_T ")\n",
@@ -579,9 +583,10 @@ static void monotonate_trapezoids(size_t nsegs, segment_t *seg, traps_t *tr,
 	mchain[i].next = seg[i].next;
 	mchain[i].vnum = i;
 	vert[i].pt = seg[i].v0;
-	vert[i].vnext[0] = seg[i].next; /* next vertex */
-	vert[i].vpos[0] = i;	/* locn. of next vertex */
-	vert[i].nextfree = 1;
+	LIST_APPEND(&vert[i].vertex, (vertex_t){
+          .next = seg[i].next, // next vertex
+          .pos = i // locn. of next vertex
+        });
     }
 
     chain_idx = nsegs;
@@ -599,6 +604,9 @@ static void monotonate_trapezoids(size_t nsegs, segment_t *seg, traps_t *tr,
   
     bitarray_reset(&visited);
     free (mchain);
+    for (size_t i = 0; i < nsegs + 1; ++i) {
+	LIST_FREE(&vert[i].vertex);
+    }
     free (vert);
     free (mon);
 }
