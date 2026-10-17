@@ -94,4 +94,4 @@ static inline bool greater_than(pointf v0, pointf v1) {
                              : (v0.y < v1.y - C_EPS ? false : v0.x > v1.x);
 }
 
-extern traps_t construct_trapezoids(int, segment_t*, int*);
+traps_t construct_trapezoids(int, segment_t *, size_t *);

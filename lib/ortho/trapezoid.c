@@ -120,7 +120,7 @@ static bool less_than(pointf v0, pointf v1) {
  *                3
  */
 
-static size_t init_query_structure(int segnum, segment_t *seg, traps_t *tr,
+static size_t init_query_structure(size_t segnum, segment_t *seg, traps_t *tr,
                                    qnodes_t *qs) {
   segment_t *s = &seg[segnum];
 
@@ -148,7 +148,7 @@ static size_t init_query_structure(int segnum, segment_t *seg, traps_t *tr,
   const size_t i5 = newnode(qs);
   LIST_AT(qs, i3)->right = i5;
   LIST_AT(qs, i5)->nodetype = T_X;
-  LIST_AT(qs, i5)->segnum = segnum;
+  LIST_AT(qs, i5)->segnum = (int)segnum;
   LIST_AT(qs, i5)->parent = i3;
 
   const size_t i6 = newnode(qs);
@@ -176,8 +176,8 @@ static size_t init_query_structure(int segnum, segment_t *seg, traps_t *tr,
   LIST_AT(tr, t4)->hi.x = DBL_MAX;
   LIST_AT(tr, t3)->lo.y = -DBL_MAX;
   LIST_AT(tr, t3)->lo.x = -DBL_MAX;
-  LIST_AT(tr, t1)->rseg = segnum;
-  LIST_AT(tr, t2)->lseg = segnum;
+  LIST_AT(tr, t1)->rseg = (int)segnum;
+  LIST_AT(tr, t2)->lseg = (int)segnum;
   LIST_AT(tr, t1)->u0 = t4;
   LIST_AT(tr, t2)->u0 = t4;
   LIST_AT(tr, t1)->d0 = t3;
@@ -448,7 +448,7 @@ static void update_trapezoid(segment_t *s, segment_t *seg, traps_t *tr,
  *
  * @return 0 on success
  */
-static WUR int add_segment(int segnum, segment_t *seg, traps_t *tr,
+static WUR int add_segment(size_t segnum, segment_t *seg, traps_t *tr,
                            qnodes_t *qs) {
   segment_t s;
   size_t tfirst, tlast;
@@ -465,7 +465,7 @@ static WUR int add_segment(int segnum, segment_t *seg, traps_t *tr,
     }
   else is_swapped = false;
 
-  if (!inserted(segnum, seg, is_swapped ? LASTPT : FIRSTPT))
+  if (!inserted((int)segnum, seg, is_swapped ? LASTPT : FIRSTPT))
     /* insert v0 in the tree */
     {
       size_t tmp_d;
@@ -499,7 +499,7 @@ static WUR int add_segment(int segnum, segment_t *seg, traps_t *tr,
 
       LIST_AT(qs, sk)->nodetype = T_Y;
       LIST_AT(qs, sk)->yval = s.v0;
-      LIST_AT(qs, sk)->segnum = segnum; // not really required … maybe later
+      LIST_AT(qs, sk)->segnum = (int)segnum; // not really required … maybe later
       LIST_AT(qs, sk)->left = i2;
       LIST_AT(qs, sk)->right = i1;
 
@@ -521,7 +521,7 @@ static WUR int add_segment(int segnum, segment_t *seg, traps_t *tr,
     }
 
 
-  if (!inserted(segnum, seg, is_swapped ? FIRSTPT : LASTPT))
+  if (!inserted((int)segnum, seg, is_swapped ? FIRSTPT : LASTPT))
     /* insert v1 in the tree */
     {
       size_t tmp_d;
@@ -556,7 +556,7 @@ static WUR int add_segment(int segnum, segment_t *seg, traps_t *tr,
 
       LIST_AT(qs, sk)->nodetype = T_Y;
       LIST_AT(qs, sk)->yval = s.v1;
-      LIST_AT(qs, sk)->segnum = segnum; // not really required … maybe later
+      LIST_AT(qs, sk)->segnum = (int)segnum; // not really required … maybe later
       LIST_AT(qs, sk)->left = i2;
       LIST_AT(qs, sk)->right = i1;
 
@@ -593,7 +593,7 @@ static WUR int add_segment(int segnum, segment_t *seg, traps_t *tr,
       const size_t i2 = newnode(qs); // right trapezoid sink
 
       LIST_AT(qs, sk)->nodetype = T_X;
-      LIST_AT(qs, sk)->segnum = segnum;
+      LIST_AT(qs, sk)->segnum = (int)segnum;
       LIST_AT(qs, sk)->left = i1;
       LIST_AT(qs, sk)->right = i2;
 
@@ -807,8 +807,8 @@ static WUR int add_segment(int segnum, segment_t *seg, traps_t *tr,
 	  t = tnext;
 	}
 
-      LIST_AT(tr, t_sav)->rseg = segnum;
-      LIST_AT(tr, tn_sav)->lseg = segnum;
+      LIST_AT(tr, t_sav)->rseg = (int)segnum;
+      LIST_AT(tr, tn_sav)->lseg = (int)segnum;
     } /* end-while */
 
   /* Now combine those trapezoids which share common segments. We can */
@@ -818,8 +818,8 @@ static WUR int add_segment(int segnum, segment_t *seg, traps_t *tr,
 
   const size_t tfirstl = tfirst;
   const size_t tlastl = tlast;
-  merge_trapezoids(segnum, tfirstl, tlastl, S_LEFT, tr, qs);
-  merge_trapezoids(segnum, tfirstr, tlastr, S_RIGHT, tr, qs);
+  merge_trapezoids((int)segnum, tfirstl, tlastl, S_LEFT, tr, qs);
+  merge_trapezoids((int)segnum, tfirstr, tlastr, S_RIGHT, tr, qs);
 
   seg[segnum].is_inserted = true;
   return 0;
@@ -862,7 +862,7 @@ static int math_N(int n, int h)
 }
 
 /* Main routine to perform trapezoidation */
-traps_t construct_trapezoids(int nseg, segment_t *seg, int *permute) {
+traps_t construct_trapezoids(int nseg, segment_t *seg, size_t *permute) {
     int i;
     int h;
     int segi = 0;

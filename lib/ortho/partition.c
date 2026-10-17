@@ -25,6 +25,7 @@
 #include <util/gv_math.h>
 #include <util/list.h>
 #include <util/prisize_t.h>
+#include <util/random.h>
 
 #ifndef DEBUG
   #define DEBUG 0
@@ -47,13 +48,6 @@
 #define DOT(v0, v1) ((v0).x * (v1).x + (v0).y * (v1).y)
 #define CROSS_SINE(v0, v1) ((v0).x * (v1).y - (v1).x * (v0).y)
 #define LENGTH(v0) hypot((v0).x, (v0).y)
-
-#ifndef HAVE_SRAND48
-#define srand48 srand
-#endif
-#ifdef _WIN32
-extern double drand48(void);
-#endif
 
 typedef struct {
   int vnum;
@@ -144,18 +138,15 @@ static void genSegments(cell *cells, size_t ncells, boxf bb, segment_t *seg,
 }
 
 /* Generate a random permutation of the segments 1..n */
-static void generateRandomOrdering(size_t n, int *permute) {
+static size_t *generateRandomOrdering(size_t n) {
+    size_t *const permute = gv_permutation(n);
+
+    // make indexing 1-based
     for (size_t i = 0; i < n; i++) {
-	assert(i < INT_MAX);
-	permute[i] = (int)i + 1;
+	++permute[i];
     }
 
-    for (size_t i = 0; i < n; i++) {
-	const size_t j = (size_t)((double)i + drand48() * (double)(n - i));
-	if (j != i) {
-	    SWAP(&permute[i], &permute[j]);
-	}
-    }
+    return permute;
 }
 
 /* Function returns true if the trapezoid lies inside the polygon */
@@ -666,7 +657,6 @@ dumpSegs (segment_t* sg, int n)
 boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
     const size_t nsegs = 4 * (ncells + 1);
     segment_t* segs = gv_calloc(nsegs + 1, sizeof(segment_t));
-    int* permute = gv_calloc(nsegs, sizeof(int));
 
     if (DEBUG) {
 	fprintf(stderr, "cells = %" PRISIZE_T " segs = %" PRISIZE_T
@@ -681,15 +671,14 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
 	    if (i%4 == 0) fprintf(stderr, "\n");
 	}
     }
-    srand48(173);
-    generateRandomOrdering(nsegs, permute);
+    size_t *permute = generateRandomOrdering(nsegs);
     assert(nsegs <= INT_MAX);
     traps_t hor_traps = construct_trapezoids((int)nsegs, segs, permute);
+    free(permute);
     if (DEBUG) {
 	fprintf(stderr, "hor traps = %" PRISIZE_T "\n", LIST_SIZE(&hor_traps));
     }
     if (LIST_SIZE(&hor_traps) == 0) {
-	free(permute);
 	free(segs);
 	fprintf(stderr, "horizontal trapezoid construction failed\n");
 	return NULL;
@@ -699,14 +688,14 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
     LIST_FREE(&hor_traps);
 
     genSegments(cells, ncells, bb, segs, 1);
-    generateRandomOrdering(nsegs, permute);
+    permute = generateRandomOrdering(nsegs);
     traps_t ver_traps = construct_trapezoids((int)nsegs, segs, permute);
+    free(permute);
     if (DEBUG) {
 	fprintf(stderr, "ver traps = %" PRISIZE_T "\n", LIST_SIZE(&ver_traps));
     }
     if (LIST_SIZE(&ver_traps) == 0) {
 	LIST_FREE(&hor_decomp);
-	free(permute);
 	free(segs);
 	fprintf(stderr, "vertical trapezoid construction failed\n");
 	return NULL;
@@ -725,7 +714,6 @@ boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
 	}
 
     free (segs);
-    free (permute);
     LIST_FREE(&hor_decomp);
     LIST_FREE(&vert_decomp);
     boxf *ret;
