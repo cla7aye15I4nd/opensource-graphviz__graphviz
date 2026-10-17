@@ -39,15 +39,13 @@ Layout::Layout(char *fontname, double fontsize, char *string) {
   /* NOTE: GDI font search is more comprehensive than GDI+ and will look for
    * variants e.g. Arial Bold */
   DeviceContext reference;
-  LOGFONTA font_to_find;
+  LOGFONTA font_to_find{};
   font_to_find.lfCharSet = ANSI_CHARSET;
   size_t font_len = strlen(fontname);
   if (font_len > sizeof(font_to_find.lfFaceName) - 1) {
     font_len = sizeof(font_to_find.lfFaceName) - 1;
   }
   memcpy(font_to_find.lfFaceName, fontname, font_len);
-  font_to_find.lfFaceName[sizeof(font_to_find.lfFaceName) - 1] = '\0';
-  font_to_find.lfPitchAndFamily = 0;
   LOGFONTA found_font;
   if (EnumFontFamiliesExA(reference.hdc, &font_to_find, fetch_first_font,
                           (LPARAM)&found_font, 0) == 0) {

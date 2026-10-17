@@ -34,6 +34,8 @@ and this project adheres to
 - The CMake build system no longer sets `PKG_CONFIG_EXECUTABLE`.
 - The effect of a negative argument to `gvmap -r …` has been documented in the
   man page. #2844
+- The GDI+ plugin no longer reads memory out of bounds when doing font lookups.
+  This was a regression in Graphviz 16.0.0. #2867
 
 ## [16.1.0] – 2026-09-03
 
