@@ -181,7 +181,6 @@ static double get_angle(pointf vp0, pointf vpnext, pointf vp1) {
 static void get_vertex_positions(const vertexchain_t *vert, size_t v0, size_t v1,
                                  size_t *ip, size_t *iq) {
   double angle, temp;
-  size_t tq = 0;
 
   const vertexchain_t *const vp0 = &vert[v0];
   const vertexchain_t *const vp1 = &vert[v1];
@@ -207,6 +206,7 @@ static void get_vertex_positions(const vertexchain_t *vert, size_t v0, size_t v1
   /* Do similar actions for q */
 
   angle = -4.0;
+  *iq = 0;
   for (size_t i = 0; i < LIST_SIZE(&vp1->vertex); i++)
     {
       const size_t next = LIST_GET(&vp1->vertex, i).next;
@@ -215,11 +215,9 @@ static void get_vertex_positions(const vertexchain_t *vert, size_t v0, size_t v1
       if ((temp = get_angle(vp1->pt, vert[next].pt, vp0->pt)) > angle)
 	{
 	  angle = temp;
-	  tq = i;
+	  *iq = i;
 	}
     }
-
-  *iq = tq;
 }
 
 /* v0 and v1 are specified in anti-clockwise order with respect to 
