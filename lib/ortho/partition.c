@@ -623,37 +623,6 @@ static bool rectIntersect(boxf *d, const boxf r0, const boxf r1) {
     return !(d->LL.x >= d->UR.x || d->LL.y >= d->UR.y);
 }
 
-#if DEBUG > 1
-static void
-dumpTrap (trap_t* tr, int n)
-{
-    int i;
-    for (i = 1; i <= n; i++) {
-      tr++;
-      fprintf(stderr, "%d : %d %d (%f,%f) (%f,%f) %" PRISIZE_T " %" PRISIZE_T
-              " %" PRISIZE_T " %" PRISIZE_T "\n", i, tr->lseg, tr->rseg,
-              tr->hi.x, tr->hi.y, tr->lo.x, tr->lo.y, tr->u0, tr->u1, tr->d0,
-              tr->d1);
-      fprintf(stderr, "    %" PRISIZE_T " %" PRISIZE_T " %d %s\n", tr->sink,
-              tr->usave, tr->uside, tr->is_valid ? "valid" : "invalid");
-    }
-    fprintf (stderr, "====\n");
-}
-
-static void
-dumpSegs (segment_t* sg, int n)
-{
-    int i;
-    for (i = 1; i <= n; i++) {
-      sg++;
-      fprintf(stderr, "%d : (%f,%f) (%f,%f) %d %" PRISIZE_T " %" PRISIZE_T
-              " %d %d\n", i, sg->v0.x, sg->v0.y, sg->v1.x, sg->v1.y,
-              (int)sg->is_inserted, sg->root0,  sg->root1, sg->next, sg->prev);
-    }
-    fprintf (stderr, "====\n");
-}
-#endif
-
 boxf *partition(cell *cells, size_t ncells, size_t *nrects, boxf bb) {
     const size_t nsegs = 4 * (ncells + 1);
     segment_t* segs = gv_calloc(nsegs + 1, sizeof(segment_t));
