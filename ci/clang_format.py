@@ -201,7 +201,6 @@ EXCLUDE = (
     "lib/edgepaint/intersection.c",
     "lib/edgepaint/intersection.h",
     "lib/edgepaint/lab.c",
-    "lib/edgepaint/lab.h",
     "lib/edgepaint/lab_gamut.c",
     "lib/edgepaint/node_distinct_coloring.c",
     "lib/expr/excc.c",

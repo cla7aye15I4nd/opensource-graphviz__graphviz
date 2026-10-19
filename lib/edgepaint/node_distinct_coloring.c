@@ -188,7 +188,7 @@ int node_distinct_coloring(const char *color_scheme, int *lightness,
   QuadTree qt = NULL;
   int cdim;
   int scheme = COLOR_LAB;
-  int maxcolors = 10000, max_qtree_level = 10, r, g, b;
+  int maxcolors = 10000, max_qtree_level = 10;
   const char *color_list = color_palettes_get(color_scheme);
   if (color_list) color_scheme = color_list;
 
@@ -209,7 +209,8 @@ int node_distinct_coloring(const char *color_scheme, int *lightness,
     scheme = COLOR_GRAY;
     cdim = 1;
     *cdim0 = 1;
-  } else if (sscanf(color_scheme,"#%02X%02X%02X", &r, &g, &b) == 3 ){
+  } else if (sscanf(color_scheme, "#%02X%02X%02X", &(unsigned){0},
+                    &(unsigned){0}, &(unsigned){0}) == 3) {
     scheme = COLOR_LAB;
     double *color_points = color_blend_rgb2lab(color_scheme, maxcolors);
     assert(color_points);

@@ -1031,8 +1031,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 
 	if (!exnode || ex->loopcount)
 	{
-		v.integer = 1;
-		return v;
+		return (Extype_t){.integer = 1};
 	}
 	x = exnode->data.operand.left;
 	switch (exnode->op)
@@ -1126,8 +1125,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		srand48(seed);
 		return v;
 	case RAND:
-		v.floating = drand48();
-		return v;
+		return (Extype_t){.floating = drand48()};
 	case EXIT:
 		v = eval(ex, x, env);
 		if (ex->disc->exitf)
@@ -1141,8 +1139,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			eval(ex, exnode->data.operand.right->data.operand.left, env);
 		else
 			eval(ex, exnode->data.operand.right->data.operand.right, env);
-		v.integer = 1;
-		return v;
+		return (Extype_t){.integer = 1};
 	case FOR:
 	case WHILE:
 		exnode = exnode->data.operand.right;
@@ -1151,16 +1148,14 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			r = eval(ex, x, env);
 			if (!r.integer)
 			{
-				v.integer = 1;
-				return v;
+				return (Extype_t){.integer = 1};
 			}
 			if (exnode->data.operand.right)
 			{
 				eval(ex, exnode->data.operand.right, env);
 				if (ex->loopcount > 0 && (--ex->loopcount > 0 || ex->loopop != CONTINUE))
 				{
-					v.integer = 0;
-					return v;
+					return (Extype_t){.integer = 0};
 				}
 			}
 			if (exnode->data.operand.left)
@@ -1376,11 +1371,9 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		n = 1;
 		goto add;
 	case PRINT:
-		v.integer = prints(ex, exnode, env, stdout);
-		return v;
+		return (Extype_t){.integer = prints(ex, exnode, env, stdout)};
 	case PRINTF:
-		v.integer = print(ex, exnode, env, NULL);
-		return v;
+		return (Extype_t){.integer = print(ex, exnode, env, NULL)};
 	case RETURN:
 		ex->loopret = eval(ex, x, env);
 		ex->loopcount = 32767;
@@ -1388,8 +1381,7 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		return ex->loopret;
 	case SCANF:
 	case SSCANF:
-		v.integer = scan(ex, exnode, env, NULL);
-		return v;
+		return (Extype_t){.integer = scan(ex, exnode, env, NULL)};
 	case SPRINTF: {
 		FILE *buffer = tmpfile();
 		if (buffer == NULL) {
@@ -1626,44 +1618,37 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			tmp.type = exnode->type;
 			return tmp.data.constant.value;
 		case '!':
-			v.floating = !(long long)v.floating;
-			return v;
+			return (Extype_t){.floating = !(long long)v.floating};
 		case '~':
-			v.floating = ~(long long)v.floating;
-			return v;
+			return (Extype_t){.floating = ~(long long)v.floating};
 		case '-':
 			if (x)
-				v.floating -= r.floating;
-			else
-				v.floating = -v.floating;
-			return v;
+				return (Extype_t){.floating = v.floating - r.floating};
+			return (Extype_t){.floating = -v.floating};
 		case '+':
-			v.floating += r.floating;
-			return v;
+			return (Extype_t){.floating = v.floating + r.floating};
 		case '&':
-			v.floating = (long long)v.floating & (long long)r.floating;
-			return v;
+			return (Extype_t){.floating = (long long)v.floating & (long long)r.floating};
 		case '|':
-			v.floating = (long long)v.floating | (long long)r.floating;
-			return v;
+			return (Extype_t){.floating = (long long)v.floating | (long long)r.floating};
 		case '^':
-			v.floating = (long long)v.floating ^ (long long)r.floating;
-			return v;
+			return (Extype_t){.floating = (long long)v.floating ^ (long long)r.floating};
 		case '*':
-			v.floating *= r.floating;
-			return v;
+			return (Extype_t){.floating = v.floating * r.floating};
 		case '/':
 			if (r.floating == 0.0)
 				exerror("floating divide by 0");
 			else
 				v.floating /= r.floating;
 			return v;
-		case '%':
-			if ((r.integer = r.floating) == 0)
+		case '%': {
+			const long long denom = (long long)r.floating;
+			if (denom == 0)
 				exerror("floating 0 modulus");
 			else
-				v.floating = (long long)v.floating % r.integer;
+				v.floating = (long long)v.floating % denom;
 			return v;
+		}
 		case '<':
 			return (Extype_t){.integer = v.floating < r.floating};
 		case LE:
@@ -1719,17 +1704,13 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 		switch (exnode->op)
 		{
 		case '<':
-			v.integer = (unsigned long long)v.integer < (unsigned long long)r.integer;
-			return v;
+			return (Extype_t){.integer = (unsigned long long)v.integer < (unsigned long long)r.integer};
 		case LE:
-			v.integer = (unsigned long long)v.integer <= (unsigned long long)r.integer;
-			return v;
+			return (Extype_t){.integer = (unsigned long long)v.integer <= (unsigned long long)r.integer};
 		case GE:
-			v.integer = (unsigned long long)v.integer >= (unsigned long long)r.integer;
-			return v;
+			return (Extype_t){.integer = (unsigned long long)v.integer >= (unsigned long long)r.integer};
 		case '>':
-			v.integer = (unsigned long long)v.integer > (unsigned long long)r.integer;
-			return v;
+			return (Extype_t){.integer = (unsigned long long)v.integer > (unsigned long long)r.integer};
 		}
 		/*FALLTHROUGH*/
 	case INTEGER:
@@ -1772,32 +1753,23 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			tmp.type = exnode->type;
 			return tmp.data.constant.value;
 		case '!':
-			v.integer = !v.integer;
-			return v;
+			return (Extype_t){.integer = !v.integer};
 		case '~':
-			v.integer = ~v.integer;
-			return v;
+			return (Extype_t){.integer = ~v.integer};
 		case '-':
 			if (x)
-				v.integer -= r.integer;
-			else
-				v.integer = -v.integer;
-			return v;
+				return (Extype_t){.integer = v.integer - r.integer};
+			return (Extype_t){.integer = -v.integer};
 		case '+':
-			v.integer += r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer + r.integer};
 		case '&':
-			v.integer &= r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer & r.integer};
 		case '|':
-			v.integer |= r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer | r.integer};
 		case '^':
-			v.integer ^= r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer ^ r.integer};
 		case '*':
-			v.integer *= r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer * r.integer};
 		case '/':
 			if (r.integer == 0)
 				exerror("integer divide by 0");
@@ -1811,29 +1783,21 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 				v.integer %= r.integer;
 			return v;
 		case EQ:
-			v.integer = v.integer == r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer == r.integer};
 		case NE:
-			v.integer = v.integer != r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer != r.integer};
 		case LSH:
-			v.integer = v.integer << r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer << r.integer};
 		case RSH:
-			v.integer = (unsigned long long)v.integer >> r.integer;
-			return v;
+			return (Extype_t){.integer = (unsigned long long)v.integer >> r.integer};
 		case '<':
-			v.integer = v.integer < r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer < r.integer};
 		case LE:
-			v.integer = v.integer <= r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer <= r.integer};
 		case GE:
-			v.integer = v.integer >= r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer >= r.integer};
 		case '>':
-			v.integer = v.integer > r.integer;
-			return v;
+			return (Extype_t){.integer = v.integer > r.integer};
 		}
 		break;
 	case STRING: {
@@ -1880,23 +1844,17 @@ static Extype_t eval(Expr_t *ex, Exnode_t *exnode, void *env) {
 			              ? strmatch(v.string, r.string)
 			              : (v.string == r.string)) == (exnode->op == EQ)};
 		case '+':
-			v.string = str_add(ex, v.string, r.string);
-			return v;
+			return (Extype_t){.string = str_add(ex, v.string, r.string)};
 		case '|':
-			v.string = str_ior(ex, v.string, r.string);
-			return v;
+			return (Extype_t){.string = str_ior(ex, v.string, r.string)};
 		case '&':
-			v.string = str_and(ex, v.string, r.string);
-			return v;
+			return (Extype_t){.string = str_and(ex, v.string, r.string)};
 		case '^':
-			v.string = str_xor(ex, v.string, r.string);
-			return v;
+			return (Extype_t){.string = str_xor(ex, v.string, r.string)};
 		case '%':
-			v.string = str_mod(ex, v.string, r.string);
-			return v;
+			return (Extype_t){.string = str_mod(ex, v.string, r.string)};
 		case '*':
-			v.string = str_mpy(ex, v.string, r.string);
-			return v;
+			return (Extype_t){.string = str_mpy(ex, v.string, r.string)};
 		}
 		const long long coll = strcoll(v.string, r.string);
 		switch (exnode->op)
