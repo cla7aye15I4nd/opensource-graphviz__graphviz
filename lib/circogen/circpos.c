@@ -142,12 +142,12 @@ static void applyDelta(block_t * sn, double x, double y, double rotate)
 	applyDelta(child, x, y, rotate);
 }
 
-/* firstangle and lastangle give the range of child angles.
+/* `firstAngle` and `lastAngle` give the range of child angles.
  * These are set and used only when a block has just 1 node.
  * And are used to give the center angle between the two extremes.
  * The parent will then be attached at PI - center angle (parent_pos).
  * If this block has no children, this is PI. Otherwise, positionChildren will
- * be called once with the blocks node. firstangle will be 0, with
+ * be called once with the blocks node. `firstAngle` will be 0, with
  * succeeding angles increasing. 
  * position can always return the center angle - PI, since the block
  * must have children and if the block has 1 node, the limits will be
