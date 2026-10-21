@@ -212,9 +212,11 @@ def main() -> int:
         "ubuntu-22.04-build": [f"ubuntu_22.04_graphviz-{version}-debs.tar.xz"],
         "ubuntu-24.04-build": [f"ubuntu_24.04_graphviz-{version}-debs.tar.xz"],
         "ubuntu-26.04-build": [f"ubuntu_26.04_graphviz-{version}-debs.tar.xz"],
+        "ubuntu-26.10-build": [f"ubuntu_26.10_graphviz-{version}-debs.tar.xz"],
         "ubuntu-22.04-cmake-build": [f"ubuntu_22.04_graphviz-{version}-cmake.deb"],
         "ubuntu-24.04-cmake-build": [f"ubuntu_24.04_graphviz-{version}-cmake.deb"],
         "ubuntu-26.04-cmake-build": [f"ubuntu_26.04_graphviz-{version}-cmake.deb"],
+        "ubuntu-26.10-cmake-build": [f"ubuntu_26.10_graphviz-{version}-cmake.deb"],
         "macos-autotools-build": [f"Darwin_24.6.0_graphviz-{version}-arm64.pkg"],
         "macos-cmake-build": [f"Darwin_24.6.0_Graphviz-{version}-Darwin.zip"],
         "windows-cmake-Win32-release-build": [
