@@ -6720,28 +6720,7 @@ def test_2801():
     assert "is not a known color" not in warnings, "`colorscheme` not working"
 
 
-@pytest.mark.parametrize(
-    "testcase",
-    (
-        "2821_0.dot",
-        pytest.param(
-            "2821_1.dot",
-            marks=pytest.mark.xfail(
-                raises=subprocess.CalledProcessError,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2821",
-                strict=True,
-            ),
-        ),
-        pytest.param(
-            "2821_2.dot",
-            marks=pytest.mark.xfail(
-                raises=subprocess.CalledProcessError,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2821",
-                strict="True",
-            ),
-        ),
-    ),
-)
+@pytest.mark.parametrize("testcase", ("2821_0.dot", "2821_1.dot", "2821_2.dot"))
 def test_2821(testcase: str):
     """
     white space around IMG tags in HTML-like labels should not be significant
