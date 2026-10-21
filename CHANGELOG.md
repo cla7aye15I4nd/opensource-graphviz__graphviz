@@ -38,6 +38,8 @@ and this project adheres to
   This was a regression in Graphviz 16.0.0. #2867
 - A typo in the libpathplan man page has been corrected.
 - An ortho crash involving long vertex chains has been fixed. #2783
+- In [HTML-like labels](https://graphviz.org/doc/info/shapes.html#html), white
+  space before `IMG` tags is now ignored. #2621
 
 ## [16.1.0] – 2026-09-03
 

@@ -335,9 +335,17 @@ cell : T_cell fonttable { setCell(&scanner->parser,$1,$2,HTML_TBL); } T_end_cell
      | T_cell { setCell(&scanner->parser,$1,mkText(&scanner->parser),HTML_TEXT); } T_end_cell { $$ = $1; }
      ;
 
-image  : T_img T_end_img { $$ = $1; }
-       | T_IMG { $$ = $1; }
-       ;
+image  : opt_space T_img T_end_img {
+  if (nonSpace(agxbuse(scanner->parser.str))) {
+    htmlerror(scanner, "Syntax error: non-space string used before <IMG>");
+  }
+  $$ = $2;
+}      | opt_space T_IMG {
+  if (nonSpace(agxbuse(scanner->parser.str))) {
+    htmlerror(scanner, "Syntax error: non-space string used before <IMG>");
+  }
+  $$ = $2;
+};
 
 HR  : T_hr T_end_hr
     | T_HR
