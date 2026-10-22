@@ -7106,11 +7106,6 @@ def test_2860(variant: str):
     assert sorted(reference) == sorted(seen), "`nop` does not retain same edges"
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2866",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2866():
     """
     circo should not crash when processing this graph

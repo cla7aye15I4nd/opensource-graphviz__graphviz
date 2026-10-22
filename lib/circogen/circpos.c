@@ -312,7 +312,7 @@ static double position(size_t childCount, size_t length, nodelist_t *nodepath,
     double maxRadius = 0.0;
     double angle;
     double theta = 0.0;
-    posinfo_t* parents = gv_calloc(childCount, sizeof(posinfo_t));
+    posinfo_t* parents = gv_calloc(LIST_SIZE(nodepath), sizeof(posinfo_t));
     int num_parents = 0;
     posinfo_t* next;
     posinfo_t* curr;

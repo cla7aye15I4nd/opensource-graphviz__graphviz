@@ -44,6 +44,7 @@ and this project adheres to
   space around `IMG` tags is now ignored. #2621
 - `gvpack` exits when parsing of an input graph fails instead of trying to
   continue packing it. #2841
+- A `circo` crash has been fixed. #2866
 
 ## [16.1.0] – 2026-09-03
 
