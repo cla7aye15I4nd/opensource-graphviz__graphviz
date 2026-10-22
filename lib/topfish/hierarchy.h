@@ -19,7 +19,6 @@ typedef struct {
     int *edges;       // neighbors; edges[0] = self
     int size;         // no. of original nodes contained
     int active_level; // Node displayed iff active_level == node's level
-    int globalIndex;  // Each node has a unique ID over all levels
 
     // position of node in universal coordinate system
     float x_coord;

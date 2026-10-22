@@ -671,9 +671,6 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
     int cur_level;
     Hierarchy *hierarchy = gv_alloc(sizeof(Hierarchy));
     int cngeom_edges = ngeom_edges;
-    ex_vtx_data *geom_graph_level;
-    int nodeIndex = 0;
-    int i, j;
     static const int min_nvtxs = 20;
     int nlevels = MAX(5, 10 * (int) log((float) (nvtxs / min_nvtxs)));	// just an estimate
 
@@ -719,14 +716,6 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
 
     hierarchy->nlevels = cur_level + 1;
 
-    // assign consecutive global identifiers to all nodes on hierarchy
-    for (i = 0; i < hierarchy->nlevels; i++) {
-	geom_graph_level = hierarchy->geom_graphs[i];
-	for (j = 0; j < hierarchy->nvtxs[i]; j++) {
-	    geom_graph_level[j].globalIndex = nodeIndex;
-	    nodeIndex++;
-	}
-    }
     return hierarchy;
 }
 
