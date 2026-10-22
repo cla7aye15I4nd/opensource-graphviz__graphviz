@@ -1089,25 +1089,6 @@ void find_old_physical_coords(Hierarchy *hierarchy, int level, int node,
     *y = hierarchy->geom_graphs[level][node].old_physical_y_coord;
 }
 
-/* find_active_ancestor:
- * find the 'ancestorIndex' of the active-ancestor of 'node'
- * Return negative if node's active_level < level.
- */
-int
-find_active_ancestor(Hierarchy * hierarchy, int level, int node)
-{
-    int active_level = hierarchy->geom_graphs[level][node].active_level;
-    while (active_level > level) {
-	node = hierarchy->v2cv[level][node];
-	level++;
-    }
-
-    if (active_level == level) 
-	return hierarchy->geom_graphs[level][node].globalIndex;
-    else
-	return -1;
-}
-
 void init_active_level(Hierarchy* hierarchy) 
 {
     int i,j;
