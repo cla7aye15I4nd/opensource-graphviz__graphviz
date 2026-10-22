@@ -898,13 +898,12 @@ findClosestActiveNode(Hierarchy * hierarchy, int node,
 
 /* find_leftmost_descendant:
  * Given coarse node in given level, return representative node
- * in lower level cur_level.
+ * in lower level
  */
 static int
-find_leftmost_descendant(Hierarchy * hierarchy, int node, int level,
-			 int cur_level)
+find_leftmost_descendant(Hierarchy * hierarchy, int node, int level)
 {
-    while (level > cur_level) 
+    while (level > 0) 
 	{
 		node = hierarchy->cv2v[level--][2 * node];
     }
@@ -928,7 +927,7 @@ find_closest_active_node(Hierarchy * hierarchy, double x, double y,
 	{
 		min_dist = findClosestActiveNode(hierarchy, i, top_level, x, y,min_dist, &closest_node, &closest_node_level);
     }
-    *closest_fine_node =find_leftmost_descendant(hierarchy, closest_node,closest_node_level, 0);
+    *closest_fine_node =find_leftmost_descendant(hierarchy, closest_node,closest_node_level);
 
     return min_dist;
 }
