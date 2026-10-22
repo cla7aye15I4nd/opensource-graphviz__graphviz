@@ -727,7 +727,6 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
 	    nodeIndex++;
 	}
     }
-    hierarchy->maxNodeIndex = nodeIndex;
     return hierarchy;
 }
 

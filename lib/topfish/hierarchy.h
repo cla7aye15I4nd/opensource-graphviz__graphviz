@@ -50,7 +50,6 @@ typedef struct {
      * cv2v[k][2*i+1] will be -1
      */
     int ** cv2v;
-    int maxNodeIndex;
 } Hierarchy;
 
 typedef struct {
