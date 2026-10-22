@@ -912,10 +912,9 @@ find_leftmost_descendant(Hierarchy * hierarchy, int node, int level)
 
 /* find_closest_active_node:
  * Given x and y in physical coordinate system, determine closest
- * actual node in graph. Store this in closest_fine_node, and return
- * distance squared.
+ * actual node in graph. Store this in closest_fine_node.
  */
-double
+void
 find_closest_active_node(Hierarchy * hierarchy, double x, double y,
 			 int *closest_fine_node)
 {
@@ -928,8 +927,6 @@ find_closest_active_node(Hierarchy * hierarchy, double x, double y,
 		min_dist = findClosestActiveNode(hierarchy, i, top_level, x, y,min_dist, &closest_node, &closest_node_level);
     }
     *closest_fine_node =find_leftmost_descendant(hierarchy, closest_node,closest_node_level);
-
-    return min_dist;
 }
 
 int

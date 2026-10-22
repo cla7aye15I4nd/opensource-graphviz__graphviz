@@ -63,7 +63,7 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
                             bool dist2_limit);
 	
 void set_active_levels(Hierarchy*, int*, int, levelparms_t*);
-double find_closest_active_node(Hierarchy*, double x, double y, int*);
+void find_closest_active_node(Hierarchy*, double x, double y, int*);
 
 size_t extract_active_logical_coords(Hierarchy *hierarchy, int node, int level,
     double *x_coords, double *y_coords, size_t counter);
