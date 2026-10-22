@@ -1112,14 +1112,14 @@ find_active_ancestor(Hierarchy * hierarchy, int level, int node)
 	return -1;
 }
 
-void init_active_level(Hierarchy* hierarchy, int level) 
+void init_active_level(Hierarchy* hierarchy) 
 {
     int i,j;
     ex_vtx_data* graph;
     for (i=0; i<hierarchy->nlevels; i++) {
         graph = hierarchy->geom_graphs[i];
         for (j=0; j<hierarchy->nvtxs[i]; j++) {
-            graph->active_level = level;
+            graph->active_level = 0;
 	    graph++;
         }
     }

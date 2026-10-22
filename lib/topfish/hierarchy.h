@@ -70,7 +70,7 @@ size_t extract_active_logical_coords(Hierarchy *hierarchy, int node, int level,
 int set_active_physical_coords(Hierarchy *, int node, int level,
     double *x_coords, double *y_coords, int counter);
 
-void init_active_level(Hierarchy* hierarchy, int level);
+void init_active_level(Hierarchy* hierarchy);
 
 // creating a geometric graph:
 int init_ex_graph(v_data * graph1, v_data * graph2, int n,
