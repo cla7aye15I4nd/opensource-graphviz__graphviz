@@ -277,6 +277,8 @@ static void init_graph(Agraph_t *g, bool fill, GVC_t *gvc) {
   aginit(g, AGNODE, "Agnodeinfo_t", sizeof(Agnodeinfo_t), true);
   aginit(g, AGEDGE, "Agedgeinfo_t", sizeof(Agedgeinfo_t), true);
   GD_gvc(g) = gvc;
+  if (errored)
+    graphviz_exit(1);
   graph_init(g, false);
   d = late_int(g, agfindgraphattr(g, const_cast<char *>("dim")), 2, 2);
   if (d != 2) {

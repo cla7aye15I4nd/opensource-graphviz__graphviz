@@ -6817,11 +6817,6 @@ def test_2835():
 
 
 @pytest.mark.skipif(which("gvpack") is None, reason="gvpack is not available")
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2841",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2841():
     """
     this input should not cause gvpack to read out of bounds
