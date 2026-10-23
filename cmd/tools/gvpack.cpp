@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <cassert>
 #include <gvc/gvc.h>
+#include <cgraph/cgraph.h>
 #include <cgraph/ingraphs.h>
 #include <common/render.h>
 #include <common/utils.h>
