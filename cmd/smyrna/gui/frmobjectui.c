@@ -155,16 +155,12 @@ static attr_data_type get_attr_data_type(char c)
     switch (c) {
     case 'A':
 	return attr_alpha;
-	break;
     case 'F':
 	return attr_float;
-	break;
     case 'B':
 	return attr_bool;
-	break;
     case 'I':
 	return attr_int;
-	break;
     default:
 	break;
     }

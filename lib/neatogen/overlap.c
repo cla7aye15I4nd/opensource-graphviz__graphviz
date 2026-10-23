@@ -86,17 +86,17 @@ typedef struct {
 static int comp_scan_points(const void *p, const void *q){
   const scan_point *pp = p;
   const scan_point *qq = q;
-  if (pp->x > qq->x){
+  if (pp->x > qq->x) {
     return 1;
-  } else if (pp->x < qq->x){
+  }
+  if (pp->x < qq->x) {
     return -1;
-  } else {
-    if (pp->node > qq->node){
-      return 1;
-    } else if (pp->node < qq->node){
-      return -1;
-    }
-    return 0;
+  }
+  if (pp->node > qq->node) {
+    return 1;
+  }
+  if (pp->node < qq->node) {
+    return -1;
   }
   return 0;
 }

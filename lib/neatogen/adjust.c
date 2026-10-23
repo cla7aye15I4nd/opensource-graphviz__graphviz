@@ -943,7 +943,6 @@ removeOverlapWith (graph_t * G, adjust_data* am)
 #ifdef IPSEPCOLA
 	case AM_IPSEP:
 	    return nret;   /* handled during layout */
-	    break;
 	case AM_VPSC:
 	    ret = vpscAdjust(G);
 	    break;
