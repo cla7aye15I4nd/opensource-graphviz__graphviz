@@ -161,7 +161,6 @@ EXCLUDE = (
     "lib/common/geom.c",
     "lib/common/geom.h",
     "lib/common/geomprocs.h",
-    "lib/common/htmltable.c",
     "lib/common/input.c",
     "lib/common/labels.c",
     "lib/common/macros.h",
