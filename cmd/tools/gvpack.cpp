@@ -696,30 +696,6 @@ static boxf compBB(std::vector<Agraph_t *> &gs) {
   return bb;
 }
 
-#ifdef DEBUG
-void dump(Agraph_t *g) {
-  node_t *v;
-  edge_t *e;
-
-  for (v = agfstnode(g); v; v = agnxtnode(g, v)) {
-    std::cerr << agnameof(v) << '\n';
-    for (e = agfstout(g, v); e; e = agnxtout(g, e)) {
-      std::cerr << "  " << agnameof(agtail(e)) << " -- " << agnameof(aghead(e))
-                << '\n';
-    }
-  }
-}
-
-void dumps(Agraph_t *g) {
-  graph_t *subg;
-
-  for (subg = agfstsubg(g); subg; subg = agnxtsubg(subg)) {
-    dump(subg);
-    std::cerr << "====\n";
-  }
-}
-#endif
-
 int main(int argc, char *argv[]) {
   Agraph_t *g;
   pack_info pinfo;
