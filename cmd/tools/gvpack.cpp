@@ -26,6 +26,7 @@
 #include <cgraph/ingraphs.h>
 #include <common/render.h>
 #include <common/utils.h>
+#include <cstdio>
 #include <getopt.h>
 #include <gvc/gvc.h>
 #include <iostream>
@@ -39,6 +40,7 @@
 #include <string>
 #include <util/alloc.h>
 #include <util/exit.h>
+#include <util/gv_ctype.h>
 #include <utility>
 #include <vector>
 
@@ -72,6 +74,34 @@ static FILE *outfp;                /* output; stdout by default */
 static std::vector<attr_t> G_args; // Storage for -G arguments
 static bool doPack;                /* Do packing if true */
 static char *gname = const_cast<char *>("root");
+static bool errored; ///< have we seen an error from libcgraph?
+
+/// print an error message and note that we saw it
+///
+/// This function replicates ../../lib/cgraph/agerror.c:default_usererrf but
+/// also sets our flag to observe it has been called.
+static int handle_error(char *message) {
+
+  errored = true;
+
+  // `fputs`, escaping characters that may interfere with a terminal
+  for (const char *p = message; *p != '\0'; ++p) {
+
+    if (gv_iscntrl(*p) && !gv_isspace(*p)) {
+      const int rc = fprintf(stderr, "\\%03o", (unsigned)*p);
+      if (rc < 0) {
+        return rc;
+      }
+      continue;
+    }
+
+    const int rc = putc(*p, stderr);
+    if (rc < 0) {
+      return rc;
+    }
+  }
+  return 0;
+}
 
 #define NEWNODE(n) ((node_t *)ND_alg(n))
 
@@ -696,6 +726,8 @@ int main(int argc, char *argv[]) {
   GVC_t *gvc;
 
   init(argc, argv, &pinfo);
+
+  (void)agseterrf(handle_error);
 
   doPack = (pinfo.mode != l_undef);
 
