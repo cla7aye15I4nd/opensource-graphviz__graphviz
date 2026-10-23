@@ -15,6 +15,7 @@
 
 #include <assert.h>
 #include <cgraph/cgraph.h>
+#include <common/boxes.h>
 #include <common/geomprocs.h>
 #include <float.h>
 #include <limits.h>
@@ -61,9 +62,8 @@ char* post = "showpage\n";
 
 /// @brief dumps @ref maze::gcells and @ref maze::cells via rects to PostScript
 
-static void psdump(cell *gcells, size_t n_gcells, boxf BB, boxf *rects,
-                   size_t nrect) {
-    boxf bb;
+static void psdump(cell *gcells, size_t n_gcells, boxf BB,
+                   const boxes_t rects) {
     boxf absbb = {.LL = {.y = 10.0, .x = 10.0}};
 
     absbb.UR.x = absbb.LL.x + BB.UR.x - BB.LL.x;
@@ -76,12 +76,12 @@ static void psdump(cell *gcells, size_t n_gcells, boxf BB, boxf *rects,
     fprintf (stderr, "%f %f translate\n", 10-BB.LL.x, 10-BB.LL.y);
     fputs ("0 0 1 setrgbcolor\n", stderr);
     for (size_t i = 0; i < n_gcells; i++) {
-      bb = gcells[i].bb;
+      const boxf bb = gcells[i].bb;
       fprintf (stderr, "%f %f %f %f node\n", bb.LL.x, bb.LL.y, bb.UR.x, bb.UR.y);
     }
     fputs ("0 0 0 setrgbcolor\n", stderr);
-    for (size_t i = 0; i < nrect; i++) {
-      bb = rects[i];
+    for (size_t i = 0; i < LIST_SIZE(&rects); i++) {
+      const boxf bb = LIST_GET(&rects, i);
       fprintf (stderr, "%f %f %f %f cell\n", bb.LL.x, bb.LL.y, bb.UR.x, bb.UR.y);
     }
     fputs ("1 0 0 setrgbcolor\n", stderr);
@@ -453,7 +453,6 @@ chkSgraph (g);
 
 maze *mkMaze(graph_t *g) {
     maze* mp = gv_alloc(sizeof(maze));
-    boxf* rects;
 
     mp->ngcells = agnnodes_z(g);
     cell *cp = mp->gcells = gv_calloc(mp->ngcells, sizeof(cell));
@@ -478,22 +477,21 @@ maze *mkMaze(graph_t *g) {
     BB.LL.y -= MARGIN;
     BB.UR.x += MARGIN;
     BB.UR.y += MARGIN;
-    size_t nrect;
-    rects = partition(mp->gcells, mp->ngcells, &nrect, BB);
-    if (rects == NULL) {
+    boxes_t rects = partition(mp->gcells, mp->ngcells, BB);
+    if (LIST_IS_EMPTY(&rects)) {
 	freeMaze(mp);
 	return NULL;
     }
 
 #ifdef DEBUG
-    if (odb_flags & ODB_MAZE) psdump (mp->gcells, mp->ngcells, BB, rects, nrect);
+    if (odb_flags & ODB_MAZE) psdump(mp->gcells, mp->ngcells, BB, rects);
 #endif
-    mp->cells = gv_calloc(nrect, sizeof(cell));
-    mp->ncells = nrect;
-    for (size_t i = 0; i < nrect; i++) {
-	mp->cells[i].bb = rects[i];
+    mp->cells = gv_calloc(LIST_SIZE(&rects), sizeof(cell));
+    mp->ncells = LIST_SIZE(&rects);
+    for (size_t i = 0; i < LIST_SIZE(&rects); i++) {
+	mp->cells[i].bb = LIST_GET(&rects, i);
     }
-    free (rects);
+    LIST_FREE(&rects);
 
     mp->sg = mkMazeGraph (mp, BB);
     return mp;

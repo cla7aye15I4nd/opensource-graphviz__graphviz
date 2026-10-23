@@ -37,6 +37,7 @@ and this project adheres to
 - The GDI+ plugin no longer reads memory out of bounds when doing font lookups.
   This was a regression in Graphviz 16.0.0. #2867
 - A typo in the libpathplan man page has been corrected.
+- An ortho crash involving long vertex chains has been fixed. #2783
 
 ## [16.1.0] – 2026-09-03
 

@@ -351,7 +351,6 @@ EXCLUDE = (
     "lib/ortho/maze.c",
     "lib/ortho/maze.h",
     "lib/ortho/ortho.c",
-    "lib/ortho/partition.c",
     "lib/ortho/rawgraph.c",
     "lib/ortho/rawgraph.h",
     "lib/ortho/sgraph.c",
