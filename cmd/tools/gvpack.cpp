@@ -124,8 +124,7 @@ static void usage(int v) {
   graphviz_exit(v);
 }
 
-/* setNameValue:
- * If arg is a name-value pair, add it to the list
+/* If arg is a name-value pair, add it to the list
  * and return 0; otherwise, return 1.
  */
 static int setNameValue(char *arg) {
@@ -140,8 +139,7 @@ static int setNameValue(char *arg) {
   return 0;
 }
 
-/* setUInt:
- * If arg is an integer, value is stored in v
+/* If arg is an integer, value is stored in v
  * and function returns 0; otherwise, returns 1.
  */
 static int setUInt(unsigned int *v, char *arg) {
@@ -243,9 +241,7 @@ static void init(int argc, char *argv[], pack_info *pinfo) {
     std::cerr << "  margin " << pinfo->margin << '\n';
 }
 
-/* init_node_edge:
- * initialize node and edge attributes
- */
+/// initialize node and edge attributes
 static void init_node_edge(Agraph_t *g) {
   node_t *n;
   edge_t *e;
@@ -263,8 +259,7 @@ static void init_node_edge(Agraph_t *g) {
   }
 }
 
-/* init_graph:
- * Initialize attributes. We always do the minimum required by
+/* Initialize attributes. We always do the minimum required by
  * libcommon. If fill is true, we use init_nop (neato -n) to
  * read in attributes relevant to the layout.
  */
@@ -309,8 +304,7 @@ static void init_graph(Agraph_t *g, bool fill, GVC_t *gvc) {
   }
 }
 
-/* cloneAttrs:
- * Copy all attributes from old object to new. Assume
+/* Copy all attributes from old object to new. Assume
  * attributes have been initialized.
  */
 static void cloneDfltAttrs(Agraph_t *old, Agraph_t *new_graph, int attr_kind) {
@@ -343,8 +337,7 @@ static void cloneAttrs(void *old, void *new_graph) {
   }
 }
 
-/* cloneEdge:
- * Note that here, and in cloneNode and cloneCluster,
+/* Note that here, and in cloneNode and cloneCluster,
  * we do a shallow copy. We thus assume that attributes
  * are not disturbed. In particular, we assume they are
  * not deallocated.
@@ -390,8 +383,7 @@ struct AttributeValue {
 /// attribute name → value collection of those we have seen
 using attr_map_t = std::map<std::string, AttributeValue>;
 
-/* fillDict:
- * Fill newdict with all the name-value attributes of
+/* Fill newdict with all the name-value attributes of
  * objp. If the attribute has already been defined and
  * has a different default, set default to "".
  */
@@ -409,8 +401,7 @@ static void fillDict(attr_map_t &newdict, Agraph_t *g, int attr_kind) {
   }
 }
 
-/* fillGraph:
- * Use all the name-value entries in the dictionary d to define
+/* Use all the name-value entries in the dictionary d to define
  * to define universal node/edge/graph attributes for g.
  * For a non-empty default value, the attribute must be defined and the
  * same in all graphs.
@@ -429,8 +420,7 @@ static void fillGraph(Agraph_t *g, const attr_map_t &d,
   }
 }
 
-/* initAttrs:
- * Initialize the attributes of root as the union of the
+/* Initialize the attributes of root as the union of the
  * attributes in the graphs gs.
  */
 static void initAttrs(Agraph_t *root, std::vector<Agraph_t *> &gs) {
@@ -458,8 +448,7 @@ static void cloneGraphAttr(Agraph_t *g, Agraph_t *ng) {
 /// names that have already been used during generation
 using used_t = std::multiset<std::string>;
 
-/* xName:
- * Create a name for an object in the new graph using the
+/* Create a name for an object in the new graph using the
  * dictionary names and the old name. If the old name has not
  * been used, use it and add it to names. If it has been used,
  * create a new name using the old name and a number.
@@ -479,8 +468,7 @@ static std::string xName(used_t &names, char *oldname) {
 #define SETCLUST(g, h) (GD_alg(g) = h)
 #define GETCLUST(g) ((Agraph_t *)GD_alg(g))
 
-/* cloneSubg:
- * Create a copy of g in ng, copying attributes, inserting nodes
+/* Create a copy of g in ng, copying attributes, inserting nodes
  * and adding edges.
  */
 static void cloneSubg(Agraph_t *g, Agraph_t *ng, Agsym_t *G_bb,
@@ -533,8 +521,7 @@ static void cloneSubg(Agraph_t *g, Agraph_t *ng, Agsym_t *G_bb,
   }
 }
 
-/* cloneClusterTree:
- * Given old and new subgraphs which are corresponding
+/* Given old and new subgraphs which are corresponding
  * clusters, recursively create the subtree of clusters
  * under ng using the subtree of clusters under g.
  */
@@ -555,8 +542,7 @@ static void cloneClusterTree(Agraph_t *g, Agraph_t *ng) {
   }
 }
 
-/* cloneGraph:
- * Create and return a new graph which is the logical union
+/* Create and return a new graph which is the logical union
  * of the graphs gs.
  */
 static Agraph_t *cloneGraph(std::vector<Agraph_t *> &gs, GVC_t *gvc,
@@ -635,8 +621,7 @@ static Agraph_t *cloneGraph(std::vector<Agraph_t *> &gs, GVC_t *gvc,
   return root;
 }
 
-/* readGraphs:
- * Read input, parse the graphs, use init_nop (neato -n) to
+/* Read input, parse the graphs, use init_nop (neato -n) to
  * read in all attributes need for layout.
  * Return the list of graphs. If cp != nullptr, set it to the number
  * of graphs read.
@@ -678,8 +663,7 @@ static std::vector<Agraph_t *> readGraphs(GVC_t *gvc,
   return gs;
 }
 
-/* compBB:
- * Compute the bounding box containing the graphs.
+/* Compute the bounding box containing the graphs.
  * We can just use the bounding boxes of the graphs.
  */
 static boxf compBB(std::vector<Agraph_t *> &gs) {
