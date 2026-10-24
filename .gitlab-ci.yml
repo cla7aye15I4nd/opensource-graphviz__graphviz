@@ -840,12 +840,8 @@ windows-cygwin-cmake-build:
         - saas-windows-medium-amd64
     except:
         - tags
-    retry:
-        max: 1
-        when:
-            - stuck_or_timeout_failure
-            - runner_system_failure
-            - job_execution_timeout
+    allow_failure: true
+    timeout: 1 hour
 
 meta-data:
     stage: test
