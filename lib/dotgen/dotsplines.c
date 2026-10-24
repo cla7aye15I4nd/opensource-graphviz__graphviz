@@ -1785,7 +1785,7 @@ static void make_regular_edge(graph_t *g, spline_info_t *sp, path *P,
         si = true;
         sl -= 2;
       }
-      if (!smode || si) {
+      if ((!smode || si) && ND_out(hn).size > 0) {
         si = false;
         LIST_APPEND(&boxes, maximal_bbox(g, *sp, hn, e, ND_out(hn).list[0]));
         e = ND_out(hn).list[0];
