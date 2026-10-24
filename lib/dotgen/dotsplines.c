@@ -2068,14 +2068,21 @@ static void recover_slack(edge_t *e, path *p) {
       b++;
     if (b >= p->nbox)
       break;
-    if (p->boxes[b].UR.y < ND_coord(vn).y)
+    if (p->boxes[b].UR.y < ND_coord(vn).y) {
+      if (ND_out(vn).size == 0) {
+        break;
+      }
       continue;
+    }
     if (ND_label(vn))
       resize_vn(vn, p->boxes[b].LL.x, p->boxes[b].UR.x,
                 p->boxes[b].UR.x + ND_rw(vn));
     else
       resize_vn(vn, p->boxes[b].LL.x, (p->boxes[b].LL.x + p->boxes[b].UR.x) / 2,
                 p->boxes[b].UR.x);
+    if (ND_out(vn).size == 0) {
+      break;
+    }
   }
 }
 
