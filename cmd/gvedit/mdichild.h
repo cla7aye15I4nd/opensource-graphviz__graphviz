@@ -10,47 +10,47 @@
 
 #pragma once
 
-#include <memory>
-#include <QTextEdit>
 #include "imageviewer.h"
+#include <QTextEdit>
+#include <memory>
 class CMainWindow;
 
-class MdiChild : public QTextEdit
-{
-    Q_OBJECT
+class MdiChild : public QTextEdit {
+  Q_OBJECT
 
 public:
-    MdiChild();
+  MdiChild();
 
-    void newFile();
-    bool loadFile(const QString &fileName);
-    bool save();
-    bool saveAs();
-    bool saveFile(const QString &fileName);
-    QString userFriendlyCurrentFile();
-    QString currentFile() { return curFile; }
-    int layoutIdx;
-    int renderIdx;
-    QString outputFile;
-    bool preview;
-    bool applyCairo;
-    QString attributes;
-    std::unique_ptr<ImageViewer> previewFrm;
-    CMainWindow* parentFrm;
-    bool loadPreview(const QString &fileName);
-    bool firstTime();
-    bool settingsSet;
+  void newFile();
+  bool loadFile(const QString &fileName);
+  bool save();
+  bool saveAs();
+  bool saveFile(const QString &fileName);
+  QString userFriendlyCurrentFile();
+  QString currentFile() { return curFile; }
+  int layoutIdx;
+  int renderIdx;
+  QString outputFile;
+  bool preview;
+  bool applyCairo;
+  QString attributes;
+  std::unique_ptr<ImageViewer> previewFrm;
+  CMainWindow *parentFrm;
+  bool loadPreview(const QString &fileName);
+  bool firstTime();
+  bool settingsSet;
+
 protected:
-    void closeEvent(QCloseEvent *event);
+  void closeEvent(QCloseEvent *event);
 
 private slots:
-    void documentWasModified();
+  void documentWasModified();
 
 private:
-    bool maybeSave();
-    void setCurrentFile(const QString &fileName);
-    QString strippedName(const QString &fullFileName);
+  bool maybeSave();
+  void setCurrentFile(const QString &fileName);
+  QString strippedName(const QString &fullFileName);
 
-    QString curFile;
-    bool isUntitled;
+  QString curFile;
+  bool isUntitled;
 };
