@@ -23,7 +23,6 @@ MdiChild::MdiChild() {
   isUntitled = true;
   layoutIdx = 0;
   renderIdx = 0;
-  preview = true;
   applyCairo = false;
 }
 

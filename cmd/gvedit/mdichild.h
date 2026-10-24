@@ -31,7 +31,6 @@ public:
   int layoutIdx;
   int renderIdx;
   QString outputFile;
-  bool preview;
   bool applyCairo;
   QString attributes;
   std::unique_ptr<ImageViewer> previewFrm;
