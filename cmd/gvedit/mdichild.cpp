@@ -157,5 +157,3 @@ bool MdiChild::loadPreview(const QString &fileName) {
     previewFrm->show();
   return rv;
 }
-
-bool MdiChild::firstTime() { return settingsSet; }
