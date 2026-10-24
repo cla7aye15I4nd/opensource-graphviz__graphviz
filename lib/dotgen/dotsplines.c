@@ -2033,7 +2033,7 @@ static int straight_len(node_t *n) {
   node_t *v;
 
   v = n;
-  while (1) {
+  while (ND_out(v).size > 0) {
     v = aghead(ND_out(v).list[0]);
     if (ND_node_type(v) != VIRTUAL)
       break;
