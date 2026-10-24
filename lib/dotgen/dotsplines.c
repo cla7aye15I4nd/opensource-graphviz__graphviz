@@ -2138,7 +2138,7 @@ static Agraph_t *cl_bound(graph_t *g, node_t *n, node_t *adj) {
   edge_t *orig;
 
   rv = NULL;
-  if (ND_node_type(n) == NORMAL)
+  if (ND_node_type(n) == NORMAL || ND_out(n).size == 0)
     tcl = hcl = ND_clust(n);
   else {
     orig = ED_to_orig(ND_out(n).list[0]);
