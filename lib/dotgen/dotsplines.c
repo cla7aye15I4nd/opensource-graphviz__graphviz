@@ -1827,6 +1827,12 @@ static void make_regular_edge(graph_t *g, spline_info_t *sp, path *P,
       free(ps);
       e = straight_path(ND_out(hn).list[0], sl, &pointfs);
       recover_slack(segfirst, P);
+      if (e == NULL) {
+        LIST_FREE(&boxes);
+        LIST_FREE(&pointfs);
+        LIST_FREE(&pointfs2);
+        return;
+      }
       segfirst = e;
       tn = agtail(e);
       hn = aghead(e);
