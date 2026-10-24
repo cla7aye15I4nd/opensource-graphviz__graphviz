@@ -37,7 +37,6 @@ public:
   std::unique_ptr<ImageViewer> previewFrm;
   CMainWindow *parentFrm;
   bool loadPreview(const QString &fileName);
-  bool settingsSet;
 
 protected:
   void closeEvent(QCloseEvent *event);

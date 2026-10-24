@@ -25,7 +25,6 @@ MdiChild::MdiChild() {
   renderIdx = 0;
   preview = true;
   applyCairo = false;
-  settingsSet = false;
 }
 
 void MdiChild::newFile() {
