@@ -862,7 +862,6 @@ static void set_ycoords(graph_t * g)
  */
 static void dot_compute_bb(graph_t * g, graph_t * root)
 {
-    double offset;
     node_t *v;
     pointf LL, UR;
 
@@ -889,7 +888,7 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
 	    const double x = ND_coord(v).x + ND_rw(v);
 	    UR.x = MAX(UR.x, x);
 	}
-	offset = CL_OFFSET;
+	const double offset = CL_OFFSET;
 	for (int c = 1; c <= GD_n_cluster(g); c++) {
 	    double x = GD_bb(GD_clust(g)[c]).LL.x - offset;
 	    LL.x = MIN(LL.x, x);
