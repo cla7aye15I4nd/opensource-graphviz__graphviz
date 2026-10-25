@@ -892,9 +892,9 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
 	}
 	offset = CL_OFFSET;
 	for (c = 1; c <= GD_n_cluster(g); c++) {
-	    x = (double)(GD_bb(GD_clust(g)[c]).LL.x - offset);
+	    x = GD_bb(GD_clust(g)[c]).LL.x - offset;
 	    LL.x = MIN(LL.x, x);
-	    x = (double)(GD_bb(GD_clust(g)[c]).UR.x + offset);
+	    x = GD_bb(GD_clust(g)[c]).UR.x + offset;
 	    UR.x = MAX(UR.x, x);
 	}
     } else {
