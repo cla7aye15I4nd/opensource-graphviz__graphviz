@@ -397,11 +397,12 @@ static int dot_splines_(graph_t *g, int normalize) {
       n = agtail(e0);
       const int r = ND_rank(n);
       if (r == GD_maxrank(g)) {
-        if (r > 0)
+        if (r > 0 && GD_rank(g)[r - 1].v[0] != NULL) {
           sizey = ND_coord(GD_rank(g)[r - 1].v[0]).y - ND_coord(n).y;
-        else
+        } else {
           sizey = ND_ht(n);
-      } else if (r == GD_minrank(g)) {
+        }
+      } else if (r == GD_minrank(g) || GD_rank(g)[r - 1].v[0] == NULL) {
         sizey = ND_coord(n).y - ND_coord(GD_rank(g)[r + 1].v[0]).y;
       } else {
         double upy = ND_coord(GD_rank(g)[r - 1].v[0]).y - ND_coord(n).y;
