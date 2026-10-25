@@ -902,7 +902,18 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
 	UR.x = ND_rank(GD_rn(g));
     }
     LL.y = ND_coord(GD_rank(root)[GD_maxrank(g)].v[0]).y - GD_ht1(g);
-    UR.y = ND_coord(GD_rank(root)[GD_minrank(g)].v[0]).y + GD_ht2(g);
+
+    for (r = GD_minrank(g); r <= GD_maxrank(g); ++r) {
+	if (GD_rank(root)[r].n == 0) {
+	    continue;
+	}
+	if (GD_rank(root)[r].v[0] == NULL) {
+	    continue;
+	}
+	UR.y = ND_coord(GD_rank(root)[r].v[0]).y + GD_ht2(g);
+	break;
+    }
+
     GD_bb(g).LL = LL;
     GD_bb(g).UR = UR;
 }
