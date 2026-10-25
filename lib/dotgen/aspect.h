@@ -12,4 +12,4 @@
 
 #include <cgraph/cgraph.h>
 
-extern void setAspect(Agraph_t *g);
+void setAspect(Agraph_t *g);
