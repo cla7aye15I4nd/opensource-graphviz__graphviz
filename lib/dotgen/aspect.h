@@ -10,4 +10,6 @@
 
 #pragma once
 
+#include <cgraph/cgraph.h>
+
 extern void setAspect(Agraph_t *g);
