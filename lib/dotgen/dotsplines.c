@@ -396,7 +396,7 @@ static int dot_splines_(graph_t *g, int normalize) {
       double sizey;
       n = agtail(e0);
       const int r = ND_rank(n);
-      if (r == GD_maxrank(g)) {
+      if (r == GD_maxrank(g) || GD_rank(g)[r + 1].v[0] == NULL) {
         if (r > 0 && GD_rank(g)[r - 1].v[0] != NULL) {
           sizey = ND_coord(GD_rank(g)[r - 1].v[0]).y - ND_coord(n).y;
         } else {

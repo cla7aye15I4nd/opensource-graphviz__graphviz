@@ -48,6 +48,7 @@ and this project adheres to
   continue packing it. #2841
 - A `circo` crash has been fixed. #2866
 - Using invalid ports no longer causes crashes in dot routing. #2765
+- A dot layout crash when dealing with empty ranks has been fixed. #2759
 
 ## [16.1.0] – 2026-09-03
 

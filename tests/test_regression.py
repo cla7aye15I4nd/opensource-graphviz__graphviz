@@ -6382,11 +6382,6 @@ def test_2758():
             raise
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2759",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 @pytest.mark.parametrize("variant", ("2759.dot", "2759_1.dot"))
 def test_2759(variant: str):
     """
