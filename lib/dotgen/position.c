@@ -805,8 +805,11 @@ static void set_ycoords(graph_t * g)
 	const double d0 = rank[r + 1].pht2 + rank[r].pht1 + GD_ranksep(g); // prim node sep
 	const double d1 = rank[r + 1].ht2 + rank[r].ht1 + CL_OFFSET; // cluster sep
 	const double delta = fmax(d0, d1);
-	if (rank[r].n > 0)	/* this may reflect some problem */
-		ND_coord(rank[r].v[0]).y = ND_coord(rank[r + 1].v[0]).y + delta;
+	if (rank[r].n > 0) { // this may reflect some problem
+		if (rank[r + 1].v[0] != NULL) {
+		    ND_coord(rank[r].v[0]).y = ND_coord(rank[r + 1].v[0]).y + delta;
+		}
+	}
 #ifdef DEBUG
 	else
 	    fprintf(stderr, "dot set_ycoords: rank %d is empty\n",
