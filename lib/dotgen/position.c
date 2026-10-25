@@ -862,7 +862,6 @@ static void set_ycoords(graph_t * g)
  */
 static void dot_compute_bb(graph_t * g, graph_t * root)
 {
-    int c;
     double x, offset;
     node_t *v;
     pointf LL, UR;
@@ -876,7 +875,7 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
 		continue;
 	    if ((v = GD_rank(g)[r].v[0]) == NULL)
 		continue;
-	    for (c = 1; ND_node_type(v) != NORMAL && c < rnkn; c++)
+	    for (int c = 1; ND_node_type(v) != NORMAL && c < rnkn; c++)
 		v = GD_rank(g)[r].v[c];
 	    if (ND_node_type(v) == NORMAL) {
 		x = ND_coord(v).x - ND_lw(v);
@@ -885,13 +884,13 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
 	    else continue;
 		/* At this point, we know the rank contains a NORMAL node */
 	    v = GD_rank(g)[r].v[rnkn - 1];
-	    for (c = rnkn-2; ND_node_type(v) != NORMAL; c--)
+	    for (int c = rnkn-2; ND_node_type(v) != NORMAL; c--)
 		v = GD_rank(g)[r].v[c];
 	    x = ND_coord(v).x + ND_rw(v);
 	    UR.x = MAX(UR.x, x);
 	}
 	offset = CL_OFFSET;
-	for (c = 1; c <= GD_n_cluster(g); c++) {
+	for (int c = 1; c <= GD_n_cluster(g); c++) {
 	    x = GD_bb(GD_clust(g)[c]).LL.x - offset;
 	    LL.x = MIN(LL.x, x);
 	    x = GD_bb(GD_clust(g)[c]).UR.x + offset;
