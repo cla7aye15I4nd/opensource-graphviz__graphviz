@@ -862,7 +862,7 @@ static void set_ycoords(graph_t * g)
  */
 static void dot_compute_bb(graph_t * g, graph_t * root)
 {
-    int r, c;
+    int c;
     double x, offset;
     node_t *v;
     pointf LL, UR;
@@ -870,7 +870,7 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
     if (g == dot_root(g)) {
 	LL.x = INT_MAX;
 	UR.x = -INT_MAX;
-	for (r = GD_minrank(g); r <= GD_maxrank(g); r++) {
+	for (int r = GD_minrank(g); r <= GD_maxrank(g); r++) {
 	    int rnkn = GD_rank(g)[r].n;
 	    if (rnkn == 0)
 		continue;
@@ -903,7 +903,7 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
     }
     LL.y = ND_coord(GD_rank(root)[GD_maxrank(g)].v[0]).y - GD_ht1(g);
 
-    for (r = GD_minrank(g); r <= GD_maxrank(g); ++r) {
+    for (int r = GD_minrank(g); r <= GD_maxrank(g); ++r) {
 	if (GD_rank(root)[r].n == 0) {
 	    continue;
 	}
