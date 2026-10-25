@@ -862,7 +862,7 @@ static void set_ycoords(graph_t * g)
  */
 static void dot_compute_bb(graph_t * g, graph_t * root)
 {
-    double x, offset;
+    double offset;
     node_t *v;
     pointf LL, UR;
 
@@ -878,7 +878,7 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
 	    for (int c = 1; ND_node_type(v) != NORMAL && c < rnkn; c++)
 		v = GD_rank(g)[r].v[c];
 	    if (ND_node_type(v) == NORMAL) {
-		x = ND_coord(v).x - ND_lw(v);
+		const double x = ND_coord(v).x - ND_lw(v);
 		LL.x = MIN(LL.x, x);
 	    }
 	    else continue;
@@ -886,12 +886,12 @@ static void dot_compute_bb(graph_t * g, graph_t * root)
 	    v = GD_rank(g)[r].v[rnkn - 1];
 	    for (int c = rnkn-2; ND_node_type(v) != NORMAL; c--)
 		v = GD_rank(g)[r].v[c];
-	    x = ND_coord(v).x + ND_rw(v);
+	    const double x = ND_coord(v).x + ND_rw(v);
 	    UR.x = MAX(UR.x, x);
 	}
 	offset = CL_OFFSET;
 	for (int c = 1; c <= GD_n_cluster(g); c++) {
-	    x = GD_bb(GD_clust(g)[c]).LL.x - offset;
+	    double x = GD_bb(GD_clust(g)[c]).LL.x - offset;
 	    LL.x = MIN(LL.x, x);
 	    x = GD_bb(GD_clust(g)[c]).UR.x + offset;
 	    UR.x = MAX(UR.x, x);
