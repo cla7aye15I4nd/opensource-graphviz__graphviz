@@ -17,6 +17,8 @@ and this project adheres to
 
 ### Fixed
 
+- The Autotools build installs into `lib64` on 64-bit LoongArch Linux
+  (`loongarch64`), like the other 64-bit architectures.
 - `nop` no longer reorders edges. #2855
 - The canonical format (`-Tcanon`) produces output that is stable across
   multiple invocations. #2193
