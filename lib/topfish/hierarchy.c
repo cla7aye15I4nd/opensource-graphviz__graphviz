@@ -671,9 +671,6 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
     int cur_level;
     Hierarchy *hierarchy = gv_alloc(sizeof(Hierarchy));
     int cngeom_edges = ngeom_edges;
-    ex_vtx_data *geom_graph_level;
-    int nodeIndex = 0;
-    int i, j;
     static const int min_nvtxs = 20;
     int nlevels = MAX(5, 10 * (int) log((float) (nvtxs / min_nvtxs)));	// just an estimate
 
@@ -719,15 +716,6 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
 
     hierarchy->nlevels = cur_level + 1;
 
-    // assign consecutive global identifiers to all nodes on hierarchy
-    for (i = 0; i < hierarchy->nlevels; i++) {
-	geom_graph_level = hierarchy->geom_graphs[i];
-	for (j = 0; j < hierarchy->nvtxs[i]; j++) {
-	    geom_graph_level[j].globalIndex = nodeIndex;
-	    nodeIndex++;
-	}
-    }
-    hierarchy->maxNodeIndex = nodeIndex;
     return hierarchy;
 }
 
@@ -898,13 +886,12 @@ findClosestActiveNode(Hierarchy * hierarchy, int node,
 
 /* find_leftmost_descendant:
  * Given coarse node in given level, return representative node
- * in lower level cur_level.
+ * in lower level
  */
 static int
-find_leftmost_descendant(Hierarchy * hierarchy, int node, int level,
-			 int cur_level)
+find_leftmost_descendant(Hierarchy * hierarchy, int node, int level)
 {
-    while (level > cur_level) 
+    while (level > 0) 
 	{
 		node = hierarchy->cv2v[level--][2 * node];
     }
@@ -913,10 +900,9 @@ find_leftmost_descendant(Hierarchy * hierarchy, int node, int level,
 
 /* find_closest_active_node:
  * Given x and y in physical coordinate system, determine closest
- * actual node in graph. Store this in closest_fine_node, and return
- * distance squared.
+ * actual node in graph. Store this in closest_fine_node.
  */
-double
+void
 find_closest_active_node(Hierarchy * hierarchy, double x, double y,
 			 int *closest_fine_node)
 {
@@ -928,9 +914,7 @@ find_closest_active_node(Hierarchy * hierarchy, double x, double y,
 	{
 		min_dist = findClosestActiveNode(hierarchy, i, top_level, x, y,min_dist, &closest_node, &closest_node_level);
     }
-    *closest_fine_node =find_leftmost_descendant(hierarchy, closest_node,closest_node_level, 0);
-
-    return min_dist;
+    *closest_fine_node =find_leftmost_descendant(hierarchy, closest_node,closest_node_level);
 }
 
 int
@@ -1094,33 +1078,14 @@ void find_old_physical_coords(Hierarchy *hierarchy, int level, int node,
     *y = hierarchy->geom_graphs[level][node].old_physical_y_coord;
 }
 
-/* find_active_ancestor:
- * find the 'ancestorIndex' of the active-ancestor of 'node'
- * Return negative if node's active_level < level.
- */
-int
-find_active_ancestor(Hierarchy * hierarchy, int level, int node)
-{
-    int active_level = hierarchy->geom_graphs[level][node].active_level;
-    while (active_level > level) {
-	node = hierarchy->v2cv[level][node];
-	level++;
-    }
-
-    if (active_level == level) 
-	return hierarchy->geom_graphs[level][node].globalIndex;
-    else
-	return -1;
-}
-
-void init_active_level(Hierarchy* hierarchy, int level) 
+void init_active_level(Hierarchy* hierarchy) 
 {
     int i,j;
     ex_vtx_data* graph;
     for (i=0; i<hierarchy->nlevels; i++) {
         graph = hierarchy->geom_graphs[i];
         for (j=0; j<hierarchy->nvtxs[i]; j++) {
-            graph->active_level = level;
+            graph->active_level = 0;
 	    graph++;
         }
     }

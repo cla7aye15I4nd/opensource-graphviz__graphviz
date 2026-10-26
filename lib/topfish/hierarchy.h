@@ -19,7 +19,6 @@ typedef struct {
     int *edges;       // neighbors; edges[0] = self
     int size;         // no. of original nodes contained
     int active_level; // Node displayed iff active_level == node's level
-    int globalIndex;  // Each node has a unique ID over all levels
 
     // position of node in universal coordinate system
     float x_coord;
@@ -50,7 +49,6 @@ typedef struct {
      * cv2v[k][2*i+1] will be -1
      */
     int ** cv2v;
-    int maxNodeIndex;
 } Hierarchy;
 
 typedef struct {
@@ -63,14 +61,14 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
                             bool dist2_limit);
 	
 void set_active_levels(Hierarchy*, int*, int, levelparms_t*);
-double find_closest_active_node(Hierarchy*, double x, double y, int*);
+void find_closest_active_node(Hierarchy*, double x, double y, int*);
 
 size_t extract_active_logical_coords(Hierarchy *hierarchy, int node, int level,
     double *x_coords, double *y_coords, size_t counter);
 int set_active_physical_coords(Hierarchy *, int node, int level,
     double *x_coords, double *y_coords, int counter);
 
-void init_active_level(Hierarchy* hierarchy, int level);
+void init_active_level(Hierarchy* hierarchy);
 
 // creating a geometric graph:
 int init_ex_graph(v_data * graph1, v_data * graph2, int n,
@@ -85,8 +83,6 @@ void find_physical_coords(Hierarchy *, int, int, float *x, float *y);
 void find_old_physical_coords(Hierarchy *hierarchy, int level, int node,
                               float *x, float *y);
 
-
-int find_active_ancestor(Hierarchy*, int, int);
 void find_active_ancestor_info(Hierarchy * hierarchy, int level, int node, int *levell,int *nodee);
 
 void quicksort_place(double *place, int *ordering, size_t size);
