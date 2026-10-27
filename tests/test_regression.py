@@ -6816,6 +6816,28 @@ def test_2835():
     assert graph_style is None, "style attribute was added to the root graph"
 
 
+@pytest.mark.skipif(which("gvpack") is None, reason="gvpack is not available")
+def test_2841():
+    """
+    this input should not cause gvpack to read out of bounds
+    https://gitlab.com/graphviz/graphviz/-/issues/2841
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "2841.dot"
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through gvpack
+    gvpack = which("gvpack")
+    stdin = src.read_text(encoding="utf-8")
+    try:
+        run(gvpack, "-array", "-Grankdir=LR", "-v", "-o", os.devnull, input=stdin)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
+
+
 @pytest.mark.skipif(which("gvpr") is None, reason="gvpr is not available")
 def test_2849():
     """

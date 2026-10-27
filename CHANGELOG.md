@@ -42,6 +42,8 @@ and this project adheres to
 - An ortho crash involving long vertex chains has been fixed. #2783
 - In [HTML-like labels](https://graphviz.org/doc/info/shapes.html#html), white
   space around `IMG` tags is now ignored. #2621
+- `gvpack` exits when parsing of an input graph fails instead of trying to
+  continue packing it. #2841
 
 ## [16.1.0] – 2026-09-03
 
