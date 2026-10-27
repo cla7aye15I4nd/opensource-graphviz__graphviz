@@ -231,7 +231,8 @@ typedef struct {
 
 static int find_attribute(const char *s, match_t *result) {
 
-  // look for an attribute string matching ([a-z][a-zA-Z]*)="([^"]*)"
+  // look for an attribute string matching
+  // ([a-z][a-zA-Z]*)=("([^"]*)"|'([^']*)')
   for (size_t i = 0; s[i] != '\0';) {
     if (gv_islower(s[i])) {
       result->key.data = &s[i];
@@ -241,17 +242,21 @@ static int find_attribute(const char *s, match_t *result) {
         ++i;
         ++result->key.size;
       }
-      if (s[i] == '=' && s[i + 1] == '"') {
-        i += 2;
-        result->value.data = &s[i];
-        result->value.size = 0;
-        while (s[i] != '"' && s[i] != '\0') {
+      if (s[i] == '=') {
+        ++i;
+        if (s[i] == '"' || s[i] == '\'') {
+          char quote = s[i];
           ++i;
-          ++result->value.size;
-        }
-        if (s[i] == '"') {
-          // found a valid attribute
-          return 0;
+          result->value.data = &s[i];
+          result->value.size = 0;
+          while (s[i] != quote && s[i] != '\0') {
+            ++i;
+            ++result->value.size;
+          }
+          if (s[i] == quote) {
+            // found a valid attribute
+            return 0;
+          }
         }
       }
     } else {

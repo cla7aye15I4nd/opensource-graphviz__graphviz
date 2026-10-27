@@ -7129,14 +7129,7 @@ def test_2866():
                 strict=True,
             ),
         ),
-        pytest.param(
-            "5107_3.svg",
-            marks=pytest.mark.xfail(
-                raises=AssertionError,
-                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
-                strict=True,
-            ),
-        ),
+       "5107_3.svg",
         pytest.param(
             "5107_4.svg",
             marks=pytest.mark.xfail(
@@ -7161,22 +7154,8 @@ def test_2866():
                 strict=True,
             ),
         ),
-        pytest.param(
-            "5107_7.svg",
-            marks=pytest.mark.xfail(
-                raises=AssertionError,
-                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
-                strict=True,
-            ),
-        ),
-        pytest.param(
-            "5107_8.svg",
-            marks=pytest.mark.xfail(
-                raises=AssertionError,
-                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
-                strict=True,
-            ),
-        ),
+       "5107_7.svg",
+       "5107_8.svg",
     ),
 )
 def test_MR_5107(image: str):
