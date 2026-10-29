@@ -399,8 +399,8 @@ void CFrmSettings::saveContent() {
 }
 
 int CFrmSettings::drawGraph() {
-  if (createLayout() && renderLayout()) {
-    getActiveWindow()->settingsSet = false;
+  if (createLayout()) {
+    (void)renderLayout();
   }
   agreseterrors();
 

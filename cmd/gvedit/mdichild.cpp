@@ -23,9 +23,6 @@ MdiChild::MdiChild() {
   isUntitled = true;
   layoutIdx = 0;
   renderIdx = 0;
-  preview = true;
-  applyCairo = false;
-  settingsSet = false;
 }
 
 void MdiChild::newFile() {
@@ -157,5 +154,3 @@ bool MdiChild::loadPreview(const QString &fileName) {
     previewFrm->show();
   return rv;
 }
-
-bool MdiChild::firstTime() { return settingsSet; }
