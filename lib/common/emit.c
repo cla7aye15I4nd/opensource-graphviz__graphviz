@@ -734,7 +734,7 @@ static bool check_control_points(const pointf *cp) {
 }
 
 /* update bounding box to contain a Bézier segment */
-void update_bb_bz(boxf *bb, pointf *cp) {
+void update_bb_bz(boxf *bb, const pointf *cp) {
 
   /* if any control point of the segment is outside the bounding box */
   if (cp[0].x > bb->UR.x || cp[0].x < bb->LL.x || cp[0].y > bb->UR.y ||
