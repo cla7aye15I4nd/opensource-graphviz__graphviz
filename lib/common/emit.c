@@ -727,7 +727,7 @@ static pointf *pEllipse(double a, double b, size_t np) {
  * returns true if four points are in line (or close to line)
  * else return false
  */
-static bool check_control_points(pointf *cp) {
+static bool check_control_points(const pointf *cp) {
   double dis1 = ptToLine2(cp[0], cp[3], cp[1]);
   double dis2 = ptToLine2(cp[0], cp[3], cp[2]);
   return dis1 < HW * HW && dis2 < HW * HW;
