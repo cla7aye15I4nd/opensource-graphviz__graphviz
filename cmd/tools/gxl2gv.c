@@ -35,10 +35,6 @@
 #include <limits.h>
 #include <stdlib.h>
 
-#ifndef XML_STATUS_ERROR
-#define XML_STATUS_ERROR 0
-#endif
-
 #define NAMEBUF 100
 
 #define GXL_ATTR "_gxl_"
