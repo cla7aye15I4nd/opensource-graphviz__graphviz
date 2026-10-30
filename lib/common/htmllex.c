@@ -36,10 +36,6 @@
 #include <expat.h>
 #endif
 
-#ifndef XML_STATUS_ERROR
-#define XML_STATUS_ERROR 0
-#endif
-
 static uint64_t htmllineno(htmllexstate_t *ctx);
 
 /* error_context:
