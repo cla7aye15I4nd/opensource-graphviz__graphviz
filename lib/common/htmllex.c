@@ -57,7 +57,7 @@ void htmlerror(htmlscan_t *scanner, const char *msg) {
   if (ctx->error)
     return;
   ctx->error = 1;
-  agerrorf("%s in line %lu \n", msg, htmllineno(scanner));
+  agerrorf("%s in line %lu \n", msg, htmllineno_ctx(ctx));
   error_context(&scanner->lexer);
 }
 
@@ -900,10 +900,6 @@ static void protect_rsqb(agxbuf *xb) {
 }
 #endif
 
-unsigned long htmllineno(htmlscan_t *scanner) {
-  return htmllineno_ctx(&scanner->lexer);
-}
-
 static unsigned long htmllineno_ctx(htmllexstate_t *ctx) {
 #ifdef HAVE_EXPAT
   return XML_GetCurrentLineNumber(ctx->parser);
@@ -1094,7 +1090,7 @@ int htmllex(union HTMLSTYPE *htmllval, htmlscan_t *scanner) {
       if (!ctx->error) {
         agerrorf("%s in line %lu \n",
                  XML_ErrorString(XML_GetErrorCode(ctx->parser)),
-                 htmllineno(scanner));
+                 htmllineno_ctx(ctx));
         error_context(ctx);
         ctx->error = 1;
         ctx->tok = T_error;
