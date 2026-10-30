@@ -18,7 +18,9 @@
 
 #include "convert.h"
 #include <assert.h>
+#include <inttypes.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <util/agxbuf.h>
 #include <util/alloc.h>
@@ -594,6 +596,16 @@ static void characterDataHandler(void *userData, const char *s, int length) {
   agxbput_n(&ud->xml_attr_value, s, len);
 }
 
+static uint64_t expat_get_lineno(XML_Parser parser) {
+  // Expat 2.9.0 introduced `XML_GetCurrentLineNumber64` and deprecated
+  // `XML_GetCurrentLineNumber`
+#if XML_MAJOR_VERSION > 2 || (XML_MAJOR_VERSION == 2 && XML_MINOR_VERSION >= 9)
+  return XML_GetCurrentLineNumber64(parser);
+#else
+  return XML_GetCurrentLineNumber(parser);
+#endif
+}
+
 Agraph_t *gxl_to_gv(FILE *gxlFile) {
   char buf[BUFSIZ];
   int done;
@@ -613,9 +625,9 @@ Agraph_t *gxl_to_gv(FILE *gxlFile) {
     done = len < sizeof(buf);
     assert(len <= INT_MAX && "too large data for Expat API");
     if (XML_Parse(parser, buf, (int)len, done) == XML_STATUS_ERROR) {
-      fprintf(stderr, "%s at line %lu\n",
+      fprintf(stderr, "%s at line %" PRIu64 "\n",
               XML_ErrorString(XML_GetErrorCode(parser)),
-              XML_GetCurrentLineNumber(parser));
+              expat_get_lineno(parser));
       graphviz_exit(1);
     }
   } while (!done);
