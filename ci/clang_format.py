@@ -83,7 +83,6 @@ EXCLUDE = (
     "cmd/tools/gc.c",
     "cmd/tools/gml2gv.h",
     "cmd/tools/graph_generator.c",
-    "cmd/tools/graphml2gv.c",
     "cmd/tools/gv2gml.c",
     "cmd/tools/gv2gxl.c",
     "cmd/tools/gvcolor.c",
