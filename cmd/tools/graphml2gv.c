@@ -20,8 +20,10 @@
 #include "openFile.h"
 #include <assert.h>
 #include <getopt.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -325,6 +327,16 @@ static void endElementHandler(void *userData, const char *name) {
   }
 }
 
+static uint64_t expat_get_lineno(XML_Parser parser) {
+  // Expat 2.9.0 introduced `XML_GetCurrentLineNumber64` and deprecated
+  // `XML_GetCurrentLineNumber`
+#if XML_MAJOR_VERSION > 2 || (XML_MAJOR_VERSION == 2 && XML_MINOR_VERSION >= 9)
+  return XML_GetCurrentLineNumber64(parser);
+#else
+  return XML_GetCurrentLineNumber(parser);
+#endif
+}
+
 static Agraph_t *graphml_to_gv(char *graphname, FILE *graphmlFile, int *rv) {
   char buf[BUFSIZ];
   int done;
@@ -343,9 +355,9 @@ static Agraph_t *graphml_to_gv(char *graphname, FILE *graphmlFile, int *rv) {
     done = len < sizeof(buf);
     assert(len <= INT_MAX);
     if (XML_Parse(parser, buf, (int)len, done) == XML_STATUS_ERROR) {
-      fprintf(stderr, "%s at line %lu\n",
+      fprintf(stderr, "%s at line %" PRIu64 "\n",
               XML_ErrorString(XML_GetErrorCode(parser)),
-              XML_GetCurrentLineNumber(parser));
+              expat_get_lineno(parser));
       *rv = 1;
       break;
     }
