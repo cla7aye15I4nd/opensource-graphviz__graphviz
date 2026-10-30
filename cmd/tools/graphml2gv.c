@@ -37,10 +37,6 @@
 #ifdef HAVE_EXPAT
 #include <expat.h>
 
-#ifndef XML_STATUS_ERROR
-#define XML_STATUS_ERROR 0
-#endif
-
 #define NAMEBUF 100
 
 #define GRAPHML_ID "_graphml_id"
