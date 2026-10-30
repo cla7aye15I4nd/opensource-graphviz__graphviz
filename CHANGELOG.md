@@ -47,6 +47,7 @@ and this project adheres to
 - `gvpack` exits when parsing of an input graph fails instead of trying to
   continue packing it. #2841
 - A `circo` crash has been fixed. #2866
+- Using invalid ports no longer causes crashes in dot routing. #2765
 
 ## [16.1.0] – 2026-09-03
 

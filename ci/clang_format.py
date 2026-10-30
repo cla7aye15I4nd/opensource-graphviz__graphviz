@@ -185,7 +185,6 @@ EXCLUDE = (
     "lib/dotgen/decomp.c",
     "lib/dotgen/dot.h",
     "lib/dotgen/dotinit.c",
-    "lib/dotgen/dotprocs.h",
     "lib/dotgen/fastgr.c",
     "lib/dotgen/flat.c",
     "lib/dotgen/position.c",

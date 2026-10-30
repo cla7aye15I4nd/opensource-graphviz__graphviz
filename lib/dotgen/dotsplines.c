@@ -1785,7 +1785,7 @@ static void make_regular_edge(graph_t *g, spline_info_t *sp, path *P,
         si = true;
         sl -= 2;
       }
-      if (!smode || si) {
+      if ((!smode || si) && ND_out(hn).size > 0) {
         si = false;
         LIST_APPEND(&boxes, maximal_bbox(g, *sp, hn, e, ND_out(hn).list[0]));
         e = ND_out(hn).list[0];
@@ -1827,6 +1827,12 @@ static void make_regular_edge(graph_t *g, spline_info_t *sp, path *P,
       free(ps);
       e = straight_path(ND_out(hn).list[0], sl, &pointfs);
       recover_slack(segfirst, P);
+      if (e == NULL) {
+        LIST_FREE(&boxes);
+        LIST_FREE(&pointfs);
+        LIST_FREE(&pointfs2);
+        return;
+      }
       segfirst = e;
       tn = agtail(e);
       hn = aghead(e);
@@ -2033,7 +2039,7 @@ static int straight_len(node_t *n) {
   node_t *v;
 
   v = n;
-  while (1) {
+  while (ND_out(v).size > 0) {
     v = aghead(ND_out(v).list[0]);
     if (ND_node_type(v) != VIRTUAL)
       break;
@@ -2068,14 +2074,21 @@ static void recover_slack(edge_t *e, path *p) {
       b++;
     if (b >= p->nbox)
       break;
-    if (p->boxes[b].UR.y < ND_coord(vn).y)
+    if (p->boxes[b].UR.y < ND_coord(vn).y) {
+      if (ND_out(vn).size == 0) {
+        break;
+      }
       continue;
+    }
     if (ND_label(vn))
       resize_vn(vn, p->boxes[b].LL.x, p->boxes[b].UR.x,
                 p->boxes[b].UR.x + ND_rw(vn));
     else
       resize_vn(vn, p->boxes[b].LL.x, (p->boxes[b].LL.x + p->boxes[b].UR.x) / 2,
                 p->boxes[b].UR.x);
+    if (ND_out(vn).size == 0) {
+      break;
+    }
   }
 }
 
@@ -2138,7 +2151,7 @@ static Agraph_t *cl_bound(graph_t *g, node_t *n, node_t *adj) {
   edge_t *orig;
 
   rv = NULL;
-  if (ND_node_type(n) == NORMAL)
+  if (ND_node_type(n) == NORMAL || ND_out(n).size == 0)
     tcl = hcl = ND_clust(n);
   else {
     orig = ED_to_orig(ND_out(n).list[0]);
