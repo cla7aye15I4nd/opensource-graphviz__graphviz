@@ -155,11 +155,7 @@ static void QuadTree_repulsive_force_interact(QuadTree qt1, QuadTree qt2, double
     f2 = get_or_alloc_force_qt(qt2, dim);
     assert(dist > 0);
     for (k = 0; k < dim; k++){
-      if (p == -1){
-	f = w1*w2*KP*(x1[k] - x2[k])/(dist*dist);
-      } else {
-	f = w1*w2*KP*(x1[k] - x2[k])/pow(dist, 1.- p);
-      }
+      f = w1 * w2 * KP * (x1[k] - x2[k]) / pow(dist, 1.0 - p);
       f1[k] += f;
       f2[k] -= f;
     }
@@ -187,11 +183,7 @@ static void QuadTree_repulsive_force_interact(QuadTree qt1, QuadTree qt2, double
 	counts[1]++;
 	dist = distance_cropped(x, dim, i1, i2);
 	for (k = 0; k < dim; k++){
-	  if (p == -1){
-	    f = wgt1*wgt2*KP*(x1[k] - x2[k])/(dist*dist);
-	  } else {
-	    f = wgt1*wgt2*KP*(x1[k] - x2[k])/pow(dist, 1.- p);
-	  }
+	  f = wgt1 * wgt2 * KP * (x1[k] - x2[k]) / pow(dist, 1.0 - p);
 	  f1[k] += f;
 	  f2[k] -= f;
 	}
