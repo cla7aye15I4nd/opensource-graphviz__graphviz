@@ -187,7 +187,6 @@ EXCLUDE = (
     "lib/dotgen/dotinit.c",
     "lib/dotgen/fastgr.c",
     "lib/dotgen/flat.c",
-    "lib/dotgen/position.c",
     "lib/dotgen/rank.c",
     "lib/dotgen/sameport.c",
     "lib/edgepaint/edge_distinct_coloring.c",
