@@ -590,11 +590,9 @@ void fdp_tLayout(graph_t *g, xparams *xpms) {
     }
   }
 
-  if (ctr.x != 0.0 || ctr.y != 0.0) {
-    for (Agnode_t *n = agfstnode(g); n; n = agnxtnode(g, n)) {
-      ND_pos(n)[0] += ctr.x;
-      ND_pos(n)[1] += ctr.y;
-    }
+  for (Agnode_t *n = agfstnode(g); n; n = agnxtnode(g, n)) {
+    ND_pos(n)[0] += ctr.x;
+    ND_pos(n)[1] += ctr.y;
   }
   if (reset)
     reset_params();
