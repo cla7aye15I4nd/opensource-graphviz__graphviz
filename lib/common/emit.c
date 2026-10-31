@@ -725,7 +725,6 @@ static pointf *pEllipse(double a, double b, size_t np) {
 /* check_control_points function checks the size of quadrilateral
  * formed by four control points
  * returns true if four points are in line (or close to line)
- * else return false
  */
 static bool check_control_points(const pointf *cp) {
   double dis1 = ptToLine2(cp[0], cp[3], cp[1]);
