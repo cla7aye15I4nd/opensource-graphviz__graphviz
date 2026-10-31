@@ -746,9 +746,8 @@ void update_bb_bz(boxf *bb, const pointf *cp) {
 
     /* if the segment is sufficiently refined */
     if (check_control_points(cp)) {
-      int i;
       /* expand the bounding box */
-      for (i = 0; i < 4; i++) {
+      for (int i = 0; i < 4; i++) {
         if (cp[i].x > bb->UR.x)
           bb->UR.x = cp[i].x;
         else if (cp[i].x < bb->LL.x)
