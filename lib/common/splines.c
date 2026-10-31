@@ -280,16 +280,13 @@ void clip_and_install(edge_t *fe, node_t *hn, pointf *ps, size_t pn,
     if (!APPROXEQPT(ps[end], ps[end + 3], MILLIPOINT))
       break;
   arrow_clip(fe, hn, ps, &start, &end, newspl, info);
-  for (size_t i = start; i < end + 4;) {
+  for (size_t i = start, j = 0; i < end + 4;) {
     const pointf *const cp = &ps[i];
-    newspl->list[i - start] = ps[i];
-    i++;
+    newspl->list[j++] = ps[i++];
     if (i >= end + 4)
       break;
-    newspl->list[i - start] = ps[i];
-    i++;
-    newspl->list[i - start] = ps[i];
-    i++;
+    newspl->list[j++] = ps[i++];
+    newspl->list[j++] = ps[i++];
     update_bb_bz(&GD_bb(g), cp);
   }
   newspl->size = end - start + 4;
