@@ -732,8 +732,7 @@ static bool check_control_points(const pointf *cp) {
   return dis1 < HW * HW && dis2 < HW * HW;
 }
 
-/* update bounding box to contain a Bézier segment */
-void update_bb_bz(boxf *bb, const pointf *cp) {
+static void update_bb_bz_core(boxf *bb, const pointf *cp, size_t recurse) {
 
   /* if any control point of the segment is outside the bounding box */
   if (cp[0].x > bb->UR.x || cp[0].x < bb->LL.x || cp[0].y > bb->UR.y ||
@@ -757,12 +756,23 @@ void update_bb_bz(boxf *bb, const pointf *cp) {
           bb->LL.y = cp[i].y;
       }
     } else { /* else refine the segment */
+      if (!recurse) {
+        return;
+      }
       pointf left[4], right[4];
       Bezier(cp, 0.5, left, right);
-      update_bb_bz(bb, left);
-      update_bb_bz(bb, right);
+      update_bb_bz_core(bb, left, recurse - 1);
+      update_bb_bz_core(bb, right, recurse - 1);
     }
   }
+}
+
+void update_bb_bz(boxf *bb, const pointf *cp) {
+
+  // how many times to attempt refinement of control points
+  const size_t ATTEMPTS = 10;
+
+  update_bb_bz_core(bb, cp, ATTEMPTS);
 }
 
 typedef LIST(pointf) points_t;

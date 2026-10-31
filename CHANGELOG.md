@@ -52,6 +52,8 @@ and this project adheres to
 - When using SVG images in `image="….svg"`, Graphviz understands the SVG’s
   dimensions even if whitespace or single quotes (`'`) are involved in `width`
   and `height` attribute definitions. !5107
+- There is now a limit on how many times control points for bounding boxes are
+  refined, fixing what could previously be an infinite loop. #2780
 
 ## [16.1.0] – 2026-09-03
 

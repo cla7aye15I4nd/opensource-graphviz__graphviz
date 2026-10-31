@@ -6541,11 +6541,6 @@ def test_2778():
             raise
 
 
-@pytest.mark.xfail(
-    raises=subprocess.TimeoutExpired,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2780",
-    strict=True,
-)
 def test_2780():
     """
     Graphviz should not crash when processing this graph
