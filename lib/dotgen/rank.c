@@ -206,13 +206,10 @@ static void collapse_rankset(graph_t *g, graph_t *subg, char kind) {
     default:
       break;
     }
-    switch (kind) {
-    case SOURCERANK:
+    if (kind == SOURCERANK) {
       ND_ranktype(GD_minset(g)) = kind;
-      break;
-    case SINKRANK:
+    } else if (kind == SINKRANK) {
       ND_ranktype(GD_maxset(g)) = kind;
-      break;
     }
   }
 }
