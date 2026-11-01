@@ -7109,6 +7109,98 @@ def test_2866():
     run("dot", "-Kcirco", "-o", os.devnull, src)
 
 
+@pytest.mark.parametrize(
+    "image",
+    (
+        "5107_0.svg",
+        pytest.param(
+            "5107_1.svg",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "5107_2.svg",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "5107_3.svg",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "5107_4.svg",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "5107_5.svg",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "5107_6.svg",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "5107_7.svg",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "5107_8.svg",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5107",
+                strict=True,
+            ),
+        ),
+    ),
+)
+def test_MR_5107(image: str):
+    """
+    `image="foo.svg"` should understand SVG size attributes in various forms
+    https://gitlab.com/graphviz/graphviz/-/merge_requests/5107
+    """
+
+    # construct a graph that references the given image
+    src = f'graph {{ a[image="{image}"]; }}'
+
+    # run this through Graphviz
+    svg = run("dot", "-Tsvg", input=src, cwd=Path(__file__).parent)
+
+    # parse out the generated image
+    root = ET.fromstring(svg)
+    img = root.findall(".//{http://www.w3.org/2000/svg}image")
+    assert len(img) == 1, "could not find 'image' node"
+
+    # we should have recognized the input image’s dimensions
+    assert img[0].attrib["width"] == "1px", "width not parsed correctly"
+    assert img[0].attrib["height"] == "2px", "height not parsed correctly"
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
