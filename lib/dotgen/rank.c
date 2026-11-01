@@ -33,6 +33,7 @@
 #include <util/alloc.h>
 #include <util/gv_math.h>
 #include <util/list.h>
+#include <util/streq.h>
 
 static void dot1_rank(graph_t *g);
 static void dot2_rank(graph_t *g);
@@ -526,15 +527,15 @@ static char rankset_kind(graph_t *g) {
   char *str = agget(g, "rank");
 
   if (str && str[0]) {
-    if (!strcmp(str, "min"))
+    if (streq(str, "min"))
       return MINRANK;
-    if (!strcmp(str, "source"))
+    if (streq(str, "source"))
       return SOURCERANK;
-    if (!strcmp(str, "max"))
+    if (streq(str, "max"))
       return MAXRANK;
-    if (!strcmp(str, "sink"))
+    if (streq(str, "sink"))
       return SINKRANK;
-    if (!strcmp(str, "same"))
+    if (streq(str, "same"))
       return SAMERANK;
   }
   return NOCMD;
