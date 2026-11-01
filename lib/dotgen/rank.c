@@ -524,7 +524,7 @@ static void set_parent(graph_t *g, graph_t *p) {
 static bool is_empty(graph_t *g) { return !agfstnode(g); }
 
 static char rankset_kind(graph_t *g) {
-  char *str = agget(g, "rank");
+  const char *const str = agget(g, "rank");
 
   if (str) {
     if (streq(str, "min"))
