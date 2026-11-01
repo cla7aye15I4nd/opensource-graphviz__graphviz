@@ -526,7 +526,7 @@ static bool is_empty(graph_t *g) { return !agfstnode(g); }
 static char rankset_kind(graph_t *g) {
   char *str = agget(g, "rank");
 
-  if (str && str[0]) {
+  if (str) {
     if (streq(str, "min"))
       return MINRANK;
     if (streq(str, "source"))
