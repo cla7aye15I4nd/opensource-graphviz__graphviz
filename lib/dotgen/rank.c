@@ -803,14 +803,6 @@ static void compile_edges(graph_t * ug, graph_t * Xg)
     }
 }
 
-static void compile_clusters(graph_t* g, graph_t* Xg, node_t* top, node_t* bot)
-{
-    graph_t *sub;
-
-    for (sub = agfstsubg(g); sub; sub = agnxtsubg(sub))
-	compile_clusters(sub, Xg, top, bot);
-}
-
 static void reverse_edge2(graph_t * g, edge_t * e)
 {
     edge_t *rev;
@@ -1031,7 +1023,6 @@ void dot2_rank(graph_t *g) {
     compile_samerank(g, 0);
     compile_nodes(g, Xg);
     compile_edges(g, Xg);
-    compile_clusters(g, Xg, 0, 0);
     break_cycles(Xg);
     ncc = connect_components(Xg);
     add_fast_edges (Xg);
