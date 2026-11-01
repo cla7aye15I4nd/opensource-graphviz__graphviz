@@ -795,10 +795,8 @@ static void compile_edges(graph_t * ug, graph_t * Xg)
 		    || (clust_head != NULL && find(aghead(e)) == GD_minrep(clust_head))) {
 		    SWAP(&Xt, &Xh);
 		}
-		strong(Xg, Xt, Xh, e);
-	    } else {
-		strong(Xg, Xt, Xh, e);
 	    }
+	    strong(Xg, Xt, Xh, e);
 	}
     }
 }
