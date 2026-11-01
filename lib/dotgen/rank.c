@@ -542,12 +542,8 @@ void dot_rank(graph_t *g) {
  * Many of the utility functions are simpler or gone with
  * cgraph library.
  */
-#define	BACKWARD_PENALTY	1000
-#define STRONG_CLUSTER_WEIGHT   1000
 #define	NORANK		6
 #define ROOT    "\177root"
-#define TOPNODE     "\177top"
-#define BOTNODE     "\177bot"
 
 /* hops is not used in dot, so we overload it to 
  * contain the index of the connected component
@@ -563,12 +559,6 @@ static void set_parent(graph_t* g, graph_t* p)
 
 static bool is_empty(graph_t *g) {
     return !agfstnode(g);
-}
-
-static bool is_a_strong_cluster(graph_t * g)
-{
-    char *str = agget(g, "compact");
-    return mapbool(str);
 }
 
 static int rankset_kind(graph_t * g)
@@ -781,38 +771,11 @@ static void strong(graph_t * g, node_t * t, node_t * h, edge_t * orig)
 	    agnameof(t), agnameof(h));
 }
 
-static void weak(graph_t * g, node_t * t, node_t * h, edge_t * orig)
-{
-    node_t *v;
-    edge_t *e, *f;
-    static int id;
-    char buf[100];
-
-    for (e = agfstin(g, t); e; e = agnxtin(g, e)) {
-	/* merge with existing weak edge (e,f) */
-	v = agtail(e);
-	if ((f = agfstout(g, v)) && aghead(f) == h) {
-	    return;
-	}
-    }
-    if (!e) {
-	snprintf(buf, sizeof(buf), "_weak_%d", id++);
-	v = makeXnode(g, buf);
-	e = agedge(g, v, t, 0, 1);
-	f = agedge(g, v, h, 0, 1);
-    }
-    ED_minlen(e) = MAX(ED_minlen(e), 0);	/* effectively a nop */
-    ED_weight(e) += ED_weight(orig) * BACKWARD_PENALTY;
-    ED_minlen(f) = MAX(ED_minlen(f), ED_minlen(orig));
-    ED_weight(f) += ED_weight(orig);
-}
-
 static void compile_edges(graph_t * ug, graph_t * Xg)
 {
     node_t *n;
     edge_t *e;
     node_t *Xt, *Xh;
-    graph_t *tc, *hc;
 
     /* build edge constraints */
     for (n = agfstnode(ug); n; n = agnxtnode(ug, n)) {
@@ -824,9 +787,6 @@ static void compile_edges(graph_t * ug, graph_t * Xg)
 	    if (Xt == Xh)
 		continue;
 
-	    tc = ND_clust(agtail(e));
-	    hc = ND_clust(aghead(e));
-
 	    if (is_internal_to_cluster(e)) {
 		graph_t *clust_tail = ND_clust(agtail(e));
 		graph_t *clust_head = ND_clust(aghead(e));
@@ -837,10 +797,7 @@ static void compile_edges(graph_t * ug, graph_t * Xg)
 		}
 		strong(Xg, Xt, Xh, e);
 	    } else {
-		if (is_a_strong_cluster(tc) || is_a_strong_cluster(hc))
-		    weak(Xg, Xt, Xh, e);
-		else
-		    strong(Xg, Xt, Xh, e);
+		strong(Xg, Xt, Xh, e);
 	    }
 	}
     }
@@ -848,29 +805,8 @@ static void compile_edges(graph_t * ug, graph_t * Xg)
 
 static void compile_clusters(graph_t* g, graph_t* Xg, node_t* top, node_t* bot)
 {
-    node_t *n;
-    node_t *rep;
-    edge_t *e;
     graph_t *sub;
 
-    if (is_a_cluster(g) && is_a_strong_cluster(g)) {
-	for (n = agfstnode(g); n; n = agnxtnode(g, n)) {
-	    if (agfstin(g, n) == 0) {
-		rep = ND_rep(find(n));
-		if (!top) top = makeXnode(Xg,TOPNODE);
-		agedge(Xg, top, rep, 0, 1);
-	    }
-	    if (agfstout(g, n) == 0) {
-		rep = ND_rep(find(n));
-		if (!bot)  bot = makeXnode(Xg,BOTNODE);
-		agedge(Xg, rep, bot, 0, 1);
-	    }
-	}
-	if (top && bot) {
-	    e = agedge(Xg, top, bot, 0, 1);
-	    merge(e, 0, STRONG_CLUSTER_WEIGHT);
-	}
-    }
     for (sub = agfstsubg(g); sub; sub = agnxtsubg(sub))
 	compile_clusters(sub, Xg, top, bot);
 }
