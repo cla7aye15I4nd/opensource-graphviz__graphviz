@@ -177,7 +177,7 @@ static void edgelabel_ranks(graph_t *g) {
 }
 
 /* Merge the nodes of a min, max, or same rank set. */
-static void collapse_rankset(graph_t *g, graph_t *subg, int kind) {
+static void collapse_rankset(graph_t *g, graph_t *subg, char kind) {
   node_t *u, *v;
 
   u = v = agfstnode(subg);
@@ -214,13 +214,13 @@ static void collapse_rankset(graph_t *g, graph_t *subg, int kind) {
   }
 }
 
-static int rankset_kind(graph_t *g);
+static char rankset_kind(graph_t *g);
 
-static int rank_set_class(graph_t *g) {
+static char rank_set_class(graph_t *g) {
 
   if (is_a_cluster(g))
     return CLUSTER;
-  const int val = rankset_kind(g);
+  const char val = rankset_kind(g);
   GD_set_type(g) = val;
   return val;
 }
@@ -329,11 +329,10 @@ static void collapse_cluster(graph_t *g, graph_t *subg) {
 
 /* Execute union commands for "same rank" subgraphs and clusters. */
 static void collapse_sets(graph_t *rg, graph_t *g) {
-  int c;
   graph_t *subg;
 
   for (subg = agfstsubg(g); subg; subg = agnxtsubg(subg)) {
-    c = rank_set_class(subg);
+    const char c = rank_set_class(subg);
     if (c) {
       if (c == CLUSTER && CL_type == LOCAL)
         collapse_cluster(rg, subg);
@@ -523,7 +522,7 @@ static void set_parent(graph_t *g, graph_t *p) {
 
 static bool is_empty(graph_t *g) { return !agfstnode(g); }
 
-static int rankset_kind(graph_t *g) {
+static char rankset_kind(graph_t *g) {
   char *str = agget(g, "rank");
 
   if (str && str[0]) {
