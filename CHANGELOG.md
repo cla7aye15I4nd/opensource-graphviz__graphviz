@@ -49,6 +49,9 @@ and this project adheres to
 - A `circo` crash has been fixed. #2866
 - Using invalid ports no longer causes crashes in dot routing. #2765
 - A dot layout crash when dealing with empty ranks has been fixed. #2759
+- When using SVG images in `image="….svg"`, Graphviz understands the SVG’s
+  dimensions even if whitespace or single quotes (`'`) are involved in `width`
+  and `height` attribute definitions. !5107
 
 ## [16.1.0] – 2026-09-03
 
