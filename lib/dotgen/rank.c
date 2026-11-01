@@ -203,6 +203,8 @@ static void collapse_rankset(graph_t *g, graph_t *subg, char kind) {
       else
         GD_maxset(g) = UF_union(GD_maxset(g), u);
       break;
+    default:
+      break;
     }
     switch (kind) {
     case SOURCERANK:
