@@ -509,7 +509,6 @@ void dot_rank(graph_t *g) {
  * Many of the utility functions are simpler or gone with
  * cgraph library.
  */
-#define NORANK 6
 #define ROOT "\177root"
 
 /* hops is not used in dot, so we overload it to
@@ -540,7 +539,7 @@ static int rankset_kind(graph_t *g) {
     if (!strcmp(str, "same"))
       return SAMERANK;
   }
-  return NORANK;
+  return NOCMD;
 }
 
 static bool is_nonconstraint(edge_t *e) {
@@ -634,7 +633,7 @@ static void compile_samerank(graph_t *ug, graph_t *parent_clust) {
     leader = union_all(ug);
     /* do we need to record these ranksets? */
     break;
-  case NORANK:
+  case NOCMD:
     break;
   default: /* unrecognized - warn and do nothing */
     agwarningf("%s has unrecognized rank=%s", agnameof(ug), agget(ug, "rank"));
