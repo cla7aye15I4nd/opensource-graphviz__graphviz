@@ -214,14 +214,13 @@ static void collapse_rankset(graph_t *g, graph_t *subg, int kind) {
   }
 }
 
+static int rankset_kind(graph_t *g);
+
 static int rank_set_class(graph_t *g) {
-  static char *name[] = {"same", "min", "source", "max", "sink", NULL};
-  static int class[] = {SAMERANK, MINRANK, SOURCERANK, MAXRANK, SINKRANK, 0};
-  int val;
 
   if (is_a_cluster(g))
     return CLUSTER;
-  val = maptoken(agget(g, "rank"), name, class);
+  const int val = rankset_kind(g);
   GD_set_type(g) = val;
   return val;
 }
