@@ -268,7 +268,7 @@ static double arrow_length(edge_t * e, uint32_t flag) {
 	    const arrowtype_t *arrowtype = &Arrowtypes[j];
 	    if (f == arrowtype->type) {
 		const uint32_t arrow_flag = (flag >> (i * BITS_PER_ARROW)) & ((1 << BITS_PER_ARROW) - 1);
-		length += (arrowtype->len)(arrowtype->lenfact, arrowsize, penwidth, arrow_flag);
+		length += arrowtype->len(arrowtype->lenfact, arrowsize, penwidth, arrow_flag);
 	        break;
 	    }
         }
