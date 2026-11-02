@@ -153,7 +153,8 @@ RENDER_API textlabel_t *make_label(void *obj, char *str, bool is_html,
     RENDER_API void textfont_dict_close(GVC_t *gvc);
     RENDER_API void translate_bb(Agraph_t *, int);
     RENDER_API int wedgedEllipse(GVJ_t *job, pointf *pf, const char *clrs);
-    RENDER_API void update_bb_bz(boxf *bb, pointf *cp);
+    // update bounding box to contain a Bézier segment
+    RENDER_API void update_bb_bz(boxf *bb, const pointf *cp);
     RENDER_API boxf xdotBB (graph_t* g);
 
 #undef RENDER_API
