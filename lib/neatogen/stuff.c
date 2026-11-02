@@ -613,8 +613,7 @@ void neato_enqueue(node_t * v)
 	heapup(v);
 }
 
-node_t *neato_dequeue(void)
-{
+static node_t *neato_dequeue(void) {
     int i;
     node_t *rv, *v;
 
