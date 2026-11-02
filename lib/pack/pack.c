@@ -180,8 +180,7 @@ static void fillEdge(Agedge_t *e, pointf p, PointSet *ps, double dx, double dy,
   /* If doS is false or the edge has not splines, use line segment */
   if (!doS || !ED_spl(e)) {
     h = aghead(e);
-    hpt = coord(h);
-    MOVEPT(hpt);
+    hpt = add_pointf(coord(h), (pointf){.x = dx, .y = dy});
     CELL(hpt, ssize);
     fillLine(pt, hpt, ps);
     return;
@@ -198,24 +197,22 @@ static void fillEdge(Agedge_t *e, pointf p, PointSet *ps, double dx, double dy,
       hpt = bz.list[1];
       k = 2;
     }
-    MOVEPT(pt);
+    pt = add_pointf(pt, (pointf){.x = dx, .y = dy});
     CELL(pt, ssize);
-    MOVEPT(hpt);
+    hpt = add_pointf(hpt, (pointf){.x = dx, .y = dy});
     CELL(hpt, ssize);
     fillLine(pt, hpt, ps);
 
     for (; k < bz.size; k++) {
       pt = hpt;
-      hpt = bz.list[k];
-      MOVEPT(hpt);
+      hpt = add_pointf(bz.list[k], (pointf){.x = dx, .y = dy});
       CELL(hpt, ssize);
       fillLine(pt, hpt, ps);
     }
 
     if (bz.eflag) {
       pt = hpt;
-      hpt = bz.ep;
-      MOVEPT(hpt);
+      hpt = add_pointf(bz.ep, (pointf){.x = dx, .y = dy});
       CELL(hpt, ssize);
       fillLine(pt, hpt, ps);
     }
