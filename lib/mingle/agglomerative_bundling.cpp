@@ -60,7 +60,7 @@ static aib_t Agglomerative_Ink_Bundling_init(SparseMatrix A,
                                              const std::vector<pedge> &edges,
                                              int level) {
   assert(A != nullptr);
-  int n = A->n, i;
+  int n = A->n;
 
   assert(SparseMatrix_is_symmetric(A, true));
 
@@ -68,7 +68,7 @@ static aib_t Agglomerative_Ink_Bundling_init(SparseMatrix A,
   Agglomerative_Ink_Bundling grid(level, n, A, edges);
   if (level == 0) {
     double total_ink = 0;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
       grid.inks.push_back(ink1(edges[i]));
       total_ink += grid.inks[i];
     }
