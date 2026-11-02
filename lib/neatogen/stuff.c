@@ -601,8 +601,7 @@ static void heapdown(node_t * v)
     }
 }
 
-void neato_enqueue(node_t * v)
-{
+static void neato_enqueue(node_t *v) {
     int i;
 
     assert(ND_heapindex(v) < 0);
