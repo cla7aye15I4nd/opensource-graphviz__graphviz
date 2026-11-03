@@ -311,7 +311,7 @@ static bool eq(double a, double b) {
 
 static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
   double scoeff[4];
-  double xroots[3], yroots[3], sv, rat;
+  double xroots[3], yroots[3], sv;
   int rootn, xrootn, yrootn, i, j;
 
   const double xcoeff[] = {lps[0].x, lps[1].x - lps[0].x};
@@ -359,7 +359,7 @@ static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
       return rootn;
     }
   } else {
-    rat = ycoeff[1] / xcoeff[1];
+    const double rat = ycoeff[1] / xcoeff[1];
     points2coeff(sps[0].y - rat * sps[0].x, sps[1].y - rat * sps[1].x,
                  sps[2].y - rat * sps[2].x, sps[3].y - rat * sps[3].x, scoeff);
     scoeff[0] += rat * xcoeff[0] - ycoeff[0];
