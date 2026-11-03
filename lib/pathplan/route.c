@@ -352,7 +352,7 @@ static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
           points2coeff(sps[0].y, sps[1].y, sps[2].y, sps[3].y, scoeff);
           sv = scoeff[0] + tv * (scoeff[1] + tv * (scoeff[2] + tv * scoeff[3]));
           sv = (sv - ycoeff[0]) / ycoeff[1];
-          if ((0 <= sv) && (sv <= 1))
+          if (0 <= sv && sv <= 1)
             addroot(tv, roots, &rootn);
         }
       }
@@ -372,7 +372,7 @@ static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
         points2coeff(sps[0].x, sps[1].x, sps[2].x, sps[3].x, scoeff);
         sv = scoeff[0] + tv * (scoeff[1] + tv * (scoeff[2] + tv * scoeff[3]));
         sv = (sv - xcoeff[0]) / xcoeff[1];
-        if ((0 <= sv) && (sv <= 1))
+        if (0 <= sv && sv <= 1)
           addroot(tv, roots, &rootn);
       }
     }
