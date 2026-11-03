@@ -18,6 +18,7 @@
 #include <common/htmllex.h>
 #include <common/htmltable.h>
 #include <common/render.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -35,11 +36,7 @@
 #include <expat.h>
 #endif
 
-#ifndef XML_STATUS_ERROR
-#define XML_STATUS_ERROR 0
-#endif
-
-static unsigned long htmllineno_ctx(htmllexstate_t *ctx);
+static uint64_t htmllineno(htmllexstate_t *ctx);
 
 /* error_context:
  * Print the last 2 "token"s seen.
@@ -57,7 +54,7 @@ void htmlerror(htmlscan_t *scanner, const char *msg) {
   if (ctx->error)
     return;
   ctx->error = 1;
-  agerrorf("%s in line %lu \n", msg, htmllineno(scanner));
+  agerrorf("%s in line %lu \n", msg, htmllineno(ctx));
   error_context(&scanner->lexer);
 }
 
@@ -68,8 +65,8 @@ void htmlerror(htmlscan_t *scanner, const char *msg) {
 static void lexerror(htmllexstate_t *ctx, const char *name) {
   ctx->tok = T_error;
   ctx->error = 1;
-  agerrorf("Unknown HTML element <%s> on line %lu \n", name,
-           htmllineno_ctx(ctx));
+  agerrorf("Unknown HTML element <%s> on line %" PRIu64 " \n", name,
+           htmllineno(ctx));
 }
 
 /// Compare an attribute item. Used in bsearch
@@ -900,13 +897,21 @@ static void protect_rsqb(agxbuf *xb) {
 }
 #endif
 
-unsigned long htmllineno(htmlscan_t *scanner) {
-  return htmllineno_ctx(&scanner->lexer);
-}
-
-static unsigned long htmllineno_ctx(htmllexstate_t *ctx) {
 #ifdef HAVE_EXPAT
-  return XML_GetCurrentLineNumber(ctx->parser);
+static uint64_t expat_get_lineno(XML_Parser parser) {
+  // Expat 2.9.0 introduced `XML_GetCurrentLineNumber64` and deprecated
+  // `XML_GetCurrentLineNumber`
+#if XML_MAJOR_VERSION > 2 || (XML_MAJOR_VERSION == 2 && XML_MINOR_VERSION >= 9)
+  return XML_GetCurrentLineNumber64(parser);
+#else
+  return XML_GetCurrentLineNumber(parser);
+#endif
+}
+#endif
+
+static uint64_t htmllineno(htmllexstate_t *ctx) {
+#ifdef HAVE_EXPAT
+  return expat_get_lineno(ctx->parser);
 #else
   (void)ctx;
 
@@ -1094,7 +1099,7 @@ int htmllex(union HTMLSTYPE *htmllval, htmlscan_t *scanner) {
       if (!ctx->error) {
         agerrorf("%s in line %lu \n",
                  XML_ErrorString(XML_GetErrorCode(ctx->parser)),
-                 htmllineno(scanner));
+                 htmllineno(ctx));
         error_context(ctx);
         ctx->error = 1;
         ctx->tok = T_error;

@@ -16,7 +16,7 @@ ninja \
 # Centos build utilities
 libtool-ltdl-devel \
 libedit-devel \
-# Option xpat
+# Option expat
 expat-devel \
 # Option glut
 freeglut-devel \

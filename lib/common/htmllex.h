@@ -25,7 +25,6 @@ typedef struct htmlscan_s htmlscan_t;
 
 int initHTMLlexer(htmlscan_t *, char *, agxbuf *, htmlenv_t *);
 int htmllex(union HTMLSTYPE *, htmlscan_t *);
-unsigned long htmllineno(htmlscan_t *);
 int clearHTMLlexer(htmlscan_t *);
 void htmlerror(htmlscan_t *, const char *);
 

@@ -12,6 +12,7 @@
 
 #include <math.h>
 #include <pathplan/solvers.h>
+#include <stdbool.h>
 
 static int solve1(double *coeff, double *roots);
 static int solve2(double *coeff, double *roots);
@@ -20,8 +21,10 @@ static int solve2(double *coeff, double *roots);
 #define M_PI 3.14159265358979323846
 #endif
 
-#define EPS 1E-7
-#define AEQ0(x) (((x) < EPS) && ((x) > -EPS))
+static bool aeq0(double a) {
+  const double EPS = 1e-7;
+  return fabs(a) < EPS;
+}
 
 int solve3(double *coeff, double *roots)
 {
@@ -31,7 +34,7 @@ int solve3(double *coeff, double *roots)
     double r, theta, temp, alpha, beta;
 
     a = coeff[3], b = coeff[2], c = coeff[1], d = coeff[0];
-    if (AEQ0(a))
+    if (aeq0(a))
 	return solve2(coeff, roots);
     b_over_3a = b / (3 * a);
     c_over_a = c / a;
@@ -72,7 +75,7 @@ static int solve2(double *coeff, double *roots)
     double disc, b_over_2a, c_over_a;
 
     a = coeff[2], b = coeff[1], c = coeff[0];
-    if (AEQ0(a))
+    if (aeq0(a))
 	return solve1(coeff, roots);
     b_over_2a = b / (2 * a);
     c_over_a = c / a;
@@ -94,8 +97,8 @@ static int solve1(double *coeff, double *roots)
     double a, b;
 
     a = coeff[1], b = coeff[0];
-    if (AEQ0(a)) {
-	if (AEQ0(b))
+    if (aeq0(a)) {
+	if (aeq0(b))
 	    return 4;
 	else
 	    return 0;
