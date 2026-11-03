@@ -15,6 +15,7 @@
 #include <math.h>
 #include <pathplan/pathutil.h>
 #include <pathplan/solvers.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <util/list.h>
@@ -302,6 +303,12 @@ static int splineisinside(Pedge_t *edges, size_t edgen, Ppoint_t *sps) {
   return 1;
 }
 
+/// `a == b` within a tolerance?
+static bool eq(double a, double b) {
+  const double EPS = 1e-7; // same tolerance as `solve3`
+  return fabs(a - b) < EPS;
+}
+
 static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
   double scoeff[4], xcoeff[2], ycoeff[2];
   double xroots[3], yroots[3], tv, sv, rat;
@@ -312,8 +319,8 @@ static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
   ycoeff[0] = lps[0].y;
   ycoeff[1] = lps[1].y - lps[0].y;
   rootn = 0;
-  if (xcoeff[1] == 0) {
-    if (ycoeff[1] == 0) {
+  if (eq(xcoeff[1], 0)) {
+    if (eq(ycoeff[1], 0)) {
       points2coeff(sps[0].x, sps[1].x, sps[2].x, sps[3].x, scoeff);
       scoeff[0] -= xcoeff[0];
       xrootn = solve3(scoeff, xroots);
@@ -332,7 +339,7 @@ static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
       else
         for (i = 0; i < xrootn; i++)
           for (j = 0; j < yrootn; j++)
-            if (xroots[i] == yroots[j])
+            if (eq(xroots[i], yroots[j]))
               addroot(xroots[i], roots, &rootn);
       return rootn;
     } else {
