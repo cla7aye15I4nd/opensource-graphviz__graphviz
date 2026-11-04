@@ -436,7 +436,6 @@ static int betweenclust(edge_t *e) {
 }
 
 static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
-  int i;
   node_t *u, *v;
   edge_t *e, *f, *fe;
 
@@ -444,11 +443,11 @@ static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
     return;
   LIST(edge_t *) sortlist = {0};
   if (outflag) {
-    for (i = 0; (e = ND_out(n).list[i]); i++)
+    for (int i = 0; (e = ND_out(n).list[i]); i++)
       if (!betweenclust(e))
         LIST_APPEND(&sortlist, e);
   } else {
-    for (i = 0; (e = ND_in(n).list[i]); i++)
+    for (int i = 0; (e = ND_in(n).list[i]); i++)
       if (!betweenclust(e))
         LIST_APPEND(&sortlist, e);
   }
