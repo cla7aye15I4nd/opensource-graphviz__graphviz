@@ -13,6 +13,7 @@
 #include <neatogen/digcola.h>
 #include <stddef.h>
 #include <util/alloc.h>
+#include <util/sort.h>
 #ifdef DIGCOLA
 #include <neatogen/kkutils.h>
 
@@ -74,7 +75,7 @@ compute_hierarchy(vtx_data * graph, int n, double abs_tol,
     for (i = 0; i < n; i++) {
 	ordering[i] = i;
     }
-    quicksort_place(y, ordering, n);
+    sort_place(y, ordering, (size_t)n);
 
     /* compute tolerance
      * take the maximum between 'abs_tol' and a fraction of the average gap

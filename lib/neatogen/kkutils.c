@@ -144,24 +144,6 @@ void quicksort_placef(float *place, int *ordering, int first, int last)
     }
 }
 
-static int cmp(const void *a, const void *b, void *context) {
-  const int *x = a;
-  const int *y = b;
-  const double *place = context;
-
-  if (place[*x] < place[*y]) {
-    return -1;
-  }
-  if (place[*x] > place[*y]) {
-    return 1;
-  }
-  return 0;
-}
-
-void quicksort_place(double *place, int *ordering, int size) {
-  gv_sort(ordering, size, sizeof(ordering[0]), cmp, place);
-}
-
 void compute_new_weights(vtx_data * graph, int n)
 {
     /* Reweight graph so that high degree nodes will be separated */

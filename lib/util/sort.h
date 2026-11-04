@@ -37,3 +37,23 @@ static inline void gv_sort(void *base, size_t nmemb, size_t size,
   gv_sort_compar = NULL;
   gv_sort_arg = NULL;
 }
+
+/// comparator for `sort_place`
+static inline int sort_place_cmp(const void *a, const void *b, void *context) {
+  const int *const x = a;
+  const int *const y = b;
+  const double *const place = context;
+
+  if (place[*x] < place[*y]) {
+    return -1;
+  }
+  if (place[*x] > place[*y]) {
+    return 1;
+  }
+  return 0;
+}
+
+/// sort an array of doubles based on an list of their desired order
+static inline void sort_place(double *place, int *ordering, size_t size) {
+  gv_sort(ordering, size, sizeof(ordering[0]), sort_place_cmp, place);
+}

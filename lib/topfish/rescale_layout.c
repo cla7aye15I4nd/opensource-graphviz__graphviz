@@ -90,24 +90,6 @@ static double *smooth_vec(double *vec, int *ordering, size_t n, int interval) {
     return smoothed_vec;
 }
 
-static int cmp(const void *a, const void *b, void *context) {
-  const int *x = a;
-  const int *y = b;
-  const double *place = context;
-
-  if (place[*x] < place[*y]) {
-    return -1;
-  }
-  if (place[*x] > place[*y]) {
-    return 1;
-  }
-  return 0;
-}
-
-void quicksort_place(double *place, int *ordering, size_t size) {
-  gv_sort(ordering, size, sizeof(ordering[0]), cmp, place);
-}
-
 #define DIST(x1, y1, x2, y2) hypot((x1) - (x2), (y1) - (y2))
 
 static void rescale_layout_polarFocus(v_data *graph, size_t n, double *x_coords,
@@ -131,7 +113,7 @@ static void rescale_layout_polarFocus(v_data *graph, size_t n, double *x_coords,
 	{
 		ordering[i] = (int)i;
     }
-    quicksort_place(distances, ordering, n);
+    sort_place(distances, ordering, n);
 
     densities = compute_densities(graph, n, x_coords, y_coords);
     double *smoothed_densities = smooth_vec(densities, ordering, n, interval);
