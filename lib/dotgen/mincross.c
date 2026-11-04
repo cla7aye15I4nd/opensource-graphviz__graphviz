@@ -1597,7 +1597,6 @@ static bool flat_mval(node_t *n) {
 #define VAL(node, port) (MC_SCALE * ND_order(node) + (port).order)
 
 static bool medians(graph_t *g, int r0, int r1) {
-  int rspan;
   node_t *n, **v;
   edge_t *e;
   bool hasfixed = false;
@@ -1635,7 +1634,7 @@ static bool medians(graph_t *g, int r0, int r1) {
         /* weighted median */
         size_t rm = LIST_SIZE(&list) / 2;
         size_t lm = rm - 1;
-        rspan = *LIST_BACK(&list) - LIST_GET(&list, rm);
+        const int rspan = *LIST_BACK(&list) - LIST_GET(&list, rm);
         const int lspan = LIST_GET(&list, lm) - *LIST_FRONT(&list);
         if (lspan == rspan)
           ND_mval(n) = (LIST_GET(&list, lm) + LIST_GET(&list, rm)) / 2;
