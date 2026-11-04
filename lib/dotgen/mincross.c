@@ -1597,12 +1597,11 @@ static bool flat_mval(node_t *n) {
 #define VAL(node, port) (MC_SCALE * ND_order(node) + (port).order)
 
 static bool medians(graph_t *g, int r0, int r1) {
-  node_t **v;
   edge_t *e;
   bool hasfixed = false;
 
   LIST(int) list = {0};
-  v = GD_rank(g)[r0].v;
+  node_t **const v = GD_rank(g)[r0].v;
   for (int i = 0; i < GD_rank(g)[r0].n; i++) {
     node_t *const n = v[i];
     LIST_CLEAR(&list);
