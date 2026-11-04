@@ -758,7 +758,7 @@ static void restore_best(graph_t *g) {
   for (r = GD_minrank(g); r <= GD_maxrank(g); r++) {
     for (i = 0; i < GD_rank(g)[r].n; i++) {
       n = GD_rank(g)[r].v[i];
-      ND_order(n) = saveorder(n);
+      ND_order(n) = (int)saveorder(n);
     }
   }
   for (r = GD_minrank(g); r <= GD_maxrank(g); r++) {
