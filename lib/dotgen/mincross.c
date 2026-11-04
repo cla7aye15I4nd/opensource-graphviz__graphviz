@@ -162,7 +162,6 @@ static const double Convergence = .995;
 
 static graph_t *Root;
 static int GlobalMinRank, GlobalMaxRank;
-static int *TI_list;
 static bool ReMincross;
 
 typedef struct {
@@ -833,10 +832,6 @@ static void cleanup2(graph_t *g, int64_t nc, bool has_vlists) {
   node_t *v;
   edge_t *e;
 
-  if (TI_list) {
-    free(TI_list);
-    TI_list = NULL;
-  }
   /* fix vlists of clusters */
   for (c = 1; has_vlists && c <= GD_n_cluster(g); c++)
     rec_reset_vlists(GD_clust(g)[c]);
@@ -1003,16 +998,12 @@ static void fillRanks(Agraph_t *g) {
 }
 
 static void init_mincross(graph_t *g) {
-  int size;
 
   if (Verbose)
     start_timer();
 
   ReMincross = false;
   Root = g;
-  /* alloc +1 for the null terminator usage in do_ordering() */
-  size = agnedges(dot_root(g)) + 1;
-  TI_list = gv_calloc(size, sizeof(int));
   mincross_options(g);
   if (GD_flags(g) & NEW_RANK)
     fillRanks(g);
@@ -1606,55 +1597,57 @@ static bool flat_mval(node_t *n) {
 #define VAL(node, port) (MC_SCALE * ND_order(node) + (port).order)
 
 static bool medians(graph_t *g, int r0, int r1) {
-  int i, j0, lspan, rspan, *list;
+  int i, j0, lspan, rspan;
   node_t *n, **v;
   edge_t *e;
   bool hasfixed = false;
 
-  list = TI_list;
+  LIST(int) list = {0};
   v = GD_rank(g)[r0].v;
   for (i = 0; i < GD_rank(g)[r0].n; i++) {
     n = v[i];
-    size_t j = 0;
+    LIST_CLEAR(&list);
     if (r1 > r0)
       for (j0 = 0; (e = ND_out(n).list[j0]); j0++) {
         if (ED_xpenalty(e) > 0)
-          list[j++] = VAL(aghead(e), ED_head_port(e));
+          LIST_APPEND(&list, VAL(aghead(e), ED_head_port(e)));
       }
     else
       for (j0 = 0; (e = ND_in(n).list[j0]); j0++) {
         if (ED_xpenalty(e) > 0)
-          list[j++] = VAL(agtail(e), ED_tail_port(e));
+          LIST_APPEND(&list, VAL(agtail(e), ED_tail_port(e)));
       }
-    switch (j) {
+    switch (LIST_SIZE(&list)) {
     case 0:
       ND_mval(n) = -1;
       break;
     case 1:
-      ND_mval(n) = list[0];
+      ND_mval(n) = *LIST_FRONT(&list);
       break;
     case 2:
-      ND_mval(n) = (list[0] + list[1]) / 2;
+      ND_mval(n) = (LIST_GET(&list, 0) + LIST_GET(&list, 1)) / 2;
       break;
     default:
-      qsort(list, j, sizeof(int), ordercmpf);
-      if (j % 2)
-        ND_mval(n) = list[j / 2];
+      LIST_SORT(&list, ordercmpf);
+      if (LIST_SIZE(&list) % 2)
+        ND_mval(n) = LIST_GET(&list, LIST_SIZE(&list) / 2);
       else {
         /* weighted median */
-        size_t rm = j / 2;
+        size_t rm = LIST_SIZE(&list) / 2;
         size_t lm = rm - 1;
-        rspan = list[j - 1] - list[rm];
-        lspan = list[lm] - list[0];
+        rspan = *LIST_BACK(&list) - LIST_GET(&list, rm);
+        lspan = LIST_GET(&list, lm) - *LIST_FRONT(&list);
         if (lspan == rspan)
-          ND_mval(n) = (list[lm] + list[rm]) / 2;
+          ND_mval(n) = (LIST_GET(&list, lm) + LIST_GET(&list, rm)) / 2;
         else {
-          double w = list[lm] * (double)rspan + list[rm] * (double)lspan;
+          double w = LIST_GET(&list, lm) * (double)rspan +
+                     LIST_GET(&list, rm) * (double)lspan;
           ND_mval(n) = w / (lspan + rspan);
         }
       }
     }
   }
+  LIST_FREE(&list);
   for (i = 0; i < GD_rank(g)[r0].n; i++) {
     n = v[i];
     if (ND_out(n).size == 0 && ND_in(n).size == 0)
