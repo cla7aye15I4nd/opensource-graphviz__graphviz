@@ -162,7 +162,6 @@ static const double Convergence = .995;
 
 static graph_t *Root;
 static int GlobalMinRank, GlobalMaxRank;
-static edge_t **TE_list;
 static int *TI_list;
 static bool ReMincross;
 
@@ -438,27 +437,26 @@ static int betweenclust(edge_t *e) {
 }
 
 static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
-  int i, ne;
+  int i;
   node_t *u, *v;
   edge_t *e, *f, *fe;
-  edge_t **sortlist = TE_list;
 
   if (ND_clust(n))
     return;
+  LIST(edge_t *) sortlist = {0};
   if (outflag) {
-    for (i = ne = 0; (e = ND_out(n).list[i]); i++)
+    for (i = 0; (e = ND_out(n).list[i]); i++)
       if (!betweenclust(e))
-        sortlist[ne++] = e;
+        LIST_APPEND(&sortlist, e);
   } else {
-    for (i = ne = 0; (e = ND_in(n).list[i]); i++)
+    for (i = 0; (e = ND_in(n).list[i]); i++)
       if (!betweenclust(e))
-        sortlist[ne++] = e;
+        LIST_APPEND(&sortlist, e);
   }
-  // Write null terminator at end of list. Requires +1 in TE_list allocation.
-  sortlist[ne] = 0;
-  qsort(sortlist, ne, sizeof(sortlist[0]), edgeidcmpf);
-  for (ne = 1; (f = sortlist[ne]); ne++) {
-    e = sortlist[ne - 1];
+  LIST_SORT(&sortlist, edgeidcmpf);
+  for (size_t ne = 1; ne < LIST_SIZE(&sortlist); ne++) {
+    f = LIST_GET(&sortlist, ne);
+    e = LIST_GET(&sortlist, ne - 1);
     if (outflag) {
       u = aghead(e);
       v = aghead(f);
@@ -466,12 +464,15 @@ static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
       u = agtail(e);
       v = agtail(f);
     }
-    if (find_flat_edge(u, v))
+    if (find_flat_edge(u, v)) {
+      LIST_FREE(&sortlist);
       return;
+    }
     fe = new_virtual_edge(u, v, NULL);
     ED_edge_type(fe) = FLATORDER;
     flat_edge(g, fe);
   }
+  LIST_FREE(&sortlist);
 }
 
 static void do_ordering(graph_t *g, bool outflag) {
@@ -836,10 +837,6 @@ static void cleanup2(graph_t *g, int64_t nc, bool has_vlists) {
     free(TI_list);
     TI_list = NULL;
   }
-  if (TE_list) {
-    free(TE_list);
-    TE_list = NULL;
-  }
   /* fix vlists of clusters */
   for (c = 1; has_vlists && c <= GD_n_cluster(g); c++)
     rec_reset_vlists(GD_clust(g)[c]);
@@ -1015,7 +1012,6 @@ static void init_mincross(graph_t *g) {
   Root = g;
   /* alloc +1 for the null terminator usage in do_ordering() */
   size = agnedges(dot_root(g)) + 1;
-  TE_list = gv_calloc(size, sizeof(edge_t *));
   TI_list = gv_calloc(size, sizeof(int));
   mincross_options(g);
   if (GD_flags(g) & NEW_RANK)
