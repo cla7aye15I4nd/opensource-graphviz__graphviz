@@ -437,7 +437,7 @@ static int betweenclust(edge_t *e) {
 
 static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
   node_t *u, *v;
-  edge_t *e, *fe;
+  edge_t *e;
 
   if (ND_clust(n))
     return;
@@ -466,7 +466,7 @@ static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
       LIST_FREE(&sortlist);
       return;
     }
-    fe = new_virtual_edge(u, v, NULL);
+    edge_t *const fe = new_virtual_edge(u, v, NULL);
     ED_edge_type(fe) = FLATORDER;
     flat_edge(g, fe);
   }
