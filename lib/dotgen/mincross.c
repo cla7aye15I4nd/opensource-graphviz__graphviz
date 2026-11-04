@@ -1223,7 +1223,7 @@ int build_ranks(graph_t *g, int pass) {
                                              // walk GD_nlist backward to
                                              // preserve input node order
   if (walkbackwards) {
-    for (ns = GD_nlist(g); ND_next(ns); ns = ND_next(ns)) {
+    for (ns = GD_nlist(g); ns != NULL && ND_next(ns); ns = ND_next(ns)) {
       ;
     }
   } else {
