@@ -454,8 +454,6 @@ static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
       if (!betweenclust(e))
         sortlist[ne++] = e;
   }
-  if (ne <= 1)
-    return;
   // Write null terminator at end of list. Requires +1 in TE_list allocation.
   sortlist[ne] = 0;
   qsort(sortlist, ne, sizeof(sortlist[0]), edgeidcmpf);
