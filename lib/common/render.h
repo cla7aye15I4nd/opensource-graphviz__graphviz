@@ -69,7 +69,10 @@ extern "C" {
                                      bezier*, uint32_t sflag);
     RENDER_API void arrowOrthoClip(edge_t*, pointf *ps, size_t, size_t, bezier*,
                                    uint32_t sflag, uint32_t eflag);
-    RENDER_API void beginpath(path *, Agedge_t *, int, pathend_t *, bool);
+
+/// @param is_flat_edge Is this a flat edge, as opposed to a regular edge?
+RENDER_API void beginpath(path *, Agedge_t *, bool is_flat_edge, pathend_t *,
+                          bool);
     RENDER_API void bezier_clip(inside_t * inside_context,
 			    bool(*insidefn) (inside_t * inside_context,
 						pointf p), pointf * sp, bool left_inside);
