@@ -6472,11 +6472,6 @@ def test_2762(variant: str):
 
 
 @pytest.mark.parametrize("variant", ("2764.dot", "2764_1.dot"))
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2764",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2764(variant: str):
     """
     Graphviz should not crash when processing this graph

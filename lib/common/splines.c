@@ -305,9 +305,13 @@ static double conc_slope(node_t *n) {
   const double x1 = ND_coord(n).x - s_in / cnt_in;
   const double y1 = ND_coord(n).y - ND_coord(agtail(ND_in(n).list[0])).y;
   m_in = atan2(y1, x1);
-  const double x2 = s_out / cnt_out - ND_coord(n).x;
-  const double y2 = ND_coord(aghead(ND_out(n).list[0])).y - ND_coord(n).y;
-  m_out = atan2(y2, x2);
+  if (cnt_out > 0) {
+    const double x2 = s_out / cnt_out - ND_coord(n).x;
+    const double y2 = ND_coord(aghead(ND_out(n).list[0])).y - ND_coord(n).y;
+    m_out = atan2(y2, x2);
+  } else {
+    m_out = atan2(-ND_coord(n).y, -ND_coord(n).x);
+  }
   return (m_in + m_out) / 2.0;
 }
 

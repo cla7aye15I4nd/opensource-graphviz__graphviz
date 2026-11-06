@@ -10,6 +10,8 @@ and this project adheres to
 ### Fixed
 
 - A dot layout crash when dealing with empty node lists has been fixed. #2762
+- A dot layout crash when dealing with slopes on non-existent edges has been
+  fixed. #2764
 
 ## [16.1.1] – 2026-11-08
 
