@@ -41,7 +41,7 @@
 extern "C" {
 #endif
 
-    typedef struct epsf_s {
+    typedef struct {
 	int macro_id;
 	pointf offset;
     } epsf_t;
