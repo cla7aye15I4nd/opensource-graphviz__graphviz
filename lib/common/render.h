@@ -99,7 +99,10 @@ RENDER_API void beginpath(path *, Agedge_t *, bool is_flat_edge, pathend_t *,
     RENDER_API bool emit_once(char *message);
     RENDER_API void emit_once_reset(void);
     RENDER_API void emit_map_rect(GVJ_t *job, boxf b);
-    RENDER_API void endpath(path *, Agedge_t *, int, pathend_t *, bool);
+
+/// @param is_flat_edge Is this a flat edge, as opposed to a regular edge?
+RENDER_API void endpath(path *, Agedge_t *, bool is_flat_edge, pathend_t *,
+                        bool);
     RENDER_API void epsf_init(node_t * n);
     RENDER_API void epsf_free(node_t * n);
     RENDER_API shape_desc *find_user_shape(const char *);

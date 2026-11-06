@@ -1295,7 +1295,7 @@ static void makeFlatEnd(graph_t *g, const spline_info_t sp, path *P, node_t *n,
   if (isBegin)
     beginpath(P, e, /* is_flat_edge = */ true, endp, false);
   else
-    endpath(P, e, FLATEDGE, endp, false);
+    endpath(P, e, /* is_flat_edge = */ true, endp, false);
   b.UR.y = endp->boxes[endp->boxn - 1].UR.y;
   b.LL.y = endp->boxes[endp->boxn - 1].LL.y;
   b = makeregularend(b, TOP, ND_coord(n).y + GD_rank(g)[ND_rank(n)].ht2);
@@ -1311,7 +1311,7 @@ static void makeBottomFlatEnd(graph_t *g, const spline_info_t sp, path *P,
   if (isBegin)
     beginpath(P, e, /* is_flat_edge = */ true, endp, false);
   else
-    endpath(P, e, FLATEDGE, endp, false);
+    endpath(P, e, /* is_flat_edge = */ true, endp, false);
   b.UR.y = endp->boxes[endp->boxn - 1].UR.y;
   b.LL.y = endp->boxes[endp->boxn - 1].LL.y;
   b = makeregularend(b, BOTTOM, ND_coord(n).y - GD_rank(g)[ND_rank(n)].ht2);
@@ -1795,7 +1795,7 @@ static void make_regular_edge(graph_t *g, spline_info_t *sp, path *P,
         continue;
       }
       hend.nb = maximal_bbox(g, *sp, hn, e, ND_out(hn).list[0]);
-      endpath(P, e, REGULAREDGE, &hend, spline_merge(aghead(e)));
+      endpath(P, e, /* is_flat_edge = */ false, &hend, spline_merge(aghead(e)));
       b = makeregularend(hend.boxes[hend.boxn - 1], TOP,
                          ND_coord(hn).y + GD_rank(g)[ND_rank(hn)].ht2);
       if (b.LL.x < b.UR.x && b.LL.y < b.UR.y)
@@ -1849,7 +1849,7 @@ static void make_regular_edge(graph_t *g, spline_info_t *sp, path *P,
     }
     LIST_APPEND(&boxes, rank_box(sp, g, ND_rank(tn)));
     b = hend.nb = maximal_bbox(g, *sp, hn, e, NULL);
-    endpath(P, hackflag ? &fwdedgeb.out : e, REGULAREDGE, &hend,
+    endpath(P, hackflag ? &fwdedgeb.out : e, /* is_flat_edge = */ false, &hend,
             spline_merge(aghead(e)));
     b.UR.y = hend.boxes[hend.boxn - 1].UR.y;
     b.LL.y = hend.boxes[hend.boxn - 1].LL.y;

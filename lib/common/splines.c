@@ -538,7 +538,8 @@ void beginpath(path *P, edge_t *e, bool is_flat_edge, pathend_t *endp,
   }
 }
 
-void endpath(path *P, edge_t *e, int et, pathend_t *endp, bool merge) {
+void endpath(path *P, edge_t *e, bool is_flat_edge, pathend_t *endp,
+             bool merge) {
   int side, mask;
   node_t *n;
   int (*pboxfn)(node_t *n, port *, int, boxf *, int *);
@@ -565,7 +566,7 @@ void endpath(path *P, edge_t *e, int et, pathend_t *endp, bool merge) {
       P->end.constrained = false;
   }
   endp->np = P->end.p;
-  if (et == REGULAREDGE && ND_node_type(n) == NORMAL &&
+  if (!is_flat_edge && ND_node_type(n) == NORMAL &&
       (side = ED_head_port(e).side)) {
     edge_t *orig;
     boxf b0, b = endp->nb;
@@ -632,7 +633,7 @@ void endpath(path *P, edge_t *e, int et, pathend_t *endp, bool merge) {
     return;
   }
 
-  if (et == FLATEDGE && (side = ED_head_port(e).side)) {
+  if (is_flat_edge && (side = ED_head_port(e).side)) {
     boxf b0, b = endp->nb;
     edge_t *orig;
     if (side & TOP) {
@@ -695,7 +696,7 @@ void endpath(path *P, edge_t *e, int et, pathend_t *endp, bool merge) {
     return;
   }
 
-  if (et == REGULAREDGE)
+  if (!is_flat_edge)
     side = TOP;
   else
     side = endp->sidemask; /* for flat edges */
@@ -706,26 +707,15 @@ void endpath(path *P, edge_t *e, int et, pathend_t *endp, bool merge) {
     endp->boxes[0] = endp->nb;
     endp->boxn = 1;
 
-    switch (et) {
-    case SELFEDGE:
-      /* offset of -1 is symmetric w.r.t. beginpath()
-       * FIXME: is any of this right?  what if self-edge
-       * doesn't connect from BOTTOM to TOP??? */
-      assert(0); /* at present, we don't use endpath for selfedges */
-      endp->boxes[0].LL.y = P->end.p.y + 1;
-      endp->sidemask = TOP;
-      break;
-    case FLATEDGE:
+    if (is_flat_edge) {
       if (endp->sidemask == TOP)
         endp->boxes[0].LL.y = P->end.p.y;
       else
         endp->boxes[0].UR.y = P->end.p.y;
-      break;
-    case REGULAREDGE:
+    } else {
       endp->boxes[0].LL.y = P->end.p.y;
       endp->sidemask = TOP;
       ++P->end.p.y;
-      break;
     }
   }
 }
