@@ -7152,6 +7152,26 @@ def test_2866():
     run("dot", "-Kcirco", "-o", os.devnull, src)
 
 
+@pytest.mark.parametrize("src", ("2870_0.dot", "2870_1.dot", "2870_2.dot"))
+def test_2870(src: str):
+    """
+    Graphviz should not crash when processing this graph
+    https://gitlab.com/graphviz/graphviz/-/issues/2870
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / src
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through Graphviz
+    try:
+        dot("svg", src)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
+
+
 @pytest.mark.parametrize(
     "image",
     (
