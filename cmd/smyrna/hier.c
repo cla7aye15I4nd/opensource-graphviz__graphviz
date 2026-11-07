@@ -56,49 +56,6 @@ void positionAllItems(Hierarchy * hp, focus_t * fs, reposition_t * parms)
     free(y_coords);
 }
 
-#ifdef DEBUG
-static void dumpG(int nn, v_data * graph)
-{
-    int i, j;
-    for (i = 0; i < nn; i++) {
-	fprintf(stderr, "[%d]", i);
-	for (j = 1; j < graph->nedges; j++)
-	    fprintf(stderr, " %d", graph->edges[j]);
-	fprintf(stderr, "\n");
-	graph++;
-    }
-}
-
-static void dumpEG(int nn, ex_vtx_data * graph)
-{
-    int i, j;
-    for (i = 0; i < nn; i++) {
-	fprintf(stderr, "[%d](%d,%d,%d)(%f,%f)", i, graph->size,
-		graph->active_level, graph->globalIndex, graph->x_coord,
-		graph->y_coord);
-	for (j = 1; j < graph->nedges; j++)
-	    fprintf(stderr, " %d", graph->edges[j]);
-	fprintf(stderr, "\n");
-	graph++;
-    }
-}
-
-static void dumpHier(Hierarchy * hier)
-{
-    int i;
-
-    for (i = 0; i < hier->nlevels; i++) {
-	fprintf(stderr, "level [%d] %d %d \n", i, hier->nvtxs[i],
-		hier->nedges[i]);
-	fprintf(stderr, "graph\n");
-	dumpG(hier->nvtxs[i], hier->graphs[0]);
-	fprintf(stderr, "geom_graph\n");
-	dumpEG(hier->nvtxs[i], hier->geom_graphs[0]);
-    }
-}
-
-#endif
-
 Hierarchy *makeHier(int nn, int ne, v_data *graph, double *x_coords,
                     double *y_coords, bool dist2_limit) {
     v_data *delaunay;

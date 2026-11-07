@@ -6851,7 +6851,7 @@ def test_2841():
 def test_2849():
     """
     gvpr should not infinite-loop on this input
-    https://gitlab.com/graphviz/graphviz/-/work_items/2849
+    https://gitlab.com/graphviz/graphviz/-/issues/2849
     """
 
     # find our test sources
@@ -6866,7 +6866,7 @@ def test_2849():
 def test_2851():
     """
     Graphviz should handle `topsort` situations without crashing
-    https://gitlab.com/graphviz/graphviz/-/work_items/2851
+    https://gitlab.com/graphviz/graphviz/-/issues/2851
     """
 
     # locate our associated test case in this directory
@@ -6881,7 +6881,7 @@ def test_2851():
 def test_2852():
     """
     Graphviz should not crash when processing this input
-    https://gitlab.com/graphviz/graphviz/-/work_items/2852
+    https://gitlab.com/graphviz/graphviz/-/issues/2852
     https://forum.graphviz.org/t/sfdp-crash-regression-in-15-1-1/3392
     """
 
