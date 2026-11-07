@@ -15,6 +15,7 @@
 #include <math.h>
 #include <pathplan/pathutil.h>
 #include <pathplan/solvers.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <util/list.h>
@@ -302,72 +303,75 @@ static int splineisinside(Pedge_t *edges, size_t edgen, Ppoint_t *sps) {
   return 1;
 }
 
-static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
-  double scoeff[4], xcoeff[2], ycoeff[2];
-  double xroots[3], yroots[3], tv, sv, rat;
-  int rootn, xrootn, yrootn, i, j;
+/// `a == b` within a tolerance?
+static bool eq(double a, double b) {
+  const double EPS = 1e-7; // same tolerance as `solve3`
+  return fabs(a - b) < EPS;
+}
 
-  xcoeff[0] = lps[0].x;
-  xcoeff[1] = lps[1].x - lps[0].x;
-  ycoeff[0] = lps[0].y;
-  ycoeff[1] = lps[1].y - lps[0].y;
-  rootn = 0;
-  if (xcoeff[1] == 0) {
-    if (ycoeff[1] == 0) {
+static int splineintersectsline(Ppoint_t *sps, Ppoint_t *lps, double *roots) {
+  double scoeff[4];
+  double xroots[3], yroots[3], sv;
+
+  const double xcoeff[] = {lps[0].x, lps[1].x - lps[0].x};
+  const double ycoeff[] = {lps[0].y, lps[1].y - lps[0].y};
+  int rootn = 0;
+  if (eq(xcoeff[1], 0)) {
+    if (eq(ycoeff[1], 0)) {
       points2coeff(sps[0].x, sps[1].x, sps[2].x, sps[3].x, scoeff);
       scoeff[0] -= xcoeff[0];
-      xrootn = solve3(scoeff, xroots);
+      const int xrootn = solve3(scoeff, xroots);
       points2coeff(sps[0].y, sps[1].y, sps[2].y, sps[3].y, scoeff);
       scoeff[0] -= ycoeff[0];
-      yrootn = solve3(scoeff, yroots);
+      const int yrootn = solve3(scoeff, yroots);
       if (xrootn == 4)
         if (yrootn == 4)
           return 4;
         else
-          for (j = 0; j < yrootn; j++)
+          for (int j = 0; j < yrootn; j++)
             addroot(yroots[j], roots, &rootn);
       else if (yrootn == 4)
-        for (i = 0; i < xrootn; i++)
+        for (int i = 0; i < xrootn; i++)
           addroot(xroots[i], roots, &rootn);
       else
-        for (i = 0; i < xrootn; i++)
-          for (j = 0; j < yrootn; j++)
-            if (xroots[i] == yroots[j])
+        for (int i = 0; i < xrootn; i++)
+          for (int j = 0; j < yrootn; j++)
+            if (eq(xroots[i], yroots[j]))
               addroot(xroots[i], roots, &rootn);
       return rootn;
     } else {
       points2coeff(sps[0].x, sps[1].x, sps[2].x, sps[3].x, scoeff);
       scoeff[0] -= xcoeff[0];
-      xrootn = solve3(scoeff, xroots);
+      const int xrootn = solve3(scoeff, xroots);
       if (xrootn == 4)
         return 4;
-      for (i = 0; i < xrootn; i++) {
-        tv = xroots[i];
+      for (int i = 0; i < xrootn; i++) {
+        const double tv = xroots[i];
         if (tv >= 0 && tv <= 1) {
           points2coeff(sps[0].y, sps[1].y, sps[2].y, sps[3].y, scoeff);
           sv = scoeff[0] + tv * (scoeff[1] + tv * (scoeff[2] + tv * scoeff[3]));
           sv = (sv - ycoeff[0]) / ycoeff[1];
-          if ((0 <= sv) && (sv <= 1))
+          if (0 <= sv && sv <= 1)
             addroot(tv, roots, &rootn);
         }
       }
       return rootn;
     }
   } else {
-    rat = ycoeff[1] / xcoeff[1];
+    const double rat = ycoeff[1] / xcoeff[1];
     points2coeff(sps[0].y - rat * sps[0].x, sps[1].y - rat * sps[1].x,
                  sps[2].y - rat * sps[2].x, sps[3].y - rat * sps[3].x, scoeff);
     scoeff[0] += rat * xcoeff[0] - ycoeff[0];
-    xrootn = solve3(scoeff, xroots);
+    const int xrootn = solve3(scoeff, xroots);
     if (xrootn == 4)
       return 4;
-    for (i = 0; i < xrootn; i++) {
-      tv = xroots[i];
+    for (int i = 0; i < xrootn; i++) {
+      const double tv = xroots[i];
       if (tv >= 0 && tv <= 1) {
         points2coeff(sps[0].x, sps[1].x, sps[2].x, sps[3].x, scoeff);
         sv = scoeff[0] + tv * (scoeff[1] + tv * (scoeff[2] + tv * scoeff[3]));
         sv = (sv - xcoeff[0]) / xcoeff[1];
-        if ((0 <= sv) && (sv <= 1))
+        if (0 <= sv && sv <= 1)
           addroot(tv, roots, &rootn);
       }
     }
