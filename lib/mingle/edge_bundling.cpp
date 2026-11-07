@@ -416,7 +416,7 @@ static void edge_attraction_force(double similarity, const pedge &e1,
 static void force_directed_edge_bundling(SparseMatrix A,
                                          std::vector<pedge> &edges, int maxit,
                                          double step0, double K) {
-  int i, j, ne = A->n, k;
+  int j, ne = A->n, k;
   int *ia = A->ia, *ja = A->ja, iter = 0;
   double *a = (double *)A->a;
   const int np = edges[0].npoints, dim = edges[0].dim;
@@ -434,7 +434,7 @@ static void force_directed_edge_bundling(SparseMatrix A,
   while (step > 0.001 && iter < maxit) {
     start = clock();
     iter++;
-    for (i = 0; i < ne; i++) {
+    for (int i = 0; i < ne; i++) {
       for (j = 0; j < dim * np; j++) {
         force_t[j] = 0.;
         force_a[j] = 0.;

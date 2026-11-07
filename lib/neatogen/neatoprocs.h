@@ -43,8 +43,6 @@ extern "C" {
     NEATOPROCS_API void makeSpline(edge_t *, Ppoly_t **, int, bool);
     NEATOPROCS_API int init_nop(graph_t * g, int);
     NEATOPROCS_API void neato_cleanup(graph_t * g);
-    NEATOPROCS_API node_t *neato_dequeue(void);
-    NEATOPROCS_API void neato_enqueue(node_t *);
     NEATOPROCS_API void neato_init_node(node_t * n);
     NEATOPROCS_API void neato_layout(Agraph_t * g);
     NEATOPROCS_API int Plegal_arrangement(Ppoly_t ** polys, int n_polys);

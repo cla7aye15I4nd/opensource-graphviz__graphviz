@@ -60,7 +60,7 @@ static aib_t Agglomerative_Ink_Bundling_init(SparseMatrix A,
                                              const std::vector<pedge> &edges,
                                              int level) {
   assert(A != nullptr);
-  int n = A->n, i;
+  int n = A->n;
 
   assert(SparseMatrix_is_symmetric(A, true));
 
@@ -68,7 +68,7 @@ static aib_t Agglomerative_Ink_Bundling_init(SparseMatrix A,
   Agglomerative_Ink_Bundling grid(level, n, A, edges);
   if (level == 0) {
     double total_ink = 0;
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
       grid.inks.push_back(ink1(edges[i]));
       total_ink += grid.inks[i];
     }
@@ -102,7 +102,7 @@ static void Agglomerative_Ink_Bundling_establish(aib_t &grid, int *pick,
   SparseMatrix A = grid.front().A;
   int n = grid.front().n, level = grid.front().level, nc = 0;
   int *ia = A->ia, *ja = A->ja;
-  int i, j, k, jj, jc, jmax, ni, nj, npicks;
+  int j, k, jj, jc, jmax, ni, nj, npicks;
   const std::vector<pedge> &edges = grid.front().edges;
   const std::vector<double> &inks = grid.front().inks;
   double inki, inkj;
@@ -129,7 +129,7 @@ the next level */
   assert(n == A->n);
   std::vector<int> matching(n, UNMATCHED);
 
-  for (i = 0; i < n; i++) {
+  for (int i = 0; i < n; i++) {
     if (matching[i] != UNMATCHED)
       continue;
 
@@ -286,7 +286,7 @@ the next level */
     double one = 1.;
 
     R1 = SparseMatrix_new(nc, n, 1, MATRIX_TYPE_REAL, FORMAT_COORD);
-    for (i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++) {
       jj = matching[i];
       SparseMatrix_coordinate_form_add_entry(R1, jj, i, &one);
     }
