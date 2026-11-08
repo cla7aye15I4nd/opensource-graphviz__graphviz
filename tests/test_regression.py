@@ -6343,11 +6343,6 @@ def test_2743():
     dot("dot", src)
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2746",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2746():
     """
     Graphviz should not crash when processing this graph

@@ -13,6 +13,7 @@ and this project adheres to
 - A dot layout crash when dealing with slopes on non-existent edges has been
   fixed. #2764
 - rank-0 nodes with a labeled self-loop no longer cause a crash. #2870
+- A crash during spline routing has been fixed. #2746
 
 ## [16.1.1] – 2026-11-08
 

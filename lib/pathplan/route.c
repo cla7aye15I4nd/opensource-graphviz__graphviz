@@ -139,6 +139,9 @@ static int reallyroutespline(Pedge_t *edges, size_t edgen, Ppoint_t *inps,
     }
   }
   free(tnas);
+  if (maxi < 0) {
+    return -1;
+  }
   const int spliti = maxi;
   const Pvector_t splitv1 = normv(sub(inps[spliti], inps[spliti - 1]));
   const Pvector_t splitv2 = normv(sub(inps[spliti + 1], inps[spliti]));
