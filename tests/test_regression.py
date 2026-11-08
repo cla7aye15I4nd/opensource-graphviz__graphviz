@@ -7217,7 +7217,22 @@ def test_2866():
     run("dot", "-Kcirco", "-o", os.devnull, src)
 
 
-@pytest.mark.parametrize("src", ("2870_0.dot", "2870_1.dot", "2870_2.dot"))
+@pytest.mark.parametrize(
+    "src",
+    (
+        "2870_0.dot",
+        "2870_1.dot",
+        "2870_2.dot",
+        pytest.param(
+            "2870_3.dot",
+            marks=pytest.mark.xfail(
+                raises=subprocess.CalledProcessError,
+                strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2870",
+            ),
+        ),
+    ),
+)
 def test_2870(src: str):
     """
     Graphviz should not crash when processing this graph
