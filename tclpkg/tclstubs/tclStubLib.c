@@ -1,5 +1,5 @@
 /*************************************************************************
- * Copyright (c) 2011 AT&T Intellectual Property 
+ * Copyright (c) 2011 AT&T Intellectual Property
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v2.0
  * which accompanies this distribution, and is available at
@@ -15,7 +15,4 @@
 
 /* need to reference an entry point to fool Sun's ld */
 void tclstubs_dummy(void);
-void tclstubs_dummy(void)
-{
-    Tcl_InitStubs(0, 0, 0);
-}
+void tclstubs_dummy(void) { Tcl_InitStubs(0, 0, 0); }
