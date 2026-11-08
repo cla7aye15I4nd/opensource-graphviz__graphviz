@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased (16.1.1)]
+## [16.1.1] – 2026-11-08
 
 ### Changed
 
@@ -14,8 +14,6 @@ and this project adheres to
   `pkgconf` or are building Graphviz from source, you are expected to install it
   yourself by e.g. `vcpkg install pkgconf`.
 - The CMake build system no longer sets `PKG_CONFIG_EXECUTABLE`.
-- A CMake-generated Cygwin installer is no longer provided in Graphviz releases.
-  \#2865
 
 ### Fixed
 
@@ -3690,7 +3688,7 @@ March 13, 2000: Use AM_PROG_LIBTOOL instead of AC_PROG_LIBTOOL
    in configure.in.  John Ellson <ellson@graphviz.org>
 ```
 
-[Unreleased (16.1.1)]: https://gitlab.com/graphviz/graphviz/compare/16.1.0...main
+[16.1.1]: https://gitlab.com/graphviz/graphviz/compare/16.1.0...16.1.1
 [16.1.0]: https://gitlab.com/graphviz/graphviz/compare/16.0.0...16.1.0
 [16.0.0]: https://gitlab.com/graphviz/graphviz/compare/15.1.1...16.0.0
 [15.1.1]: https://gitlab.com/graphviz/graphviz/compare/15.1.0...15.1.1
