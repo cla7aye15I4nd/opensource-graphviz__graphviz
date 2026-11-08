@@ -7218,20 +7218,7 @@ def test_2866():
 
 
 @pytest.mark.parametrize(
-    "src",
-    (
-        "2870_0.dot",
-        "2870_1.dot",
-        "2870_2.dot",
-        pytest.param(
-            "2870_3.dot",
-            marks=pytest.mark.xfail(
-                raises=subprocess.CalledProcessError,
-                strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2870",
-            ),
-        ),
-    ),
+    "src", ("2870_0.dot", "2870_1.dot", "2870_2.dot", "2870_3.dot")
 )
 def test_2870(src: str):
     """
