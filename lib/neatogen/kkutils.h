@@ -27,7 +27,6 @@ PRIVATE void empty_neighbors_vec(vtx_data * graph, int vtx,
 PRIVATE DistType **compute_apsp(vtx_data *, int);
 PRIVATE DistType **compute_apsp_artificial_weights(vtx_data *, int);
 PRIVATE double distance_kD(double **, int, int, int);
-PRIVATE void quicksort_place(double *, int *, int);
 PRIVATE void quicksort_placef(float *, int *, int, int);
 PRIVATE void compute_new_weights(vtx_data * graph, int n);
 PRIVATE void restore_old_weights(vtx_data * graph, int n,

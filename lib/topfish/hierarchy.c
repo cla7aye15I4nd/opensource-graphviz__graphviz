@@ -28,6 +28,7 @@
 #include <common/arith.h>
 #include <topfish/hierarchy.h>
 #include <util/alloc.h>
+#include <util/sort.h>
 
 /////////////////////////
 // Some utilities for  //
@@ -130,8 +131,6 @@ static double ddist(ex_vtx_data * geom_graph, int v, int u)
     return hypot(x_v - x_u, y_v - y_u);
 }
 
-extern void quicksort_place(double *, int *, size_t size);
-
 static int 
 maxmatch(v_data * graph,	/* array of vtx data for graph */
 	ex_vtx_data * geom_graph,	/* array of vtx data for graph */
@@ -228,7 +227,7 @@ maxmatch(v_data * graph,	/* array of vtx data for graph */
 	matchability[vtx] += min_edge_len;	// we less want to match distant nodes
 	matchability[vtx] += ((double) rand()) / RAND_MAX;	// add some randomness 
     }
-    quicksort_place(matchability, order, nvtxs);
+    sort_place(matchability, order, (size_t)nvtxs);
     free(matchability);
 
     // Start determining the matched pairs
@@ -757,7 +756,7 @@ set_active_levels(Hierarchy * hierarchy, int *foci_nodes, int num_foci,
     }
 
     // sort nodes according to their distance from foci
-    quicksort_place(distances, nodes, n);
+    sort_place(distances, nodes, (size_t)n);
 
     /* compute *desired* levels of fine nodes by distributing them into buckets
      * The sizes of the buckets is a geometric series with 

@@ -84,5 +84,3 @@ void find_old_physical_coords(Hierarchy *hierarchy, int level, int node,
                               float *x, float *y);
 
 void find_active_ancestor_info(Hierarchy * hierarchy, int level, int node, int *levell,int *nodee);
-
-void quicksort_place(double *place, int *ordering, size_t size);

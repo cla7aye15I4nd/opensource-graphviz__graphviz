@@ -162,8 +162,6 @@ static const double Convergence = .995;
 
 static graph_t *Root;
 static int GlobalMinRank, GlobalMaxRank;
-static edge_t **TE_list;
-static int *TI_list;
 static bool ReMincross;
 
 typedef struct {
@@ -438,29 +436,25 @@ static int betweenclust(edge_t *e) {
 }
 
 static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
-  int i, ne;
   node_t *u, *v;
-  edge_t *e, *f, *fe;
-  edge_t **sortlist = TE_list;
+  edge_t *e;
 
   if (ND_clust(n))
     return;
+  LIST(edge_t *) sortlist = {0};
   if (outflag) {
-    for (i = ne = 0; (e = ND_out(n).list[i]); i++)
+    for (int i = 0; (e = ND_out(n).list[i]); i++)
       if (!betweenclust(e))
-        sortlist[ne++] = e;
+        LIST_APPEND(&sortlist, e);
   } else {
-    for (i = ne = 0; (e = ND_in(n).list[i]); i++)
+    for (int i = 0; (e = ND_in(n).list[i]); i++)
       if (!betweenclust(e))
-        sortlist[ne++] = e;
+        LIST_APPEND(&sortlist, e);
   }
-  if (ne <= 1)
-    return;
-  // Write null terminator at end of list. Requires +1 in TE_list allocation.
-  sortlist[ne] = 0;
-  qsort(sortlist, ne, sizeof(sortlist[0]), edgeidcmpf);
-  for (ne = 1; (f = sortlist[ne]); ne++) {
-    e = sortlist[ne - 1];
+  LIST_SORT(&sortlist, edgeidcmpf);
+  for (size_t ne = 1; ne < LIST_SIZE(&sortlist); ne++) {
+    edge_t *const f = LIST_GET(&sortlist, ne);
+    e = LIST_GET(&sortlist, ne - 1);
     if (outflag) {
       u = aghead(e);
       v = aghead(f);
@@ -468,12 +462,15 @@ static void do_ordering_node(graph_t *g, node_t *n, bool outflag) {
       u = agtail(e);
       v = agtail(f);
     }
-    if (find_flat_edge(u, v))
+    if (find_flat_edge(u, v)) {
+      LIST_FREE(&sortlist);
       return;
-    fe = new_virtual_edge(u, v, NULL);
+    }
+    edge_t *const fe = new_virtual_edge(u, v, NULL);
     ED_edge_type(fe) = FLATORDER;
     flat_edge(g, fe);
   }
+  LIST_FREE(&sortlist);
 }
 
 static void do_ordering(graph_t *g, bool outflag) {
@@ -759,7 +756,7 @@ static void restore_best(graph_t *g) {
   for (r = GD_minrank(g); r <= GD_maxrank(g); r++) {
     for (i = 0; i < GD_rank(g)[r].n; i++) {
       n = GD_rank(g)[r].v[i];
-      ND_order(n) = saveorder(n);
+      ND_order(n) = (int)saveorder(n);
     }
   }
   for (r = GD_minrank(g); r <= GD_maxrank(g); r++) {
@@ -834,14 +831,6 @@ static void cleanup2(graph_t *g, int64_t nc, bool has_vlists) {
   node_t *v;
   edge_t *e;
 
-  if (TI_list) {
-    free(TI_list);
-    TI_list = NULL;
-  }
-  if (TE_list) {
-    free(TE_list);
-    TE_list = NULL;
-  }
   /* fix vlists of clusters */
   for (c = 1; has_vlists && c <= GD_n_cluster(g); c++)
     rec_reset_vlists(GD_clust(g)[c]);
@@ -1008,17 +997,12 @@ static void fillRanks(Agraph_t *g) {
 }
 
 static void init_mincross(graph_t *g) {
-  int size;
 
   if (Verbose)
     start_timer();
 
   ReMincross = false;
   Root = g;
-  /* alloc +1 for the null terminator usage in do_ordering() */
-  size = agnedges(dot_root(g)) + 1;
-  TE_list = gv_calloc(size, sizeof(edge_t *));
-  TI_list = gv_calloc(size, sizeof(int));
   mincross_options(g);
   if (GD_flags(g) & NEW_RANK)
     fillRanks(g);
@@ -1223,7 +1207,7 @@ int build_ranks(graph_t *g, int pass) {
                                              // walk GD_nlist backward to
                                              // preserve input node order
   if (walkbackwards) {
-    for (ns = GD_nlist(g); ND_next(ns); ns = ND_next(ns)) {
+    for (ns = GD_nlist(g); ns != NULL && ND_next(ns); ns = ND_next(ns)) {
       ;
     }
   } else {
@@ -1612,57 +1596,57 @@ static bool flat_mval(node_t *n) {
 #define VAL(node, port) (MC_SCALE * ND_order(node) + (port).order)
 
 static bool medians(graph_t *g, int r0, int r1) {
-  int i, j0, lspan, rspan, *list;
-  node_t *n, **v;
   edge_t *e;
   bool hasfixed = false;
 
-  list = TI_list;
-  v = GD_rank(g)[r0].v;
-  for (i = 0; i < GD_rank(g)[r0].n; i++) {
-    n = v[i];
-    size_t j = 0;
+  LIST(int) list = {0};
+  node_t **const v = GD_rank(g)[r0].v;
+  for (int i = 0; i < GD_rank(g)[r0].n; i++) {
+    node_t *const n = v[i];
+    LIST_CLEAR(&list);
     if (r1 > r0)
-      for (j0 = 0; (e = ND_out(n).list[j0]); j0++) {
+      for (int j0 = 0; (e = ND_out(n).list[j0]); j0++) {
         if (ED_xpenalty(e) > 0)
-          list[j++] = VAL(aghead(e), ED_head_port(e));
+          LIST_APPEND(&list, VAL(aghead(e), ED_head_port(e)));
       }
     else
-      for (j0 = 0; (e = ND_in(n).list[j0]); j0++) {
+      for (int j0 = 0; (e = ND_in(n).list[j0]); j0++) {
         if (ED_xpenalty(e) > 0)
-          list[j++] = VAL(agtail(e), ED_tail_port(e));
+          LIST_APPEND(&list, VAL(agtail(e), ED_tail_port(e)));
       }
-    switch (j) {
+    switch (LIST_SIZE(&list)) {
     case 0:
       ND_mval(n) = -1;
       break;
     case 1:
-      ND_mval(n) = list[0];
+      ND_mval(n) = *LIST_FRONT(&list);
       break;
     case 2:
-      ND_mval(n) = (list[0] + list[1]) / 2;
+      ND_mval(n) = (LIST_GET(&list, 0) + LIST_GET(&list, 1)) / 2;
       break;
     default:
-      qsort(list, j, sizeof(int), ordercmpf);
-      if (j % 2)
-        ND_mval(n) = list[j / 2];
+      LIST_SORT(&list, ordercmpf);
+      if (LIST_SIZE(&list) % 2)
+        ND_mval(n) = LIST_GET(&list, LIST_SIZE(&list) / 2);
       else {
         /* weighted median */
-        size_t rm = j / 2;
+        size_t rm = LIST_SIZE(&list) / 2;
         size_t lm = rm - 1;
-        rspan = list[j - 1] - list[rm];
-        lspan = list[lm] - list[0];
+        const int rspan = *LIST_BACK(&list) - LIST_GET(&list, rm);
+        const int lspan = LIST_GET(&list, lm) - *LIST_FRONT(&list);
         if (lspan == rspan)
-          ND_mval(n) = (list[lm] + list[rm]) / 2;
+          ND_mval(n) = (LIST_GET(&list, lm) + LIST_GET(&list, rm)) / 2;
         else {
-          double w = list[lm] * (double)rspan + list[rm] * (double)lspan;
+          double w = LIST_GET(&list, lm) * (double)rspan +
+                     LIST_GET(&list, rm) * (double)lspan;
           ND_mval(n) = w / (lspan + rspan);
         }
       }
     }
   }
-  for (i = 0; i < GD_rank(g)[r0].n; i++) {
-    n = v[i];
+  LIST_FREE(&list);
+  for (int i = 0; i < GD_rank(g)[r0].n; i++) {
+    node_t *const n = v[i];
     if (ND_out(n).size == 0 && ND_in(n).size == 0)
       hasfixed |= flat_mval(n);
   }
