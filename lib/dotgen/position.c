@@ -1014,10 +1014,12 @@ static void make_leafslots(graph_t *g) {
       v = GD_rank(g)[r].v[i];
       new_v[ND_order(v)] = v;
     }
-    GD_rank(g)[r].n = j;
     new_v[j] = NULL;
-    free(GD_rank(g)[r].v);
+    free(GD_rank(g)[r].av);
+    GD_rank(g)[r].av = new_v;
+    GD_rank(g)[r].an = j + 1;
     GD_rank(g)[r].v = new_v;
+    GD_rank(g)[r].n = j;
   }
 }
 

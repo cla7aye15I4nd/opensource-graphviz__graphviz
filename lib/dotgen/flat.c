@@ -23,8 +23,9 @@ static node_t *make_vn_slot(graph_t * g, int r, int pos)
     node_t *n;
 
     assert(GD_rank(g)[r].av == GD_rank(g)[r].v);
-    GD_rank(g)[r].av = gv_recalloc(GD_rank(g)[r].av, GD_rank(g)[r].n + 1,
-                                   GD_rank(g)[r].n + 2, sizeof(node_t *));
+    GD_rank(g)[r].av = gv_recalloc(GD_rank(g)[r].av, GD_rank(g)[r].an,
+                                   GD_rank(g)[r].an + 1, sizeof(node_t *));
+    ++GD_rank(g)[r].an;
     GD_rank(g)[r].v = GD_rank(g)[r].av;
     node_t **const v = GD_rank(g)[r].v;
     for (i = GD_rank(g)[r].n; i > pos; i--) {
@@ -193,8 +194,9 @@ static void abomination(graph_t * g)
     GD_rank(g) = rptr + 1;
     for (r = GD_maxrank(g); r >= 0; r--)
 	GD_rank(g)[r] = GD_rank(g)[r - 1];
-    GD_rank(g)[r].n = GD_rank(g)[r].an = 0;
+    GD_rank(g)[r].n = 0;
     GD_rank(g)[r].v = GD_rank(g)[r].av = gv_calloc(2, sizeof(node_t *));
+    GD_rank(g)[r].an = 2;
     GD_rank(g)[r].flat = NULL;
     GD_rank(g)[r].ht1 = GD_rank(g)[r].ht2 = 1;
     GD_rank(g)[r].pht1 = GD_rank(g)[r].pht2 = 1;
