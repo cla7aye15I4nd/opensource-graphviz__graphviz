@@ -14,8 +14,6 @@ and this project adheres to
   `pkgconf` or are building Graphviz from source, you are expected to install it
   yourself by e.g. `vcpkg install pkgconf`.
 - The CMake build system no longer sets `PKG_CONFIG_EXECUTABLE`.
-- A CMake-generated Cygwin installer is no longer provided in Graphviz releases.
-  \#2865
 
 ### Fixed
 
