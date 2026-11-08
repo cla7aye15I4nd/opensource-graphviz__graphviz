@@ -54,7 +54,7 @@ void htmlerror(htmlscan_t *scanner, const char *msg) {
   if (ctx->error)
     return;
   ctx->error = 1;
-  agerrorf("%s in line %lu \n", msg, htmllineno(ctx));
+  agerrorf("%s in line %" PRIu64 " \n", msg, htmllineno(ctx));
   error_context(&scanner->lexer);
 }
 
@@ -1097,7 +1097,7 @@ int htmllex(union HTMLSTYPE *htmllval, htmlscan_t *scanner) {
     }
     if (rv == XML_STATUS_ERROR) {
       if (!ctx->error) {
-        agerrorf("%s in line %lu \n",
+        agerrorf("%s in line %" PRIu64 " \n",
                  XML_ErrorString(XML_GetErrorCode(ctx->parser)),
                  htmllineno(ctx));
         error_context(ctx);
