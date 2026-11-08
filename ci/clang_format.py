@@ -15,7 +15,6 @@ from pathlib import Path
 
 # TODO: files that are not yet compliant
 EXCLUDE = (
-    "cmd/dot/dot.c",
     "cmd/dot/dot_builtins.cpp",
     "cmd/edgepaint/edgepaintmain.c",
     "cmd/gvedit/csettings.h",
