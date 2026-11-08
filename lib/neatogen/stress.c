@@ -642,7 +642,7 @@ finish0:
  */
 static float *compute_weighted_apsp_packed(vtx_data * graph, int n)
 {
-    int j, count;
+    int count;
     float *Dij = gv_calloc(n * (n + 1) / 2, sizeof(float));
 
     float *Di = gv_calloc(n, sizeof(float));
@@ -650,7 +650,7 @@ static float *compute_weighted_apsp_packed(vtx_data * graph, int n)
     count = 0;
     for (int i = 0; i < n; i++) {
 	dijkstra_f(i, graph, n, Di);
-	for (j = i; j < n; j++) {
+	for (int j = i; j < n; j++) {
 	    Dij[count++] = Di[j];
 	}
     }
