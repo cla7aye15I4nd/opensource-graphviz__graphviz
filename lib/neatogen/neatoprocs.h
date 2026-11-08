@@ -47,7 +47,6 @@ extern "C" {
     NEATOPROCS_API void neato_layout(Agraph_t * g);
     NEATOPROCS_API int Plegal_arrangement(Ppoly_t ** polys, int n_polys);
     NEATOPROCS_API void randompos(Agnode_t *, int);
-    NEATOPROCS_API void s1(graph_t *, node_t *);
     NEATOPROCS_API int scan_graph(graph_t *);
     NEATOPROCS_API int scan_graph_mode(graph_t * G, int mode);
     NEATOPROCS_API void free_scan_graph(graph_t *);

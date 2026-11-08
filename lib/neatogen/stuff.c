@@ -629,7 +629,7 @@ static node_t *neato_dequeue(void) {
     return rv;
 }
 
-void s1(graph_t *G, node_t *node) {
+static void s1(graph_t *G, node_t *node) {
   node_t *v, *u;
   edge_t *e;
   int t;
