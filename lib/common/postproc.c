@@ -598,7 +598,6 @@ static void addXLabels(Agraph_t * gp)
  */
 void gv_postprocess(Agraph_t * g, int allowTranslation)
 {
-    double diff;
     pointf dimen = {0};
 
     Rankdir = GD_rankdir(g);
@@ -626,8 +625,7 @@ void gv_postprocess(Agraph_t * g, int allowTranslation)
 	    }
 
 	    if (dimen.x > GD_bb(g).UR.y - GD_bb(g).LL.y) {
-		diff = dimen.x - (GD_bb(g).UR.y - GD_bb(g).LL.y);
-		diff = diff / 2.;
+		const double diff = (dimen.x - (GD_bb(g).UR.y - GD_bb(g).LL.y)) / 2.0;
 		GD_bb(g).LL.y -= diff;
 		GD_bb(g).UR.y += diff;
 	    }
@@ -645,8 +643,7 @@ void gv_postprocess(Agraph_t * g, int allowTranslation)
 	    }
 
 	    if (dimen.x > GD_bb(g).UR.x - GD_bb(g).LL.x) {
-		diff = dimen.x - (GD_bb(g).UR.x - GD_bb(g).LL.x);
-		diff = diff / 2.;
+		const double diff = (dimen.x - (GD_bb(g).UR.x - GD_bb(g).LL.x)) / 2.0;
 		GD_bb(g).LL.x -= diff;
 		GD_bb(g).UR.x += diff;
 	    }
