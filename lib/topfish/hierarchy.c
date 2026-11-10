@@ -28,6 +28,7 @@
 #include <common/arith.h>
 #include <topfish/hierarchy.h>
 #include <util/alloc.h>
+#include <util/list.h>
 #include <util/sort.h>
 
 /////////////////////////
@@ -673,14 +674,13 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
     static const int min_nvtxs = 20;
     int nlevels = MAX(5, 10 * (int) log((float) (nvtxs / min_nvtxs)));	// just an estimate
 
-    hierarchy->graphs = gv_calloc(nlevels, sizeof(v_data*));
     hierarchy->geom_graphs = gv_calloc(nlevels, sizeof(ex_vtx_data*));
     hierarchy->nvtxs = gv_calloc(nlevels, sizeof(int));
     hierarchy->nedges = gv_calloc(nlevels, sizeof(int));
     hierarchy->v2cv = gv_calloc(nlevels, sizeof(int*));
     hierarchy->cv2v = gv_calloc(nlevels, sizeof(int*));
 
-    hierarchy->graphs[0] = cpGraph(graph, nvtxs, nedges);
+    LIST_APPEND(&hierarchy->graphs, cpGraph(graph, nvtxs, nedges));
     hierarchy->geom_graphs[0] = cpExGraph(geom_graph, nvtxs, ngeom_edges);
     hierarchy->nvtxs[0] = nvtxs;
     hierarchy->nedges[0] = nedges;
@@ -689,8 +689,6 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
 	 hierarchy->nvtxs[cur_level] > min_nvtxs
 	 && cur_level < 50 /*nvtxs/10 */ ; cur_level++) {
 	if (cur_level == nlevels - 1) {	// we have to allocate more space
-	    hierarchy->graphs =
-		gv_recalloc(hierarchy->graphs, nlevels, nlevels * 2, sizeof(v_data*));
 	    hierarchy->geom_graphs =
 		gv_recalloc(hierarchy->geom_graphs, nlevels, nlevels * 2, sizeof(ex_vtx_data*));
 	    hierarchy->nvtxs = gv_recalloc(hierarchy->nvtxs, nlevels, nlevels * 2, sizeof(int));
@@ -701,11 +699,12 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
 	}
 
 	ngeom_edges = cngeom_edges;
+	LIST_APPEND(&hierarchy->graphs, NULL);
 	coarsen_match
-	    (hierarchy->graphs[cur_level],
+	    (LIST_GET(&hierarchy->graphs, (size_t)cur_level),
 	     hierarchy->geom_graphs[cur_level],
 	     hierarchy->nvtxs[cur_level], hierarchy->nedges[cur_level],
-	     ngeom_edges, &hierarchy->graphs[cur_level + 1],
+	     ngeom_edges, LIST_AT(&hierarchy->graphs, (size_t)cur_level + 1),
 	     &hierarchy->geom_graphs[cur_level + 1],
 	     &hierarchy->nvtxs[cur_level + 1],
 	     &hierarchy->nedges[cur_level + 1], &cngeom_edges,

@@ -25,6 +25,7 @@
 #include <common/color.h>
 #include <common/colorprocs.h>
 #include <util/alloc.h>
+#include <util/list.h>
 
 static int get_temp_coords(topview *t, int level, int v, float *coord_x,
                            float *coord_y);
@@ -242,7 +243,7 @@ static void drawtopfishedges(topview * t)
     glBegin(GL_LINES);
     for (level = 0; level < hp->nlevels; level++) {
 	for (v = 0; v < hp->nvtxs[level]; v++) {
-	    v_data *g = hp->graphs[level];
+	    v_data *g = LIST_GET(&hp->graphs, (size_t)level);
 	    float x0, y0;
 	    if (get_temp_coords(t, level, v, &x0, &y0)) {
 		for (i = 1; i < g[v].nedges; i++) {

@@ -13,6 +13,7 @@ if(WITH_SMYRNA)
   target_link_libraries(topfish PRIVATE
     gvc
     neatogen
+    util
   )
 
 endif()

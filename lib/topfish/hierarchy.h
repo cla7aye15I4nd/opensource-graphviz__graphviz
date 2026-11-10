@@ -13,6 +13,7 @@
 #include <neatogen/sparsegraph.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <util/list.h>
 
 typedef struct {
     int nedges;       // degree, including self-loop
@@ -37,7 +38,7 @@ typedef struct {
 
 typedef struct {
     int nlevels;
-    v_data ** graphs;
+    LIST(v_data *) graphs;
     ex_vtx_data ** geom_graphs;
     int * nvtxs;
     int * nedges;

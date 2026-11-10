@@ -17,6 +17,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <util/alloc.h>
+#include <util/list.h>
 
 void positionAllItems(Hierarchy * hp, focus_t * fs, reposition_t * parms)
 {
