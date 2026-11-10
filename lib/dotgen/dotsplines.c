@@ -226,7 +226,7 @@ static void setEdgeLabelPos(graph_t *g) {
  * @return 0 on success
  */
 static int dot_splines_(graph_t *g, int normalize) {
-  int i, j, n_nodes;
+  int i, n_nodes;
   node_t *n;
   Agedgeinfo_t fwdedgeai, fwdedgebi;
   Agedgepair_t fwdedgea, fwdedgeb;
@@ -284,7 +284,7 @@ static int dot_splines_(graph_t *g, int normalize) {
     sd.LeftBound -= MINW;
     sd.RightBound += MINW;
 
-    for (j = 0; j < GD_rank(g)[i].n; j++) {
+    for (int j = 0; j < GD_rank(g)[i].n; j++) {
       n = GD_rank(g)[i].v[j];
       /* if n is the label of a flat edge, copy its position to
        * the label.
