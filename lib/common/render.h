@@ -142,7 +142,7 @@ RENDER_API textlabel_t *make_label(void *obj, char *str, bool is_html,
     RENDER_API void resolvePorts (edge_t* e);
     RENDER_API void round_corners(GVJ_t *job, pointf *AF, size_t sides,
                                   graphviz_polygon_style_t style, int filled);
-    RENDER_API int routesplinesinit(void);
+RENDER_API void routesplinesinit(void);
     RENDER_API pointf *routesplines(path *, size_t *);
     RENDER_API void routesplinesterm(void);
     RENDER_API pointf* simpleSplineRoute(pointf, pointf, Ppoly_t, size_t *, int);

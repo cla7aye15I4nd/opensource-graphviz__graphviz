@@ -269,8 +269,7 @@ static int dot_splines_(graph_t *g, int normalize) {
 #endif
 
   mark_lowclusters(g);
-  if (routesplinesinit())
-    return 0;
+  routesplinesinit();
   sd = (spline_info_t){.Splinesep = GD_nodesep(g) / 4,
                        .Multisep = GD_nodesep(g)};
 

@@ -209,9 +209,9 @@ pointf *simpleSplineRoute(pointf tp, pointf hp, Ppoly_t poly, size_t *n_spl_pts,
 /** Data initialized once until matching call to routeplineterm
  * Allows recursive calls to dot
  */
-int routesplinesinit(void) {
+void routesplinesinit(void) {
   if (++routeinit > 1)
-    return 0;
+    return;
 #ifdef DEBUG
   LIST_FREE(&Show_boxes);
 #endif
@@ -219,7 +219,6 @@ int routesplinesinit(void) {
   nboxes = 0;
   if (Verbose)
     start_timer();
-  return 0;
 }
 
 void routesplinesterm(void) {
