@@ -6471,6 +6471,26 @@ def test_2762(variant: str):
             raise
 
 
+@pytest.mark.parametrize("variant", ("2764.dot", "2764_1.dot"))
+def test_2764(variant: str):
+    """
+    Graphviz should not crash when processing this graph
+    https://gitlab.com/graphviz/graphviz/-/issues/2764
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / variant
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through Graphviz
+    try:
+        dot("dot", src)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
+
+
 @pytest.mark.parametrize("variant", ("2765.dot", "2765_1.dot"))
 def test_2765(variant: str):
     """

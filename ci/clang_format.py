@@ -149,7 +149,6 @@ EXCLUDE = (
     "lib/circogen/nodelist.c",
     "lib/circogen/nodelist.h",
     "lib/common/arrows.c",
-    "lib/common/color.h",
     "lib/common/colorprocs.h",
     "lib/common/colxlate.c",
     "lib/common/const.h",
