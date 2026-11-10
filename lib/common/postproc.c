@@ -599,8 +599,7 @@ static void addXLabels(Agraph_t * gp)
 void gv_postprocess(Agraph_t * g, int allowTranslation)
 {
     double diff;
-    pointf dimen = { 0., 0. };
-
+    pointf dimen = {0};
 
     Rankdir = GD_rankdir(g);
     Flip = GD_flip(g);
