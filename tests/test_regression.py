@@ -7217,7 +7217,9 @@ def test_2866():
     run("dot", "-Kcirco", "-o", os.devnull, src)
 
 
-@pytest.mark.parametrize("src", ("2870_0.dot", "2870_1.dot", "2870_2.dot"))
+@pytest.mark.parametrize(
+    "src", ("2870_0.dot", "2870_1.dot", "2870_2.dot", "2870_3.dot")
+)
 def test_2870(src: str):
     """
     Graphviz should not crash when processing this graph

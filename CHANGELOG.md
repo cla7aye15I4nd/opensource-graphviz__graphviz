@@ -12,6 +12,7 @@ and this project adheres to
 - A dot layout crash when dealing with empty node lists has been fixed. #2762
 - A dot layout crash when dealing with slopes on non-existent edges has been
   fixed. #2764
+- rank-0 nodes with a labeled self-loop no longer cause a crash. #2870
 
 ## [16.1.1] – 2026-11-08
 

@@ -283,7 +283,7 @@ flat_edges(graph_t * g)
 	    }
 	    for (size_t j = 0; !found && j < ND_other(n).size; j++) {
 		e = ND_other(n).list[j];
-		if (ED_label(e) && !ED_adjacent(e)) {
+		if (ED_label(e) && !ED_adjacent(e) && aghead(e) != agtail(e)) {
 		    abomination(g);
 		    found = true;
 		}
