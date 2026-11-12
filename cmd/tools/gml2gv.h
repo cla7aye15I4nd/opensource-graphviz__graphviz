@@ -39,9 +39,9 @@ typedef struct gmlgraph {
     LIST(struct gmlgraph *) graphlist;
 } gmlgraph;
 
-extern int gmllex(void);
-extern void gmllexeof(void);
-extern void gmlerror(const char *);
-extern int gmlerrors(void);
-extern void initgmlscan (FILE*);
-extern Agraph_t* gml_to_gv (char*, FILE*, int, int*);
+int gmllex(void);
+void gmllexeof(void);
+void gmlerror(const char *);
+int gmlerrors(void);
+void initgmlscan (FILE*);
+Agraph_t* gml_to_gv (char*, FILE*, int, int*);
