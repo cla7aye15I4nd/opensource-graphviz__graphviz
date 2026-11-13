@@ -200,7 +200,6 @@ EXCLUDE = (
     "lib/expr/exzero.c",
     "lib/fdpgen/clusteredges.c",
     "lib/fdpgen/clusteredges.h",
-    "lib/fdpgen/comp.c",
     "lib/fdpgen/comp.h",
     "lib/fdpgen/dbg.c",
     "lib/fdpgen/dbg.h",
