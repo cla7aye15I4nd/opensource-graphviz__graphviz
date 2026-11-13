@@ -154,10 +154,10 @@ static void del(Dict_t *d, Dtlink_t **set, Agedge_t *e) {
 }
 
 static void installedge(Agraph_t *g, Agedge_t *e) {
-  Agedge_t *out, *in;
+  Agedge_t *in;
   Agsubnode_t *sn;
 
-  out = AGMKOUT(e);
+  Agedge_t *const out = AGMKOUT(e);
   in = AGMKIN(e);
   Agnode_t *const t = agtail(e);
   Agnode_t *const h = aghead(e);
