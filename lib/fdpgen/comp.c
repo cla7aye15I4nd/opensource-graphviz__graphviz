@@ -38,12 +38,12 @@ static void dfs(Agraph_t *g, Agnode_t *n, Agraph_t *out, bitarray_t *marks) {
   Agedge_t *e;
   Agnode_t *other;
 
-  bitarray_set(marks, ND_id(n), true);
+  bitarray_set(marks, (size_t)ND_id(n), true);
   agsubnode(out, n, 1);
   for (e = agfstedge(g, n); e; e = agnxtedge(g, e, n)) {
     if ((other = agtail(e)) == n)
       other = aghead(e);
-    if (!bitarray_get(*marks, ND_id(other)))
+    if (!bitarray_get(*marks, (size_t)ND_id(other)))
       dfs(g, other, out, marks);
   }
 }
@@ -79,7 +79,7 @@ graphs_t findCComp(graph_t *g, int *pinned, size_t *counter) {
     PORTS(subg) = pp;
     NPORTS(subg) = NPORTS(g);
     for (; pp->n; pp++) {
-      if (bitarray_get(marks, ND_id(pp->n)))
+      if (bitarray_get(marks, (size_t)ND_id(pp->n)))
         continue;
       dfs(g, pp->n, subg, &marks);
     }
@@ -88,7 +88,7 @@ graphs_t findCComp(graph_t *g, int *pinned, size_t *counter) {
   /* Create/extend component based on pinned nodes */
   /* Note that ports cannot be pinned */
   for (n = agfstnode(g); n; n = agnxtnode(g, n)) {
-    if (bitarray_get(marks, ND_id(n)))
+    if (bitarray_get(marks, (size_t)ND_id(n)))
       continue;
     if (ND_pinned(n) != P_PIN)
       continue;
@@ -106,7 +106,7 @@ graphs_t findCComp(graph_t *g, int *pinned, size_t *counter) {
 
   /* Pick up remaining components */
   for (n = agfstnode(g); n; n = agnxtnode(g, n)) {
-    if (bitarray_get(marks, ND_id(n)))
+    if (bitarray_get(marks, (size_t)ND_id(n)))
       continue;
     agxbprint(&name, "cc%s+%" PRISIZE_T, agnameof(g), c_cnt++ + *counter);
     subg = agsubg(g, agxbuse(&name), 1);
