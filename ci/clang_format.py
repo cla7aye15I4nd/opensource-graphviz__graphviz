@@ -204,7 +204,6 @@ EXCLUDE = (
     "lib/fdpgen/dbg.h",
     "lib/fdpgen/grid.c",
     "lib/fdpgen/grid.h",
-    "lib/fdpgen/layout.c",
     "lib/fdpgen/tlayout.h",
     "lib/fdpgen/xlayout.h",
     "lib/glcomp/glcompbutton.c",
