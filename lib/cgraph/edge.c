@@ -154,8 +154,6 @@ static void del(Dict_t *d, Dtlink_t **set, Agedge_t *e) {
 }
 
 static void installedge(Agraph_t *g, Agedge_t *e) {
-  Agsubnode_t *sn;
-
   Agedge_t *const out = AGMKOUT(e);
   Agedge_t *const in = AGMKIN(e);
   Agnode_t *const t = agtail(e);
@@ -163,7 +161,7 @@ static void installedge(Agraph_t *g, Agedge_t *e) {
   while (g) {
     if (agfindedge_by_key(g, t, h, AGTAG(e)))
       break;
-    sn = agsubrep(g, t);
+    Agsubnode_t *sn = agsubrep(g, t);
     ins(g->e_seq, &sn->out_seq, out);
     ins(g->e_id, &sn->out_id, out);
     sn = agsubrep(g, h);
