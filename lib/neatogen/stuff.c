@@ -629,36 +629,18 @@ static node_t *neato_dequeue(void) {
     return rv;
 }
 
-void shortest_path(graph_t * G, int nG)
-{
-    node_t *v;
+static void s1(graph_t *G, node_t *node) {
+  node_t *v, *u;
+  edge_t *e;
+  int t;
+  double f;
 
-    Heap = gv_calloc(nG + 1, sizeof(node_t*));
-    if (Verbose) {
-	fprintf(stderr, "Calculating shortest paths: ");
-	start_timer();
-    }
-    for (v = agfstnode(G); v; v = agnxtnode(G, v))
-	s1(G, v);
-    if (Verbose) {
-	fprintf(stderr, "%.2f sec\n", elapsed_sec());
-    }
-    free(Heap);
-}
-
-void s1(graph_t * G, node_t * node)
-{
-    node_t *v, *u;
-    edge_t *e;
-    int t;
-    double f;
-
-    for (t = 0; (v = GD_neato_nlist(G)[t]); t++)
-	ND_dist(v) = Initial_dist;
-    Src = node;
-    ND_dist(Src) = 0;
-    ND_hops(Src) = 0;
-    neato_enqueue(Src);
+  for (t = 0; (v = GD_neato_nlist(G)[t]); t++)
+    ND_dist(v) = Initial_dist;
+  Src = node;
+  ND_dist(Src) = 0;
+  ND_hops(Src) = 0;
+  neato_enqueue(Src);
 
     while ((v = neato_dequeue())) {
 	if (v != Src)
@@ -678,6 +660,23 @@ void s1(graph_t * G, node_t * node)
 	    }
 	}
     }
+}
+
+void shortest_path(graph_t * G, int nG)
+{
+    node_t *v;
+
+    Heap = gv_calloc(nG + 1, sizeof(node_t*));
+    if (Verbose) {
+	fprintf(stderr, "Calculating shortest paths: ");
+	start_timer();
+    }
+    for (v = agfstnode(G); v; v = agnxtnode(G, v))
+	s1(G, v);
+    if (Verbose) {
+	fprintf(stderr, "%.2f sec\n", elapsed_sec());
+    }
+    free(Heap);
 }
 
 void make_spring(graph_t * G, node_t * u, node_t * v, double f)

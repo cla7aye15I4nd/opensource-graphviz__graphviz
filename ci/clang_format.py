@@ -15,7 +15,6 @@ from pathlib import Path
 
 # TODO: files that are not yet compliant
 EXCLUDE = (
-    "cmd/dot/dot.c",
     "cmd/dot/dot_builtins.cpp",
     "cmd/edgepaint/edgepaintmain.c",
     "cmd/gvedit/csettings.h",
@@ -357,7 +356,6 @@ EXCLUDE = (
     "lib/pathplan/pathgeom.h",
     "lib/pathplan/pathplan.h",
     "lib/pathplan/shortestpth.c",
-    "lib/pathplan/solvers.c",
     "lib/pathplan/solvers.h",
     "lib/pathplan/vis.h",
     "lib/pathplan/visibility.c",

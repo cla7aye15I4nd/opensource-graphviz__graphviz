@@ -23,6 +23,9 @@ node_set_t *node_set_new(void);
 /// If the backing store is not large enough, it is expanded on demand. On
 /// allocation failure, `exit` is called.
 ///
+/// It is assumed the item being added does not already exist in the set. That
+/// is, insertion does not check for duplicates.
+///
 /// @param self Set to add to
 /// @param item Element to add
 void node_set_add(node_set_t *self, Agsubnode_t *item);

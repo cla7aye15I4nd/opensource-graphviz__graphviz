@@ -373,7 +373,7 @@ int agnodebefore(Agnode_t *fst, Agnode_t *snd)
 struct graphviz_node_set {
   Agsubnode_t **slots; ///< backing store for elements
   size_t size;         ///< number of elements in the set
-  size_t capacity_exp; ///< log₂ size of `slots`
+  size_t capacity_exp; ///< log₂ size of `slots` + 1
 
   /// the minimum and maximum ID of nodes that have been inserted into the set
   ///
@@ -400,7 +400,7 @@ static Agsubnode_t *const TOMBSTONE = (Agsubnode_t *)-1;
 /// @return Capacity of the given set
 static size_t node_set_get_capacity(const node_set_t *self) {
   assert(self != NULL);
-  return self->slots == NULL ? 0 : (size_t)1 << self->capacity_exp;
+  return (size_t)1 << self->capacity_exp >> 1;
 }
 
 node_set_t *node_set_new(void) { return gv_alloc(sizeof(node_set_t)); }
@@ -427,8 +427,8 @@ void node_set_add(node_set_t *self, Agsubnode_t *item) {
   const bool grow = 100 * self->size >= OCCUPANCY_THRESHOLD_PERCENT * capacity;
 
   if (grow) {
-    const size_t new_c = capacity == 0 ? 10 : self->capacity_exp + 1;
-    Agsubnode_t **new_slots = gv_calloc((size_t)1 << new_c,
+    const size_t new_c = self->capacity_exp + 1;
+    Agsubnode_t **new_slots = gv_calloc((size_t)1 << new_c >> 1,
                                         sizeof(Agsubnode_t *));
 
     // Construct a new set and copy everything into it. Note we need to rehash
