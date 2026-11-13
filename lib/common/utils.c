@@ -31,7 +31,6 @@
 #include <util/gv_math.h>
 #include <util/list.h>
 #include <util/path.h>
-#include <util/startswith.h>
 #include <util/strcasecmp.h>
 #include <util/streq.h>
 #include <util/strview.h>
@@ -766,8 +765,9 @@ static item *mapEdge(Dt_t *map, edge_t *e) {
 }
 
 static graph_t *mapc(Dt_t *cmap, node_t *n) {
-  if (startswith(agnameof(n), "cluster")) {
-    return findCluster(cmap, agnameof(n));
+  graph_t *const g = findCluster(cmap, agnameof(n));
+  if (g != NULL && is_a_cluster(g)) {
+    return g;
   }
   return NULL;
 }
