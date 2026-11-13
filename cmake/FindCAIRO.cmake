@@ -35,6 +35,7 @@ elseif(WIN32)
   find_program(FREETYPE_RUNTIME_LIBRARY NAMES freetype.dll)
   find_program(PIXMAN_RUNTIME_LIBRARY NAMES pixman-1-0.dll)
   find_program(LIBPNG_RUNTIME_LIBRARY NAMES libpng16.dll)
+  find_program(ZLIB_RUNTIME_LIBRARY NAMES z.dll)
 
   find_package_handle_standard_args(CAIRO DEFAULT_MSG
     CAIRO_INCLUDE_DIRS
@@ -50,6 +51,7 @@ elseif(WIN32)
     FREETYPE_RUNTIME_LIBRARY
     LIBPNG_RUNTIME_LIBRARY
     PIXMAN_RUNTIME_LIBRARY
+    ZLIB_RUNTIME_LIBRARY
   )
 
   set(CAIRO_RUNTIME_LIBRARIES
@@ -62,6 +64,7 @@ elseif(WIN32)
     ${FREETYPE_RUNTIME_LIBRARY}
     ${LIBPNG_RUNTIME_LIBRARY}
     ${PIXMAN_RUNTIME_LIBRARY}
+    ${ZLIB_RUNTIME_LIBRARY}
   )
 else()
   find_package_handle_standard_args(CAIRO DEFAULT_MSG

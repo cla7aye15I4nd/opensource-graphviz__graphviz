@@ -7,6 +7,15 @@ and this project adheres to
 
 ## [Unreleased (16.1.3)]
 
+### Changed
+
+- Some dependencies in the Windows installers have been upgraded:
+    - getopt 0#3
+    - gettext 0.22.5#4
+    - libgd 2.3.3#4
+    - Pango 1.58.0
+    - tcl 9.0.3#2
+
 ### Fixed
 
 - Floating-point values to attributes like `page` and `size` no longer pass
