@@ -785,7 +785,6 @@ static int layout(graph_t *g, layout_info *infop, size_t *counter) {
   node_t *dn;
   node_t *n;
   graph_t *sg;
-  int pinned;
   xparams xpms;
 
 #ifdef DEBUG
@@ -805,6 +804,7 @@ static int layout(graph_t *g, layout_info *infop, size_t *counter) {
   if (dg == NULL) {
     return -1;
   }
+  bool pinned;
   graphs_t cc = findCComp(dg, &pinned, counter);
 
   for (size_t i = 0; i < LIST_SIZE(&cc); ++i) {

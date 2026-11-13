@@ -55,17 +55,17 @@ static void dfs(Agraph_t *g, Agnode_t *n, Agraph_t *out, bitarray_t *marks) {
  * Components are stored as subgraphs of g, with name sg_<i>.
  * Returns 0-terminated array of components.
  * If cnt is non-0, count of components is stored there.
- * If pinned is non-0, *pinned is set to 1 if there are pinned nodes.
+ * If pinned is non-0, *pinned is set to true if there are pinned nodes.
  * Note that if ports and/or pinned nodes exists, they will all be
  * in the first component returned by findCComp.
  */
-graphs_t findCComp(graph_t *g, int *pinned, size_t *counter) {
+graphs_t findCComp(graph_t *g, bool *pinned, size_t *counter) {
   node_t *n;
   graph_t *subg;
   agxbuf name = {0};
   size_t c_cnt = 0;
   bport_t *pp;
-  int pinflag = 0;
+  bool pinflag = false;
 
   bitarray_t marks = bitarray_new(agnnodes_z(g));
 
@@ -98,7 +98,7 @@ graphs_t findCComp(graph_t *g, int *pinned, size_t *counter) {
       agbindrec(subg, "Agraphinfo_t", sizeof(Agraphinfo_t), true);
       GD_alg(subg) = gv_alloc(sizeof(gdata));
     }
-    pinflag = 1;
+    pinflag = true;
     dfs(g, n, subg, &marks);
   }
   if (subg)
