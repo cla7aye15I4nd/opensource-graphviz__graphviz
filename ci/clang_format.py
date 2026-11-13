@@ -117,7 +117,6 @@ EXCLUDE = (
     "lib/cgraph/apply.c",
     "lib/cgraph/attr.c",
     "lib/cgraph/cghdr.h",
-    "lib/cgraph/edge.c",
     "lib/cgraph/graph.c",
     "lib/cgraph/id.c",
     "lib/cgraph/imap.c",
