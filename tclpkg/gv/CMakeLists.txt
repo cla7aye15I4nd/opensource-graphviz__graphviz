@@ -83,11 +83,21 @@ if(ENABLE_SWIG)
       LIBRARY DESTINATION ${LIBRARY_INSTALL_DIR}/graphviz/go
       ARCHIVE DESTINATION ${LIBRARY_INSTALL_DIR}
     )
-    install(
-      FILES ${CMAKE_CURRENT_BINARY_DIR}/gv.go
-            ${CMAKE_CURRENT_BINARY_DIR}/runtime.h
-      DESTINATION ${LIBRARY_INSTALL_DIR}/graphviz/go
-    )
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.5")
+      # CMake 4.5 supports `BUILD_DEPENDS` and warns without it
+      install(
+        FILES ${CMAKE_CURRENT_BINARY_DIR}/gv.go
+              ${CMAKE_CURRENT_BINARY_DIR}/runtime.h
+        DESTINATION ${LIBRARY_INSTALL_DIR}/graphviz/go
+        BUILD_DEPENDS gv_go runtime.h
+      )
+    else()
+      install(
+        FILES ${CMAKE_CURRENT_BINARY_DIR}/gv.go
+              ${CMAKE_CURRENT_BINARY_DIR}/runtime.h
+        DESTINATION ${LIBRARY_INSTALL_DIR}/graphviz/go
+      )
+    endif()
   endif()
 
   if(ENABLE_GUILE)
