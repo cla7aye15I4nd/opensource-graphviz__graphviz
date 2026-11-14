@@ -160,7 +160,6 @@ EXCLUDE = (
     "lib/common/output.c",
     "lib/common/pointset.c",
     "lib/common/pointset.h",
-    "lib/common/postproc.c",
     "lib/common/ps_font_equiv.h",
     "lib/common/psusershape.c",
     "lib/common/render.h",
