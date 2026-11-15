@@ -78,7 +78,7 @@ Hierarchy *makeHier(int nn, int ne, v_data *graph, double *x_coords,
     free(geom_graph);
 
     init_active_level(hp);
-    geom_graph = hp->geom_graphs[0];
+    geom_graph = LIST_GET(&hp->geom_graphs, 0);
     for (i = 0; i < hp->nvtxs[0]; i++) {
 	geom_graph[i].physical_x_coord = (float) x_coords[i];
 	geom_graph[i].physical_y_coord = (float) y_coords[i];
