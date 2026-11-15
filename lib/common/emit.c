@@ -4036,11 +4036,11 @@ static boxf bezier_bb(bezier bz) {
 }
 
 static void init_splines_bb(splines *spl) {
-  boxf bb, b;
+  boxf b;
 
   assert(spl->size > 0);
   bezier bz = spl->list[0];
-  bb = bezier_bb(bz);
+  boxf bb = bezier_bb(bz);
   for (size_t i = 0; i < spl->size; i++) {
     if (i > 0) {
       bz = spl->list[i];
