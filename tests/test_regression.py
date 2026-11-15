@@ -6187,10 +6187,6 @@ def test_2722():
     ), "cdt.h has changed; update test_2722 and remember to update `CDT_VERSION`"
 
 
-@pytest.mark.xfail(
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2723",
-)
 def test_2723():
     """
     Graphviz should not crash while processing this graph
@@ -6202,7 +6198,12 @@ def test_2723():
     assert input.exists(), "unexpectedly missing test case"
 
     # process this
-    dot("png", input)
+    try:
+        dot("png", input)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
 
 
 def test_2727():
