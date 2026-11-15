@@ -168,7 +168,6 @@ EXCLUDE = (
     "lib/dotgen/acyclic.c",
     "lib/dotgen/class1.c",
     "lib/dotgen/class2.c",
-    "lib/dotgen/cluster.c",
     "lib/dotgen/compound.c",
     "lib/dotgen/conc.c",
     "lib/dotgen/decomp.c",
