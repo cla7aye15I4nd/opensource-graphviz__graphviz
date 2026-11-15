@@ -4064,14 +4064,12 @@ static void init_bb_edge(edge_t *e) {
 }
 
 static void init_bb_node(graph_t *g, node_t *n) {
-  edge_t *e;
-
   ND_bb(n).LL.x = ND_coord(n).x - ND_lw(n);
   ND_bb(n).LL.y = ND_coord(n).y - ND_ht(n) / 2.;
   ND_bb(n).UR.x = ND_coord(n).x + ND_rw(n);
   ND_bb(n).UR.y = ND_coord(n).y + ND_ht(n) / 2.;
 
-  for (e = agfstout(g, n); e; e = agnxtout(g, e))
+  for (edge_t *e = agfstout(g, n); e; e = agnxtout(g, e))
     init_bb_edge(e);
 
   /* IDEA - could also save in the node the bb of the node and
