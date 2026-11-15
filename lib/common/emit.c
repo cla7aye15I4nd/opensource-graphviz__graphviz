@@ -4058,9 +4058,7 @@ static void init_splines_bb(splines *spl) {
 }
 
 static void init_bb_edge(edge_t *e) {
-  splines *spl;
-
-  spl = ED_spl(e);
+  splines *const spl = ED_spl(e);
   if (spl)
     init_splines_bb(spl);
 }
