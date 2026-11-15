@@ -4036,23 +4036,21 @@ static boxf bezier_bb(bezier bz) {
 }
 
 static void init_splines_bb(splines *spl) {
-  boxf b;
-
   assert(spl->size > 0);
   bezier bz = spl->list[0];
   boxf bb = bezier_bb(bz);
   for (size_t i = 0; i < spl->size; i++) {
     if (i > 0) {
       bz = spl->list[i];
-      b = bezier_bb(bz);
+      const boxf b = bezier_bb(bz);
       EXPANDBB(&bb, b);
     }
     if (bz.sflag) {
-      b = arrow_bb(bz.sp, bz.list[0], 1);
+      const boxf b = arrow_bb(bz.sp, bz.list[0], 1);
       EXPANDBB(&bb, b);
     }
     if (bz.eflag) {
-      b = arrow_bb(bz.ep, bz.list[bz.size - 1], 1);
+      const boxf b = arrow_bb(bz.ep, bz.list[bz.size - 1], 1);
       EXPANDBB(&bb, b);
     }
   }
