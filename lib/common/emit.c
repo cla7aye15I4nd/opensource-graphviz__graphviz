@@ -4082,9 +4082,7 @@ static void init_bb_node(graph_t *g, node_t *n) {
 }
 
 static void init_bb(graph_t *g) {
-  node_t *n;
-
-  for (n = agfstnode(g); n; n = agnxtnode(g, n))
+  for (node_t *n = agfstnode(g); n; n = agnxtnode(g, n))
     init_bb_node(g, n);
 }
 
