@@ -516,8 +516,8 @@ who will be affected by a new Graphviz release.
 * [PyGraphviz](https://github.com/pygraphviz/pygraphviz),
   [@jarrodmillman on Gitlab](https://gitlab.com/jarrodmillman) or
   [@rossbar on Gitlab](https://gitlab.com/rossbar)
-* [Spack](https://spack.readthedocs.io/en/latest/package_list.html#graphviz),
-  [@alecbcs on Github](https://github.com/alecbcs)
+* [Spack](https://packages.spack.io/package.html?name=graphviz),
+  [Seth R. Johnson](https://github.com/sethrj)
 * [SUSE](https://software.opensuse.org/package/graphviz),
   Christian Vögl cvoegl@suse.de
 * [vcpkg](https://vcpkg.link/ports/graphviz),

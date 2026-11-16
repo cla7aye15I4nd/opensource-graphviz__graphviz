@@ -56,7 +56,6 @@ EXCLUDE = (
     "cmd/smyrna/hotkeymap.c",
     "cmd/smyrna/hotkeymap.h",
     "cmd/smyrna/polytess.c",
-    "cmd/smyrna/polytess.h",
     "cmd/smyrna/selectionfuncs.c",
     "cmd/smyrna/selectionfuncs.h",
     "cmd/smyrna/smyrna_utils.c",

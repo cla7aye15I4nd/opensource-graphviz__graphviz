@@ -1,5 +1,5 @@
 /*************************************************************************
- * Copyright (c) 2011 AT&T Intellectual Property 
+ * Copyright (c) 2011 AT&T Intellectual Property
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v2.0
  * which accompanies this distribution, and is available at
@@ -12,9 +12,9 @@
 
 #include "smyrnadefs.h"
 
-    typedef struct {
-	GLUtesselator *tobj;
-	GLenum windingRule;
-    }tessPoly;
-    extern void drawTessPolygon(sdot_op* p);
-    extern int testDraw(void);
+typedef struct {
+  GLUtesselator *tobj;
+  GLenum windingRule;
+} tessPoly;
+extern void drawTessPolygon(sdot_op *p);
+extern int testDraw(void);
