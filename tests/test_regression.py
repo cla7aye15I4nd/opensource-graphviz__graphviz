@@ -6344,6 +6344,30 @@ def test_2743():
     dot("dot", src)
 
 
+@pytest.mark.xfail(
+    raises=subprocess.CalledProcessError,
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2745",
+    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+)
+def test_2745():
+    """
+    Graphviz should not crash when processing this graph
+    https://gitlab.com/graphviz/graphviz/-/issues/2745
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "2745.dot"
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through Graphviz
+    try:
+        dot("dot", src)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
+
+
 def test_2746():
     """
     Graphviz should not crash when processing this graph
@@ -6411,6 +6435,30 @@ def test_2759(variant: str):
 
     # locate our associated test case in this directory
     src = Path(__file__).parent / variant
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through Graphviz
+    try:
+        dot("dot", src)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
+
+
+@pytest.mark.xfail(
+    raises=subprocess.CalledProcessError,
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2760",
+    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+)
+def test_2760():
+    """
+    Graphviz should not crash when processing this graph
+    https://gitlab.com/graphviz/graphviz/-/issues/2760
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "2760.dot"
     assert src.exists(), "unexpectedly missing test case"
 
     # run this through Graphviz
