@@ -545,9 +545,9 @@ ubuntu-26.04-cmake-ASan-build-and-test-including-ctest:
         - source /opt/virtualenv/bin/activate
         - export build_system="cmake"
         # fail on any compiler warnings
-        - export CFLAGS="-fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -g -Werror"
-        - export CXXFLAGS="-fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -g -Werror -DBOOST_ALLOW_DEPRECATED_HEADERS"
-        - export LDFLAGS="-fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -g -Werror"
+        - export CFLAGS="-fno-omit-frame-pointer -fsanitize=address,float-cast-overflow,undefined -fno-sanitize-recover=all -g -Werror"
+        - export CXXFLAGS="-fno-omit-frame-pointer -fsanitize=address,float-cast-overflow,undefined -fno-sanitize-recover=all -g -Werror -DBOOST_ALLOW_DEPRECATED_HEADERS"
+        - export LDFLAGS="-fno-omit-frame-pointer -fsanitize=address,float-cast-overflow,undefined -fno-sanitize-recover=all -g -Werror"
         - export CMAKE_OPTIONS="-Duse_coverage=ON -Dwith_cxx_tests=ON -Dwith_cxx_api=ON"
         - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DWITH_SMYRNA=OFF"
         - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DENABLE_LTDL=ON"
