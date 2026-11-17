@@ -119,7 +119,7 @@ endif()
 
 # Specify library version and soversion
 set_target_properties(gvc PROPERTIES
-  VERSION 7.0.16
+  VERSION 7.0.17
   SOVERSION 7
 )
 
