@@ -1263,13 +1263,13 @@ static void init_job_pagination(GVJ_t *job, graph_t *g) {
 
   /* pageBoundingBox in device units and page orientation */
   job->pageBoundingBox.LL.x =
-      ROUND(job->canvasBox.LL.x * job->dpi.x / POINTS_PER_INCH);
+      d2i(round(job->canvasBox.LL.x * job->dpi.x / POINTS_PER_INCH));
   job->pageBoundingBox.LL.y =
-      ROUND(job->canvasBox.LL.y * job->dpi.y / POINTS_PER_INCH);
+      d2i(round(job->canvasBox.LL.y * job->dpi.y / POINTS_PER_INCH));
   job->pageBoundingBox.UR.x =
-      ROUND(job->canvasBox.UR.x * job->dpi.x / POINTS_PER_INCH);
+      d2i(round(job->canvasBox.UR.x * job->dpi.x / POINTS_PER_INCH));
   job->pageBoundingBox.UR.y =
-      ROUND(job->canvasBox.UR.y * job->dpi.y / POINTS_PER_INCH);
+      d2i(round(job->canvasBox.UR.y * job->dpi.y / POINTS_PER_INCH));
   if (job->rotation) {
     job->pageBoundingBox.LL = exch_xy(job->pageBoundingBox.LL);
     job->pageBoundingBox.UR = exch_xy(job->pageBoundingBox.UR);
