@@ -18,6 +18,7 @@
 #include <gvc/gvc.h>
 #include <xdot/xdot.h>
 #include <limits.h>
+#include <math.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -656,7 +657,7 @@ void graph_init(graph_t * g, bool use_rankdir)
 
     xf = late_double(g, agfindgraphattr(g, "nodesep"),
 		DEFAULT_NODESEP, MIN_NODESEP);
-    GD_nodesep(g) = POINTS(xf);
+    GD_nodesep(g) = d2i(round(INCH2PS(xf)));
 
     p = late_string(g, agfindgraphattr(g, "ranksep"), NULL);
     if (p) {
