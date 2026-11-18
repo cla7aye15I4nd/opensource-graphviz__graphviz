@@ -1029,7 +1029,6 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
                              int highlight_cluster) {
 
   double *x = x0;
-  int j;
   QuadTree qt = NULL;
   int dim2 = 2, nn = 0;
   int max_qtree_level = 10;
@@ -1050,7 +1049,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   double xmax[] = {-DBL_MAX, -DBL_MAX};
   double xmin[] = {DBL_MAX, DBL_MAX};
   for (int i = 0; i < n; i++) {
-    for (j = 0; j < dim2; j++) {
+    for (int j = 0; j < dim2; j++) {
       xmax[j] = fmax(xmax[j], x[i * dim + j]);
       xmin[j] = fmin(xmin[j], x[i * dim + j]);
     }
@@ -1092,7 +1091,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
       nz = n;
       for (size_t i = 0; i < graph->m; i++) {
 
-        for (j = graph->ia[i]; j < graph->ia[i + 1]; j++) {
+        for (int j = graph->ia[i]; j < graph->ia[i + 1]; j++) {
           if (!HIGHLIGHT_SET || (grouping[i] == grouping[graph->ja[j]] &&
                                  grouping[i] == HIGHLIGHT_SET)) {
             for (int t = 0; t < np; t++) {
@@ -1166,20 +1165,20 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
 
     for (int i = 0; i < nrandom; i++) {
 
-      for (j = 0; j < dim2; j++) {
+      for (int j = 0; j < dim2; j++) {
         point[j] = xmin[j] + (xmax[j] - xmin[j]) * drand();
       }
 
       QuadTree_get_nearest(qt, point, ymin, &imin, &min);
 
       if (min > shore_depth_tol) { /* point not too close, accepted */
-        for (j = 0; j < dim2; j++) {
+        for (int j = 0; j < dim2; j++) {
           xran[nz * dim2 + j] = point[j];
         }
         nz++;
       } else if (INCLUDE_OK_POINTS &&
                  min > shore_depth_tol / 10) { /* avoid duplicate points */
-        for (j = 0; j < dim2; j++) {
+        for (int j = 0; j < dim2; j++) {
           xran[nzok * dim2 + j] = point[j];
         }
         grouping[nn++] = grouping[imin];
@@ -1200,10 +1199,10 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   for (int i = 0; i < dim2; i++)
     xmax[i] += 0.2 * (xmax[i] - xmin[i]);
   int i = nrandom;
-  for (j = 0; j < dim2; j++)
+  for (int j = 0; j < dim2; j++)
     xran[i * dim2 + j] = xmin[j];
   i++;
-  for (j = 0; j < dim2; j++)
+  for (int j = 0; j < dim2; j++)
     xran[i * dim2 + j] = xmax[j];
   i++;
   xran[i * dim2] = xmin[0];
@@ -1220,17 +1219,17 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
     xcombined = gv_calloc((n + nrandom) * dim2, sizeof(double));
   }
   for (i = 0; i < n; i++) {
-    for (j = 0; j < dim2; j++)
+    for (int j = 0; j < dim2; j++)
       xcombined[i * dim2 + j] = x[i * dim + j];
   }
   for (i = 0; i < nrandom; i++) {
-    for (j = 0; j < dim2; j++)
+    for (int j = 0; j < dim2; j++)
       xcombined[(i + nn) * dim2 + j] = xran[i * dim + j];
   }
 
   if (INCLUDE_OK_POINTS) {
     for (i = 0; i < nn - n; i++) {
-      for (j = 0; j < dim2; j++)
+      for (int j = 0; j < dim2; j++)
         xcombined[(i + n) * dim2 + j] = xran[(nzok0 - i) * dim + j];
     }
     n = nn;
@@ -1246,14 +1245,14 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
       for (i = 0; i < n; i++) {
         if (grouping[i] == HIGHLIGHT_SET) {
           nh++;
-          for (j = 0; j < dim; j++) {
+          for (int j = 0; j < dim; j++) {
             xcombined[nz++] = x[i * dim + j];
           }
         }
       }
       for (i = 0; i < n; i++) {
         if (grouping[i] != HIGHLIGHT_SET) {
-          for (j = 0; j < dim; j++) {
+          for (int j = 0; j < dim; j++) {
             xcombined[nz++] = x[i * dim + j];
           }
         }
