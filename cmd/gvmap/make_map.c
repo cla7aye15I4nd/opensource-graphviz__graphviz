@@ -1037,7 +1037,6 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   double *xran, point[2];
   struct Triangle *Tp;
   SparseMatrix E;
-  double boxsize[2];
   bool INCLUDE_OK_POINTS =
       include_OK_points; /* OK points are random points inserted and found to be
           within shore_depth_tol of real/artificial points, including them
@@ -1054,8 +1053,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
       xmin[j] = fmin(xmin[j], x[i * dim + j]);
     }
   }
-  boxsize[0] = xmax[0] - xmin[0];
-  boxsize[1] = xmax[1] - xmin[1];
+  const double boxsize[] = {xmax[0] - xmin[0], xmax[1] - xmin[1]};
   const double area = boxsize[0] * boxsize[1];
 
   if (nrandom == 0) {
