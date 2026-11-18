@@ -1080,12 +1080,11 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   /* add artificial points along each edge to avoid as much as possible
      two connected components be separated due to small shore depth */
   {
-    int nz;
     int k, t, np = nedgep;
     if (graph && np) {
       fprintf(stderr, "add art np = %d\n", np);
       assert(graph->nz <= INT_MAX);
-      nz = (int)graph->nz;
+      int nz = (int)graph->nz;
       double *const y = gv_calloc(dim * n + dim * nz * np, sizeof(double));
       for (int i = 0; i < n * dim; i++)
         y[i] = x[i];
