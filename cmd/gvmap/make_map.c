@@ -1080,7 +1080,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   /* add artificial points along each edge to avoid as much as possible
      two connected components be separated due to small shore depth */
   {
-    int t, np = nedgep;
+    int np = nedgep;
     if (graph && np) {
       fprintf(stderr, "add art np = %d\n", np);
       assert(graph->nz <= INT_MAX);
@@ -1097,7 +1097,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
         for (j = graph->ia[i]; j < graph->ia[i + 1]; j++) {
           if (!HIGHLIGHT_SET || (grouping[i] == grouping[graph->ja[j]] &&
                                  grouping[i] == HIGHLIGHT_SET)) {
-            for (t = 0; t < np; t++) {
+            for (int t = 0; t < np; t++) {
               for (int k = 0; k < dim; k++) {
                 y[nz * dim + k] =
                     t / ((double)np) * x[(int)i * dim + k] +
