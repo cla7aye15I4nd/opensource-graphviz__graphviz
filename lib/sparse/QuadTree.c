@@ -21,7 +21,7 @@
 
 extern double distance_cropped(double *x, int dim, int i, int j);
 
-static node_data node_data_new(int dim, double weight, double *coord, int id){
+static node_data node_data_new(int dim, double weight, const double *coord, int id){
   int i;
   node_data nd = gv_alloc(sizeof(struct node_data_struct));
   nd->node_weight = weight;
