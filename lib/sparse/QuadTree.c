@@ -623,7 +623,7 @@ void QuadTree_print(FILE *fp, QuadTree q){
   }
 }
 
-static void QuadTree_get_nearest_internal(QuadTree qt, double *x, double *y,
+static void QuadTree_get_nearest_internal(QuadTree qt, const double *x, double *y,
                                           double *min, int *imin,
                                           bool tentative) {
   /* get the nearest point years to {x[0], ..., x[dim]} and store in y.*/
