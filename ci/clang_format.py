@@ -24,7 +24,6 @@ EXCLUDE = (
     "cmd/gvmap/country_graph_coloring.c",
     "cmd/gvmap/country_graph_coloring.h",
     "cmd/gvmap/gvmap.c",
-    "cmd/gvmap/make_map.c",
     "cmd/gvmap/make_map.h",
     "cmd/gvmap/power.c",
     "cmd/mingle/minglemain.cpp",
