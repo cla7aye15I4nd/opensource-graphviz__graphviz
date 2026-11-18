@@ -304,11 +304,11 @@ QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, const doubl
   /* form a new QuadTree data structure from a list of coordinates of n points
      coord: of length n*dim, point i sits at [i*dim, i*dim+dim - 1]
    */
-  double *xmin, *xmax, *center, width;
+  double *xmax, *center, width;
   QuadTree qt = NULL;
   int i, k;
 
-  xmin = gv_calloc(dim, sizeof(double));
+  double *const xmin = gv_calloc(dim, sizeof(double));
   xmax = gv_calloc(dim, sizeof(double));
   center = gv_calloc(dim, sizeof(double));
 
