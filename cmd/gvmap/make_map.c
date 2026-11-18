@@ -1021,17 +1021,17 @@ static void get_polygons(int n, int nrandom, int dim, int *grouping, int nt,
 /// @param include_OK_points OK points are random points inserted and found to
 ///   be within shore_depth_tol of real/artificial points, including them
 ///   instead of throwing away increase realism of boundary
-static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
-                             int *grouping0, SparseMatrix graph,
-                             double bounding_box_margin, int nrandom,
-                             int nedgep, double shore_depth_tol, int *nverts,
-                             double **x_poly, SparseMatrix *poly_lines,
-                             SparseMatrix *polys, int **polys_groups,
-                             SparseMatrix *poly_point_map,
+static int make_map_internal(bool include_OK_points, int n, int dim,
+                             const double *x, int *grouping0,
+                             SparseMatrix graph, double bounding_box_margin,
+                             int nrandom, int nedgep, double shore_depth_tol,
+                             int *nverts, double **x_poly,
+                             SparseMatrix *poly_lines, SparseMatrix *polys,
+                             int **polys_groups, SparseMatrix *poly_point_map,
                              SparseMatrix *country_graph,
                              int highlight_cluster) {
 
-  double *x = x0;
+  double *y = NULL;
   QuadTree qt = NULL;
   int dim2 = 2, nn = 0;
   int max_qtree_level = 10;
@@ -1079,7 +1079,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
       fprintf(stderr, "add art np = %d\n", np);
       assert(graph->nz <= INT_MAX);
       int nz = (int)graph->nz;
-      double *const y = gv_calloc(dim * n + dim * nz * np, sizeof(double));
+      y = gv_calloc(dim * n + dim * nz * np, sizeof(double));
       for (int i = 0; i < n * dim; i++)
         y[i] = x[i];
       grouping = gv_calloc(n + nz * np, sizeof(int));
@@ -1285,8 +1285,7 @@ done:
   if (grouping != grouping0)
     free(grouping);
   QuadTree_delete(qt);
-  if (x != x0)
-    free(x);
+  free(y);
   return rc;
 }
 
