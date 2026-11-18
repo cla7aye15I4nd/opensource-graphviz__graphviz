@@ -1112,10 +1112,8 @@ static int make_map_internal(bool include_OK_points, int n, int dim,
       fprintf(stderr, "after adding edge points, n:%d->%d\n", n, nz);
       n = nz;
       x = y;
-      qt = QuadTree_new_from_point_list(dim, nz, max_qtree_level, y);
-    } else {
-      qt = QuadTree_new_from_point_list(dim, n, max_qtree_level, x);
     }
+    qt = QuadTree_new_from_point_list(dim, n, max_qtree_level, x);
   }
 
   /* generate random points for lake/sea effect */
