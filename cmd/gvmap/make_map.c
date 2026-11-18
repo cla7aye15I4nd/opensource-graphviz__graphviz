@@ -1032,7 +1032,6 @@ static int make_map_internal(bool include_OK_points, int n, int dim,
                              int highlight_cluster) {
 
   double *y = NULL;
-  QuadTree qt = NULL;
   int dim2 = 2, nn = 0;
   int max_qtree_level = 10;
   double min;
@@ -1113,8 +1112,8 @@ static int make_map_internal(bool include_OK_points, int n, int dim,
       n = nz;
       x = y;
     }
-    qt = QuadTree_new_from_point_list(dim, n, max_qtree_level, x);
   }
+  const QuadTree qt = QuadTree_new_from_point_list(dim, n, max_qtree_level, x);
 
   /* generate random points for lake/sea effect */
   if (nrandom != 0) {
