@@ -1080,7 +1080,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   /* add artificial points along each edge to avoid as much as possible
      two connected components be separated due to small shore depth */
   {
-    int np = nedgep;
+    const int np = nedgep;
     if (graph && np) {
       fprintf(stderr, "add art np = %d\n", np);
       assert(graph->nz <= INT_MAX);
