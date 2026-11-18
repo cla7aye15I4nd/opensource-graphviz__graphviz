@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <util/list.h>
 
@@ -22,7 +23,7 @@ extern "C" {
 typedef LIST(graph_t *) graphs_t;
 
 /// @param counter [in,out] State used for constructing distinct subgraph names
-graphs_t findCComp(graph_t *, int *, size_t *counter);
+graphs_t findCComp(graph_t *, bool *, size_t *counter);
 
 #ifdef __cplusplus
 }

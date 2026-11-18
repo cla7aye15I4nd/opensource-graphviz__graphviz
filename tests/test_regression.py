@@ -6126,10 +6126,6 @@ def test_2716():
 
 
 @pytest.mark.skipif(which("fdp") is None, reason="fdp is not available")
-@pytest.mark.xfail(
-    strict=not is_ndebug_defined(),
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2717",
-)
 def test_2717():
     """
     processing the given graph with fdp should not crash

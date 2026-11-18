@@ -14,6 +14,9 @@ and this project adheres to
   fixed. #2764
 - rank-0 nodes with a labeled self-loop no longer cause a crash. #2870
 - A crash during spline routing has been fixed. #2746
+- The fdp layout now understands a cluster to be indicated by the common rules,
+  including the “cluster” prefix being case insensitive and the `cluster=true`
+  attribute as an alternative. #2717, #2187
 
 ## [16.1.1] – 2026-11-08
 
