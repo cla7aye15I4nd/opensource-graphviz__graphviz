@@ -300,7 +300,7 @@ void QuadTree_get_repulsive_force(QuadTree qt, double *force, double *x, double 
   for (i = 0; i < 4; i++) counts[i] /= n;
 
 }
-QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, double *coord){
+QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, const double *coord){
   /* form a new QuadTree data structure from a list of coordinates of n points
      coord: of length n*dim, point i sits at [i*dim, i*dim+dim - 1]
    */
