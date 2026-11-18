@@ -1028,7 +1028,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
                              SparseMatrix *country_graph,
                              int highlight_cluster) {
 
-  double area, *x = x0;
+  double *x = x0;
   int j;
   QuadTree qt = NULL;
   int dim2 = 2, nn = 0;
@@ -1057,7 +1057,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   }
   boxsize[0] = xmax[0] - xmin[0];
   boxsize[1] = xmax[1] - xmin[1];
-  area = boxsize[0] * boxsize[1];
+  const double area = boxsize[0] * boxsize[1];
 
   if (nrandom == 0) {
     nrandom = n;
