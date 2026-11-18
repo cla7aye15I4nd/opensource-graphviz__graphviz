@@ -311,12 +311,6 @@ QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, const doubl
   xmin = gv_calloc(dim, sizeof(double));
   xmax = gv_calloc(dim, sizeof(double));
   center = gv_calloc(dim, sizeof(double));
-  if (!xmin || !xmax || !center) {
-      free(xmin);
-      free(xmax);
-      free(center);
-      return NULL;
-  }
 
   for (i = 0; i < dim; i++) xmin[i] = coord[i];
   for (i = 0; i < dim; i++) xmax[i] = coord[i];
