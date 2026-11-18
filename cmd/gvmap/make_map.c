@@ -1018,6 +1018,9 @@ static void get_polygons(int n, int nrandom, int dim, int *grouping, int nt,
   free(groups);
 }
 
+/// @param include_OK_points OK points are random points inserted and found to
+///   be within shore_depth_tol of real/artificial points, including them
+///   instead of throwing away increase realism of boundary
 static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
                              int *grouping0, SparseMatrix graph,
                              double bounding_box_margin, int nrandom,
@@ -1037,10 +1040,6 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   double *xran, point[2];
   struct Triangle *Tp;
   SparseMatrix E;
-  bool INCLUDE_OK_POINTS =
-      include_OK_points; /* OK points are random points inserted and found to be
-          within shore_depth_tol of real/artificial points, including them
-          instead of throwing away increase realism of boundary */
   int *grouping = grouping0;
 
   int HIGHLIGHT_SET = highlight_cluster;
@@ -1147,7 +1146,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
     srand(123);
     xran = gv_calloc((nrandom + 4) * dim2, sizeof(double));
     int nz = 0;
-    if (INCLUDE_OK_POINTS) {
+    if (include_OK_points) {
       nzok0 = nzok =
           nrandom -
           1; /* points that are within tolerance of real or artificial points */
@@ -1174,7 +1173,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
           xran[nz * dim2 + j] = point[j];
         }
         nz++;
-      } else if (INCLUDE_OK_POINTS &&
+      } else if (include_OK_points &&
                  min > shore_depth_tol / 10) { /* avoid duplicate points */
         for (int j = 0; j < dim2; j++) {
           xran[nzok * dim2 + j] = point[j];
@@ -1211,7 +1210,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   nrandom += 4;
 
   double *xcombined;
-  if (INCLUDE_OK_POINTS) {
+  if (include_OK_points) {
     xcombined = gv_calloc((nn + nrandom) * dim2, sizeof(double));
   } else {
     xcombined = gv_calloc((n + nrandom) * dim2, sizeof(double));
@@ -1225,7 +1224,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
       xcombined[(i + nn) * dim2 + j] = xran[i * dim + j];
   }
 
-  if (INCLUDE_OK_POINTS) {
+  if (include_OK_points) {
     for (i = 0; i < nn - n; i++) {
       for (int j = 0; j < dim2; j++)
         xcombined[(i + n) * dim2 + j] = xran[(nzok0 - i) * dim + j];
