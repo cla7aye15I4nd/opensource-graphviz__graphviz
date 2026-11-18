@@ -426,7 +426,7 @@ QuadTree QuadTree_new_in_quadrant(int dim, double *center, double width, int max
   return qt;
 
 }
-static QuadTree QuadTree_add_internal(QuadTree q, double *coord, double weight, int id, int level){
+static QuadTree QuadTree_add_internal(QuadTree q, const double *coord, double weight, int id, int level){
   int i, dim = q->dim, ii;
   node_data nd = NULL;
 
