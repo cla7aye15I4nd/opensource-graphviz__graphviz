@@ -1081,13 +1081,12 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
      two connected components be separated due to small shore depth */
   {
     int nz;
-    double *y;
     int k, t, np = nedgep;
     if (graph && np) {
       fprintf(stderr, "add art np = %d\n", np);
       assert(graph->nz <= INT_MAX);
       nz = (int)graph->nz;
-      y = gv_calloc(dim * n + dim * nz * np, sizeof(double));
+      double *const y = gv_calloc(dim * n + dim * nz * np, sizeof(double));
       for (int i = 0; i < n * dim; i++)
         y[i] = x[i];
       grouping = gv_calloc(n + nz * np, sizeof(int));
