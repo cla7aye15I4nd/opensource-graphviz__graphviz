@@ -15,6 +15,7 @@
 #include "make_map.h"
 #include <assert.h>
 #include <cgraph/cgraph.h>
+#include <float.h>
 #include <limits.h>
 #include <math.h>
 #include <neatogen/delaunay.h>
@@ -1027,7 +1028,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
                              SparseMatrix *country_graph,
                              int highlight_cluster) {
 
-  double xmax[2], xmin[2], area, *x = x0;
+  double area, *x = x0;
   int j;
   QuadTree qt = NULL;
   int dim2 = 2, nn = 0;
@@ -1046,11 +1047,8 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
 
   int HIGHLIGHT_SET = highlight_cluster;
 
-  for (j = 0; j < dim2; j++) {
-    xmax[j] = x[j];
-    xmin[j] = x[j];
-  }
-
+  double xmax[] = {-DBL_MAX, -DBL_MAX};
+  double xmin[] = {DBL_MAX, DBL_MAX};
   for (int i = 0; i < n; i++) {
     for (j = 0; j < dim2; j++) {
       xmax[j] = fmax(xmax[j], x[i * dim + j]);
