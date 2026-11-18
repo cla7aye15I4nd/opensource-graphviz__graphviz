@@ -387,7 +387,7 @@ void QuadTree_delete(QuadTree q){
   free(q);
 }
 
-static int QuadTree_get_quadrant(int dim, double *center, double *coord){
+static int QuadTree_get_quadrant(int dim, double *center, const double *coord){
   /* find the quadrant that a point of coordinates coord is going into with reference to the center.
      if coord - center == {+,-,+,+} = {1,0,1,1}, then it will sit in the i-quadrant where
      i's binary representation is 1011 (that is, decimal 11).
