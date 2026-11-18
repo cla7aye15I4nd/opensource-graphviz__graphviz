@@ -505,8 +505,7 @@ static QuadTree QuadTree_add_internal(QuadTree q, const double *coord, double we
   return q;
 }
 
-
-QuadTree QuadTree_add(QuadTree q, double *coord, double weight, int id){
+QuadTree QuadTree_add(QuadTree q, const double *coord, double weight, int id){
   if (!q) return q;
   return QuadTree_add_internal(q, coord, weight, id, 0);
   

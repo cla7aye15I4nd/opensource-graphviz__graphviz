@@ -51,7 +51,7 @@ QuadTree QuadTree_new(int dim, double *center, double width, int max_level);
 
 void QuadTree_delete(QuadTree q);
 
-QuadTree QuadTree_add(QuadTree q, double *coord, double weight, int id);/* coord is copied in */
+QuadTree QuadTree_add(QuadTree q, const double *coord, double weight, int id);/* coord is copied in */
 
 void QuadTree_print(FILE *fp, QuadTree q);
 
