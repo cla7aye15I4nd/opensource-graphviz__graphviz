@@ -338,7 +338,7 @@ QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, double *coo
   qt = QuadTree_new(dim, center, width, max_level);
 
   for (i = 0; i < n; i++){
-    qt = QuadTree_add(qt, &(coord[i*dim]), 1, i);
+    qt = QuadTree_add(qt, &coord[i * dim], 1, i);
   }
 
 
