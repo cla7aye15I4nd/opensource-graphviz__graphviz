@@ -110,9 +110,8 @@ double distance(double *x, int dim, int i, int j) {
 }
 
 double point_distance(const double *p1, const double *p2, int dim) {
-  int i;
   double dist = 0;
-  for (i = 0; i < dim; i++)
+  for (int i = 0; i < dim; i++)
     dist += (p1[i] - p2[i]) * (p1[i] - p2[i]);
   return sqrt(dist);
 }
