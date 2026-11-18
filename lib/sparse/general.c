@@ -109,7 +109,7 @@ double distance(double *x, int dim, int i, int j) {
   return dist;
 }
 
-double point_distance(double *p1, double *p2, int dim) {
+double point_distance(const double *p1, const double *p2, int dim) {
   int i;
   double dist;
   dist = 0;
