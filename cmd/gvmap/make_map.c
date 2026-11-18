@@ -1032,7 +1032,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
   QuadTree qt = NULL;
   int dim2 = 2, nn = 0;
   int max_qtree_level = 10;
-  double ymin[2], min;
+  double min;
   int imin, nzok = 0, nzok0 = 0, nt;
   double *xran, point[2];
   struct Triangle *Tp;
@@ -1167,7 +1167,7 @@ static int make_map_internal(bool include_OK_points, int n, int dim, double *x0,
         point[j] = xmin[j] + (xmax[j] - xmin[j]) * drand();
       }
 
-      QuadTree_get_nearest(qt, point, ymin, &imin, &min);
+      QuadTree_get_nearest(qt, point, (double[2]){0}, &imin, &min);
 
       if (min > shore_depth_tol) { /* point not too close, accepted */
         for (int j = 0; j < dim2; j++) {
