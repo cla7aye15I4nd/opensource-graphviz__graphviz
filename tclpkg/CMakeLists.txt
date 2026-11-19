@@ -45,8 +45,17 @@ if(ENABLE_TCL)
     add_dependencies(tcl_pkgindex gv_tcl_pkgindex)
   endif()
 
-  install(
-    FILES ${CMAKE_CURRENT_BINARY_DIR}/pkgIndex.tcl
-    DESTINATION ${LIBRARY_INSTALL_DIR}/graphviz/tcl
-  )
+  if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.5")
+    # CMake 4.5 supports `BUILD_DEPENDS` and warns without it
+    install(
+      FILES ${CMAKE_CURRENT_BINARY_DIR}/pkgIndex.tcl
+      DESTINATION ${LIBRARY_INSTALL_DIR}/graphviz/tcl
+      BUILD_DEPENDS tcl_pkgindex
+    )
+  else()
+    install(
+      FILES ${CMAKE_CURRENT_BINARY_DIR}/pkgIndex.tcl
+      DESTINATION ${LIBRARY_INSTALL_DIR}/graphviz/tcl
+    )
+  endif()
 endif()

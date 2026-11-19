@@ -715,6 +715,8 @@ macos-cmake-build:
         # disable Ruby bindings because Ruby headers are buggy on macOS
         # https://gitlab.com/graphviz/graphviz/-/issues/2625
         - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DENABLE_RUBY=OFF"
+        # disable -Werror for e.g. global `link_libraries`
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -Wno-error=non-target-directive"
     tags:
         - saas-macos-medium-m1
 
@@ -736,6 +738,8 @@ macos-cmake-static-build:
         # https://gitlab.com/graphviz/graphviz/-/issues/2625
         - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DENABLE_RUBY=OFF"
         - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DBUILD_SHARED_LIBS=OFF"
+        # disable -Werror for e.g. global `link_libraries`
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -Wno-error=non-target-directive"
     tags:
         - saas-macos-medium-m1
 
