@@ -17,6 +17,8 @@ and this project adheres to
 - The fdp layout now understands a cluster to be indicated by the common rules,
   including the “cluster” prefix being case insensitive and the `cluster=true`
   attribute as an alternative. #2717, #2187
+- Using `lhead` on an edge without arrowheads (e.g. `dir=none`) no longer causes
+  an assertion failure. #2874
 
 ## [16.1.1] – 2026-11-08
 

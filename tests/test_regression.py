@@ -7328,10 +7328,6 @@ def test_MR_5107(image: str):
         " A -> B [dir=none, lhead=cluster_0, tailport=ne, constraint=false]; }",
     ),
 )
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2874",
-)
 def test_2874(source: str):
     """
     `lhead` on an edge without arrowheads should not cause an assertion failure
