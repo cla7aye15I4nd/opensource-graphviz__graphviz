@@ -1451,6 +1451,9 @@ static void emit_background(GVJ_t *job, graph_t *g) {
   xdot *xd;
   char *str;
   int dfltColor;
+  // gradient stop colours; the render state refers to them until the xdot
+  // replay is done, so they are released at the end
+  char *clrs[2] = {0};
 
   /* if no bgcolor specified - first assume default of "white" */
   if (!((str = agget(g, "bgcolor")) && str[0])) {
@@ -1469,7 +1472,6 @@ static void emit_background(GVJ_t *job, graph_t *g) {
    * white paper, paint background */
   if (!(((job->flags & GVDEVICE_DOES_TRUECOLOR) && streq(str, "transparent")) ||
         ((job->flags & GVRENDER_NO_WHITE_BG) && dfltColor))) {
-    char *clrs[2] = {0};
     double frac;
 
     if ((findStopColor(str, clrs, &frac))) {
@@ -1489,8 +1491,6 @@ static void emit_background(GVJ_t *job, graph_t *g) {
       else
         filled = GRADIENT;
       gvrender_box(job, job->clip, filled);
-      free(clrs[0]);
-      free(clrs[1]);
     } else {
       gvrender_set_fillcolor(job, str);
       gvrender_set_pencolor(job, "transparent");
@@ -1500,6 +1500,9 @@ static void emit_background(GVJ_t *job, graph_t *g) {
 
   if ((xd = GD_drawing(g)->xdots))
     emit_xdot(job, xd);
+
+  free(clrs[0]);
+  free(clrs[1]);
 }
 
 static void setup_page(GVJ_t *job) {

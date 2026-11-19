@@ -7341,10 +7341,6 @@ def test_2870(src: str):
             raise
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2884",
-)
 def test_2884():
     """
     `-Tsvg` should not read a fill colour after it has been freed when it replays
