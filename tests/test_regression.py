@@ -7315,6 +7315,31 @@ def test_MR_5107(image: str):
     assert img[0].attrib["height"] == "2px", "height not parsed correctly"
 
 
+@pytest.mark.parametrize(
+    "source",
+    (
+        # no head arrow and the spline never crosses the head cluster boundary
+        "digraph { compound=true; margin=10; A;"
+        " subgraph cluster_0 { margin=0; B [height=5, shape=box]; }"
+        " A -> B [dir=none, lhead=cluster_0]; }",
+        # no tail arrow and the spline starts inside the head cluster boundary
+        "digraph { compound=true; rankdir=LR; A [height=5];"
+        " subgraph cluster_0 { B; }"
+        " A -> B [dir=none, lhead=cluster_0, tailport=ne, constraint=false]; }",
+    ),
+)
+@pytest.mark.xfail(
+    raises=subprocess.CalledProcessError,
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2874",
+)
+def test_2874(source: str):
+    """
+    `lhead` on an edge without arrowheads should not cause an assertion failure
+    https://gitlab.com/graphviz/graphviz/-/issues/2874
+    """
+    dot("svg", source=source)
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
