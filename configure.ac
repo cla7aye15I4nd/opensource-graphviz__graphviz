@@ -1757,7 +1757,6 @@ if test "$use_gd" = ""; then
      fi
   ])
   if test "$have_gdlib" != ""; then
-      AC_DEFINE(HAVE_GDLIB,1,[Define if you have the gdlib library])
       for f in $GD_FEATURES ; do
 	    if test "$f" = "GD_PNG"; then
                 AC_DEFINE(HAVE_GD_PNG,1,[Define if the GD library supports PNG])
