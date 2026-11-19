@@ -80,9 +80,11 @@ if(GD_LIBRARY)
       set(HAVE_GD_FREETYPE 1)
     endif()
   elseif(APPLE OR GDLIB_FOUND)
-    # At time of writing, Macports does not package libgd. So assume the user
-    # obtained this through Homebrew and hard code the options the Homebrew
-    # package enables.
+    # APPLE: At time of writing, Macports does not package libgd. So assume the
+    #   user obtained this through Homebrew and hard code the options the
+    #   Homebrew package enables.
+    # GDLIB_FOUND: pkg-config found libgd for us above. Hardcode the feature set
+    #   that is typically enabled in ecosystems that ship .pc files.
     set(HAVE_GD_PNG 1)
     set(HAVE_GD_JPEG 1)
     set(HAVE_GD_FONTCONFIG 1)
