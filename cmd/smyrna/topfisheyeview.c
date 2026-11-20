@@ -20,6 +20,7 @@
 #include <assert.h>
 #include "hier.h"
 #include "topfisheyeview.h"
+#include <stddef.h>
 #include <string.h>
 #include <cgraph/cgraph.h>
 #include <common/color.h>
@@ -92,7 +93,7 @@ static void refresh_old_values(topview * t)
     Hierarchy *hp = t->fisheyeParams.h;
     for (level = 0; level < hp->nlevels; level++) {
 	for (v = 0; v < hp->nvtxs[level]; v++) {
-	    ex_vtx_data *gg = hp->geom_graphs[level];
+	    ex_vtx_data *gg = LIST_GET(&hp->geom_graphs, (size_t)level);
 	    gg[v].old_physical_x_coord = gg[v].physical_x_coord;
 	    gg[v].old_physical_y_coord = gg[v].physical_y_coord;
 	    gg[v].old_active_level = gg[v].active_level;
@@ -145,8 +146,8 @@ void prepare_topological_fisheye(Agraph_t* g,topview * t)
     closest_fine_node = 0;	/* first node */
     fs->num_foci = 1;
     fs->foci_nodes[0] = closest_fine_node;
-    fs->x_foci[0] = hp->geom_graphs[cur_level][closest_fine_node].x_coord;
-    fs->y_foci[0] = hp->geom_graphs[cur_level][closest_fine_node].y_coord;
+    fs->x_foci[0] = LIST_GET(&hp->geom_graphs, (size_t)cur_level)[closest_fine_node].x_coord;
+    fs->y_foci[0] = LIST_GET(&hp->geom_graphs, (size_t)cur_level)[closest_fine_node].y_coord;
 
     view->Topview->fisheyeParams.repos.width =
 	round(view->bdxRight - view->bdxLeft);
@@ -319,7 +320,7 @@ static void get_interpolated_coords(float x0, float y0, float x1, float y1,
 static int get_temp_coords(topview *t, int level, int v, float *coord_x,
                            float *coord_y) {
     Hierarchy *hp = t->fisheyeParams.h;
-    ex_vtx_data *gg = hp->geom_graphs[level];
+    ex_vtx_data *gg = LIST_GET(&hp->geom_graphs, (size_t)level);
 
     if (!t->fisheyeParams.animate) {
 	if (gg[v].active_level != level)
@@ -388,9 +389,9 @@ void changetopfishfocus(topview * t, float *x, float *y, int num_foci)
 	find_closest_active_node(hp, x[i], y[i], &closest_fine_node);
 	fs->foci_nodes[i] = closest_fine_node;
 	fs->x_foci[i] =
-	    hp->geom_graphs[cur_level][closest_fine_node].x_coord;
+	    LIST_GET(&hp->geom_graphs, (size_t)cur_level)[closest_fine_node].x_coord;
 	fs->y_foci[i] =
-	    hp->geom_graphs[cur_level][closest_fine_node].y_coord;
+	    LIST_GET(&hp->geom_graphs, (size_t)cur_level)[closest_fine_node].y_coord;
     }
 
 

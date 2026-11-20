@@ -68,9 +68,13 @@ int main(int argc, char **argv) {
         agclose(prev);
       }
       gvLayoutJobs(Gvc, G); /* take layout engine from command line */
-      gvRenderJobs(Gvc, G);
       r = agreseterrors();
       rc = MAX(rc, r);
+      if (r == 0) {
+        gvRenderJobs(Gvc, G);
+        r = agreseterrors();
+        rc = MAX(rc, r);
+      }
       prev = G;
     }
   }

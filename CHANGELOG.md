@@ -19,6 +19,9 @@ and this project adheres to
   attribute as an alternative. #2717, #2187
 - Using `lhead` on an edge without arrowheads (e.g. `dir=none`) no longer causes
   an assertion failure. #2874
+- When layout fails, `dot` no longer attempts rendering. Previously this could
+  result in crashes as rendering operated on data structures in inconsistent
+  states. #2761
 
 ## [16.1.1] – 2026-11-08
 
