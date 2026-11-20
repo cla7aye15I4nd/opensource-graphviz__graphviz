@@ -320,8 +320,7 @@ static void makeCompoundEdge(edge_t *e, Dt_t *clustMap) {
 		    agwarningf(
 			  "%s -> %s: tail is inside head cluster %s\n",
 			  agnameof(agtail(e)), agnameof(aghead(e)), agget(e, "lhead"));
-		} else if (!inBoxf(bez->sp, bb)) {
-		    assert(bez->sflag);	/* must be arrowhead on tail */
+		} else if (bez->sflag && !inBoxf(bez->sp, bb)) {
 		    pointf p = boxIntersectf(bez->list[0], bez->sp, bb);
 		    bez->list[3] = p;
 		    bez->list[1] = mid_pointf(p, bez->sp);
@@ -338,10 +337,9 @@ static void makeCompoundEdge(edge_t *e, Dt_t *clustMap) {
 		    if (splineIntersectf(&bez->list[endi], bb))
 			break;
 		}
-		if (endi == size - 1) {	/* no intersection */
-		    assert(bez->eflag);
+		if (endi == size - 1 && bez->eflag) {	/* no intersection */
 		    nbez.ep = boxIntersectf(bez->ep, bez->list[endi], bb);
-		} else {
+		} else if (endi != size - 1) {
 		    if (bez->eflag)
 			endi =
 			    arrowEndClip(e, bez->list,
