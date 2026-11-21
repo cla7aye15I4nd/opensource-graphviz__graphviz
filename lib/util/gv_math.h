@@ -180,3 +180,20 @@ static inline float d2f(double v) {
   }
   return (float)v;
 }
+
+/// convert a double-precision floating-point to an unsigned integer
+///
+/// Values below or above the range of representable integers are clamped. The
+/// caller should verify this lossy conversion is acceptable/desirable.
+///
+/// @param v Double value to convert
+/// @return Closest unsigned integer value
+static inline unsigned d2u(double v) {
+  if (v > UINT_MAX) {
+    return UINT_MAX;
+  }
+  if (v < 0) {
+    return 0;
+  }
+  return (unsigned)v;
+}
