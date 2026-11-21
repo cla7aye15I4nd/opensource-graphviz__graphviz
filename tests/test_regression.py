@@ -7331,6 +7331,56 @@ def test_2874(source: str):
     dot("svg", source=source)
 
 
+@pytest.mark.parametrize(
+    "attribute",
+    (
+        pytest.param(
+            "page=900000000000009",
+            marks=pytest.mark.xfail(
+                strict=platform.system() == "Linux"
+                and which("dot") is not None
+                and is_asan_instrumented(which("dot")),
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2875",
+            ),
+        ),
+        pytest.param(
+            'page="900000000000009,1"',
+            marks=pytest.mark.xfail(
+                strict=platform.system() == "Linux"
+                and which("dot") is not None
+                and is_asan_instrumented(which("dot")),
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2875",
+            ),
+        ),
+        pytest.param(
+            "size=900000000000009",
+            marks=pytest.mark.xfail(
+                strict=platform.system() == "Linux"
+                and which("dot") is not None
+                and is_asan_instrumented(which("dot")),
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2875",
+            ),
+        ),
+        pytest.param(
+            "ranksep=36448364",
+            marks=pytest.mark.xfail(
+                strict=platform.system() == "Linux"
+                and which("dot") is not None
+                and is_asan_instrumented(which("dot")),
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2875",
+            ),
+        ),
+        "nodesep=36448364",
+    ),
+)
+def test_2875(attribute: str):
+    """
+    out-of-range inch attributes should not trigger signed integer overflow
+    https://gitlab.com/graphviz/graphviz/-/issues/2875
+    """
+    dot("svg", source=f"digraph {{ {attribute}; a -> b }}")
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
