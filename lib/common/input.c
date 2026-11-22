@@ -494,8 +494,8 @@ static bool getdoubles2ptf(graph_t *g, char *name, pointf *result) {
   if ((p = agget(g, name))) {
     i = sscanf(p, "%lf,%lf%c", &xf, &yf, &c);
     if (i > 1 && xf > 0 && yf > 0) {
-      result->x = POINTS(xf);
-      result->y = POINTS(yf);
+      result->x = round(INCH2PS(xf));
+      result->y = round(INCH2PS(yf));
       if (c == '!')
         rv = true;
     } else {

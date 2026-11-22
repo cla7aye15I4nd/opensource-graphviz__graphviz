@@ -9,8 +9,8 @@ and this project adheres to
 
 ### Fixed
 
-- Single floating-point values to attributes like `page` and `size` no longer
-  pass through an `int` conversion, avoiding Undefined Behavior. #2875
+- Floating-point values to attributes like `page` and `size` no longer pass
+  through an `int` conversion, avoiding Undefined Behavior. #2875
 
 ## [16.1.2] – 2026-11-20
 
