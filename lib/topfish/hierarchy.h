@@ -40,7 +40,7 @@ typedef struct {
     int nlevels;
     LIST(v_data *) graphs;
     LIST(ex_vtx_data *) geom_graphs;
-    int * nvtxs;
+    LIST(int) nvtxs;
     int * nedges;
     /* Node i on level k is mapped to coarse node v2cv[k][i] on level k+1
      */

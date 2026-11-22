@@ -92,7 +92,7 @@ static void refresh_old_values(topview * t)
     int level, v;
     Hierarchy *hp = t->fisheyeParams.h;
     for (level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < hp->nvtxs[level]; v++) {
+	for (v = 0; v < LIST_GET(&hp->nvtxs, (size_t)level); v++) {
 	    ex_vtx_data *gg = LIST_GET(&hp->geom_graphs, (size_t)level);
 	    gg[v].old_physical_x_coord = gg[v].physical_x_coord;
 	    gg[v].old_physical_y_coord = gg[v].physical_y_coord;
@@ -206,7 +206,7 @@ static void drawtopfishnodes(topview * t)
     glPointSize(7);
     glBegin(GL_POINTS);
     for (level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < hp->nvtxs[level]; v++) {
+	for (v = 0; v < LIST_GET(&hp->nvtxs, (size_t)level); v++) {
 	    float x0, y0;
 	    if (get_temp_coords(t, level, v, &x0, &y0)) {
 
@@ -243,7 +243,7 @@ static void drawtopfishedges(topview * t)
     //and edges
     glBegin(GL_LINES);
     for (level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < hp->nvtxs[level]; v++) {
+	for (v = 0; v < LIST_GET(&hp->nvtxs, (size_t)level); v++) {
 	    v_data *g = LIST_GET(&hp->graphs, (size_t)level);
 	    float x0, y0;
 	    if (get_temp_coords(t, level, v, &x0, &y0)) {
