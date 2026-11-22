@@ -674,20 +674,20 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
     static const int min_nvtxs = 20;
     int nlevels = MAX(5, 10 * (int) log((float) (nvtxs / min_nvtxs)));	// just an estimate
 
-    hierarchy->nedges = gv_calloc(nlevels, sizeof(int));
+    int *nedge = gv_calloc(nlevels, sizeof(int));
     hierarchy->v2cv = gv_calloc(nlevels, sizeof(int*));
     hierarchy->cv2v = gv_calloc(nlevels, sizeof(int*));
 
     LIST_APPEND(&hierarchy->graphs, cpGraph(graph, nvtxs, nedges));
     LIST_APPEND(&hierarchy->geom_graphs, cpExGraph(geom_graph, nvtxs, ngeom_edges));
     LIST_APPEND(&hierarchy->nvtxs, nvtxs);
-    hierarchy->nedges[0] = nedges;
+    nedge[0] = nedges;
 
     for (cur_level = 0;
 	 LIST_GET(&hierarchy->nvtxs, (size_t)cur_level) > min_nvtxs
 	 && cur_level < 50 /*nvtxs/10 */ ; cur_level++) {
 	if (cur_level == nlevels - 1) {	// we have to allocate more space
-	    hierarchy->nedges = gv_recalloc(hierarchy->nedges, nlevels, nlevels * 2, sizeof(int));
+	    nedge = gv_recalloc(nedge, nlevels, nlevels * 2, sizeof(int));
 	    hierarchy->v2cv = gv_recalloc(hierarchy->v2cv, nlevels, nlevels * 2, sizeof(int*));
 	    hierarchy->cv2v = gv_recalloc(hierarchy->cv2v, nlevels, nlevels * 2, sizeof(int*));
 	    nlevels *= 2;
@@ -700,17 +700,18 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
 	coarsen_match
 	    (LIST_GET(&hierarchy->graphs, (size_t)cur_level),
 	     LIST_GET(&hierarchy->geom_graphs, (size_t)cur_level),
-	     LIST_GET(&hierarchy->nvtxs, (size_t)cur_level), hierarchy->nedges[cur_level],
+	     LIST_GET(&hierarchy->nvtxs, (size_t)cur_level), nedge[cur_level],
 	     ngeom_edges, LIST_AT(&hierarchy->graphs, (size_t)cur_level + 1),
 	     LIST_AT(&hierarchy->geom_graphs, (size_t)cur_level + 1),
 	     LIST_AT(&hierarchy->nvtxs, (size_t)cur_level + 1),
-	     &hierarchy->nedges[cur_level + 1], &cngeom_edges,
+	     &nedge[cur_level + 1], &cngeom_edges,
 	     &hierarchy->v2cv[cur_level], &hierarchy->cv2v[cur_level + 1],
 	     dist2_limit);
     }
 
     hierarchy->nlevels = cur_level + 1;
 
+    free(nedge);
     return hierarchy;
 }
 
