@@ -51,13 +51,11 @@ QuadTree QuadTree_new(int dim, double *center, double width, int max_level);
 
 void QuadTree_delete(QuadTree q);
 
-QuadTree QuadTree_add(QuadTree q, double *coord, double weight, int id);/* coord is copied in */
+QuadTree QuadTree_add(QuadTree q, const double *coord, double weight, int id);/* coord is copied in */
 
 void QuadTree_print(FILE *fp, QuadTree q);
 
-QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, double *coord);
-
-double point_distance(double *p1, double *p2, int dim);
+QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, const double *coord);
 
 void QuadTree_get_supernodes(QuadTree qt, double bh, double *pt, int nodeid, int *nsuper, 
 			     double **center, double **supernode_wgts, double **distances, double *counts);

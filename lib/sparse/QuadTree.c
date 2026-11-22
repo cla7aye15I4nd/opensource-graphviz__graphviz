@@ -21,7 +21,7 @@
 
 extern double distance_cropped(double *x, int dim, int i, int j);
 
-static node_data node_data_new(int dim, double weight, double *coord, int id){
+static node_data node_data_new(int dim, double weight, const double *coord, int id){
   int i;
   node_data nd = gv_alloc(sizeof(struct node_data_struct));
   nd->node_weight = weight;
@@ -300,23 +300,17 @@ void QuadTree_get_repulsive_force(QuadTree qt, double *force, double *x, double 
   for (i = 0; i < 4; i++) counts[i] /= n;
 
 }
-QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, double *coord){
+QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, const double *coord){
   /* form a new QuadTree data structure from a list of coordinates of n points
      coord: of length n*dim, point i sits at [i*dim, i*dim+dim - 1]
    */
-  double *xmin, *xmax, *center, width;
+  double width;
   QuadTree qt = NULL;
   int i, k;
 
-  xmin = gv_calloc(dim, sizeof(double));
-  xmax = gv_calloc(dim, sizeof(double));
-  center = gv_calloc(dim, sizeof(double));
-  if (!xmin || !xmax || !center) {
-      free(xmin);
-      free(xmax);
-      free(center);
-      return NULL;
-  }
+  double *const xmin = gv_calloc(dim, sizeof(double));
+  double *const xmax = gv_calloc(dim, sizeof(double));
+  double *const center = gv_calloc(dim, sizeof(double));
 
   for (i = 0; i < dim; i++) xmin[i] = coord[i];
   for (i = 0; i < dim; i++) xmax[i] = coord[i];
@@ -338,7 +332,7 @@ QuadTree QuadTree_new_from_point_list(int dim, int n, int max_level, double *coo
   qt = QuadTree_new(dim, center, width, max_level);
 
   for (i = 0; i < n; i++){
-    qt = QuadTree_add(qt, &(coord[i*dim]), 1, i);
+    qt = QuadTree_add(qt, &coord[i * dim], 1, i);
   }
 
 
@@ -387,7 +381,7 @@ void QuadTree_delete(QuadTree q){
   free(q);
 }
 
-static int QuadTree_get_quadrant(int dim, double *center, double *coord){
+static int QuadTree_get_quadrant(int dim, double *center, const double *coord){
   /* find the quadrant that a point of coordinates coord is going into with reference to the center.
      if coord - center == {+,-,+,+} = {1,0,1,1}, then it will sit in the i-quadrant where
      i's binary representation is 1011 (that is, decimal 11).
@@ -426,7 +420,7 @@ QuadTree QuadTree_new_in_quadrant(int dim, double *center, double width, int max
   return qt;
 
 }
-static QuadTree QuadTree_add_internal(QuadTree q, double *coord, double weight, int id, int level){
+static QuadTree QuadTree_add_internal(QuadTree q, const double *coord, double weight, int id, int level){
   int i, dim = q->dim, ii;
   node_data nd = NULL;
 
@@ -505,8 +499,7 @@ static QuadTree QuadTree_add_internal(QuadTree q, double *coord, double weight, 
   return q;
 }
 
-
-QuadTree QuadTree_add(QuadTree q, double *coord, double weight, int id){
+QuadTree QuadTree_add(QuadTree q, const double *coord, double weight, int id){
   if (!q) return q;
   return QuadTree_add_internal(q, coord, weight, id, 0);
   
@@ -623,7 +616,7 @@ void QuadTree_print(FILE *fp, QuadTree q){
   }
 }
 
-static void QuadTree_get_nearest_internal(QuadTree qt, double *x, double *y,
+static void QuadTree_get_nearest_internal(QuadTree qt, const double *x, double *y,
                                           double *min, int *imin,
                                           bool tentative) {
   /* get the nearest point years to {x[0], ..., x[dim]} and store in y.*/
