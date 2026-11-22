@@ -11,6 +11,8 @@ and this project adheres to
 
 - Floating-point values to attributes like `page` and `size` no longer pass
   through an `int` conversion, avoiding Undefined Behavior. #2875
+- `ranksep` values that exceed `[INT_MIN, INT_MAX]` no longer cause Undefined
+  Behavior. #2875
 
 ## [16.1.2] – 2026-11-20
 

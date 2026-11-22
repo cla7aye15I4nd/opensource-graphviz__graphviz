@@ -673,7 +673,7 @@ void graph_init(graph_t *g, bool use_rankdir) {
       GD_exact_ranksep(g) = true;
   } else
     xf = DEFAULT_RANKSEP;
-  GD_ranksep(g) = POINTS(xf);
+  GD_ranksep(g) = d2i(round(INCH2PS(xf)));
 
   {
     int showboxes = late_int(g, agfindgraphattr(g, "showboxes"), 0, 0);

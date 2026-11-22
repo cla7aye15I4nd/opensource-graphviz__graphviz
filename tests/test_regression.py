@@ -7337,15 +7337,7 @@ def test_2874(source: str):
         "page=900000000000009",
         'page="900000000000009,1"',
         "size=900000000000009",
-        pytest.param(
-            "ranksep=36448364",
-            marks=pytest.mark.xfail(
-                strict=platform.system() == "Linux"
-                and which("dot") is not None
-                and is_asan_instrumented(which("dot")),
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2875",
-            ),
-        ),
+        "ranksep=36448364",
         "nodesep=36448364",
     ),
 )
