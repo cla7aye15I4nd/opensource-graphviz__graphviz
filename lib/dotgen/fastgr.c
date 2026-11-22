@@ -14,6 +14,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <util/alloc.h>
+#include <util/overflow.h>
 #include <util/unused.h>
 
 /*
@@ -214,7 +215,7 @@ static void basic_merge(edge_t *e, edge_t *rep) {
   while (rep) {
     ED_count(rep) += ED_count(e);
     ED_xpenalty(rep) += ED_xpenalty(e);
-    ED_weight(rep) += ED_weight(e);
+    ED_weight(rep) = sadd_saturate(ED_weight(rep), ED_weight(e));
     rep = ED_to_virt(rep);
   }
 }
