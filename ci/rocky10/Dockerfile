@@ -1,5 +1,5 @@
 # Digest from https://hub.docker.com/r/rockylinux/rockylinux/tags?name=10-ubi-init
-FROM rockylinux/rockylinux:10-ubi-init@sha256:d2e2b59ddb8e37f421c2014e6db298a5931e80940febb47e76de9bec8ea59d6f
+FROM rockylinux/rockylinux:10-ubi-init@sha256:599d7d420347f3e4e46af950d1a967b0a991cea4ea59476064b1a4e8462a1ec6
 
 COPY requirements.txt ./requirements.txt
 
