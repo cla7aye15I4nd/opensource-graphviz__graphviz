@@ -1348,11 +1348,10 @@ void neato_layout(Agraph_t * g)
     double save_scale = PSinputscale;
 
     if (Nop) {
-	int ret;
 	PSinputscale = POINTS_PER_INCH;
 	neato_init_graph(g);
 	addZ (g);
-	ret = init_nop(g, 1);
+	const int ret = init_nop(g, 1);
 	if (ret < 0) {
 	    agerr(AGPREV, "as required by the -n flag\n");
 	    return;
