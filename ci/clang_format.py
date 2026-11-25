@@ -160,7 +160,6 @@ EXCLUDE = (
     "lib/common/render.h",
     "lib/common/shapes.c",
     "lib/common/taper.c",
-    "lib/common/textspan.c",
     "lib/common/types.h",
     "lib/common/usershape.h",
     "lib/dotgen/class1.c",
