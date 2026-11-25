@@ -17,6 +17,7 @@
 #include "config.h"
 #include <assert.h>
 #include <cdt/cdt.h>
+#include <common/const.h>
 #include <common/geomprocs.h>
 #include <common/htmltable.h>
 #include <common/render.h>
@@ -3106,7 +3107,7 @@ boxf xdotBB(Agraph_t *g) {
   GVC_t *gvc = GD_gvc(g);
   exdot_op *op;
   double fontsize = 0.0;
-  char *fontname = NULL;
+  char *fontname = DEFAULT_FONTNAME;
   pointf pts[2];
   boxf bb = GD_bb(g);
   xdot *xd = GD_drawing(g)->xdots;
