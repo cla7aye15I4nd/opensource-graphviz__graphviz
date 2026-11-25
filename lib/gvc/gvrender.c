@@ -28,6 +28,7 @@
 #include <gvc/gvcproc.h>
 #include <gvc/gvplugin_render.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <util/agxbuf.h>
@@ -508,14 +509,14 @@ void gvrender_ellipse(GVJ_t *job, pointf *pf, int filled) {
 }
 
 void gvrender_polygon(GVJ_t *job, pointf *af, size_t n, int filled) {
-  int noPoly = 0;
+  bool noPoly = false;
   gvcolor_t save_pencolor;
 
   gvrender_engine_t *gvre = job->render.engine;
   if (gvre) {
     if (gvre->polygon && job->obj->pen != PEN_NONE) {
       if (filled & NO_POLY) {
-        noPoly = 1;
+        noPoly = true;
         filled &= ~NO_POLY;
         save_pencolor = job->obj->pencolor;
         job->obj->pencolor = job->obj->fillcolor;
