@@ -416,7 +416,7 @@ void gvrender_textspan(GVJ_t * job, pointf p, textspan_t * span)
     gvrender_engine_t *gvre = job->render.engine;
     pointf PF;
 
-    if (span->str && span->str[0]
+    if (span != NULL && span->str && span->str[0]
 	&& (!job->obj		/* because of xdgen non-conformity */
 	    || job->obj->pen != PEN_NONE)) {
 	if (job->flags & GVRENDER_DOES_TRANSFORM)

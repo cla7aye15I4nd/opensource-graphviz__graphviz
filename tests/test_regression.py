@@ -8461,11 +8461,6 @@ def test_postaction():
     dot("svg", source=source)
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="FIXME",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_xdot_span():
     """
     Graphviz should not crash when processing a _background attribute with text

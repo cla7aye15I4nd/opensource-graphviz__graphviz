@@ -24,6 +24,8 @@ and this project adheres to
   Behavior. #2875
 - An integer overflow when supplying impractically large `weight` attributes has
   been avoided. #2750
+- Using the `_background` attribute with an xdot text clause (`T …`) no longer
+  crashes.
 
 ## [16.1.2] – 2026-11-20
 
