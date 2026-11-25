@@ -221,7 +221,6 @@ EXCLUDE = (
     "lib/glcomp/glutils.c",
     "lib/glcomp/glutils.h",
     "lib/gvc/gvc.c",
-    "lib/gvc/gvc.h",
     "lib/gvc/gvcext.h",
     "lib/gvc/gvcint.h",
     "lib/gvc/gvcjob.h",
