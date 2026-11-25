@@ -516,7 +516,7 @@ int init_nop(Agraph_t * g, int adjust)
     attrsym_t *G_lp = agfindgraphattr(g, "lp");
     attrsym_t *G_bb = agfindgraphattr(g, "bb");
     int didAdjust = 0;  /* Have nodes been moved? */
-    int haveBackground;
+    bool haveBackground;
     bool translate = !mapbool(agget(g, "notranslate"));
 
     /* If G_bb not defined, define it */
@@ -537,11 +537,11 @@ int init_nop(Agraph_t * g, int adjust)
     posEdges = nop_init_edges(g);
 
     if (GD_drawing(g)->xdots) {
-	haveBackground = 1;
+	haveBackground = true;
 	GD_drawing(g)->ratio_kind = R_NONE; /* Turn off any aspect change if background present */
     }
     else
-	haveBackground = 0;
+	haveBackground = false;
 
     if (adjust && Nop == 1 && !haveBackground)
 	didAdjust = adjustNodes(g);
