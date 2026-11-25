@@ -70,7 +70,6 @@ typedef struct {
 
 void *init_xdot(Agraph_t *g) {
   char *p;
-  xdot *xd = NULL;
 
   if (!((p = agget(g, "_background")) && p[0])) {
     if (!((p = agget(g, "_draw_")) && p[0])) {
@@ -80,7 +79,7 @@ void *init_xdot(Agraph_t *g) {
   if (debug && Verbose) {
     start_timer();
   }
-  xd = parseXDotF(p, NULL, sizeof(exdot_op));
+  void *const xd = parseXDotF(p, NULL, sizeof(exdot_op));
 
   if (!xd) {
     agwarningf("Could not parse \"_background\" attribute in graph %s\n",
