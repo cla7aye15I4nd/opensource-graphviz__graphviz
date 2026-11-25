@@ -409,7 +409,7 @@ void gvrender_textspan(GVJ_t *job, pointf p, textspan_t *span) {
 
 void gvrender_set_pencolor(GVJ_t *job, char *name) {
   gvrender_engine_t *gvre = job->render.engine;
-  gvcolor_t *color = &(job->obj->pencolor);
+  gvcolor_t *color = &job->obj->pencolor;
   char *cp = NULL;
 
   if ((cp = strchr(name, ':'))) // if it’s a color list, then use only first
