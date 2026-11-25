@@ -169,7 +169,8 @@ pointf *gvrender_ptf_A(GVJ_t *job, pointf *af, pointf *AF, size_t n) {
 }
 
 static int gvrender_comparestr(const void *s1, const void *s2) {
-  return strcasecmp(s1, *(char *const *)s2);
+  const char *const *const s2s = s2;
+  return strcasecmp(s1, *s2s);
 }
 
 static void gvrender_resolve_color(gvrender_features_t *features, char *name,
