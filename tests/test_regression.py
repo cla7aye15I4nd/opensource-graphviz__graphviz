@@ -8477,3 +8477,27 @@ def test_xdot_span():
         # only fail if we crashed, not exited with failure
         if e.returncode != 1:
             raise
+
+
+@pytest.mark.xfail(
+    raises=subprocess.CalledProcessError,
+    strict=not is_ndebug_defined(),
+    reason="FIXME",
+)
+def test_xdot_slash_span():
+    """
+    _background containing backslashes should be handled by neato
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "xdot_slash_span.dot"
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through dot to get position information
+    positioned = dot("dot", src)
+
+    # run this through neato, asking for nop to interpret the text background
+    output = run("neato", "-n1", "-Tsvg", input=positioned)
+
+    # our text should have arrived intact
+    assert r"foo\\\\bar" in output, "length of 'T …' clause in xdot incorrect"
