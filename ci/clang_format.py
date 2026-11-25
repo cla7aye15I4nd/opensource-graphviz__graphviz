@@ -241,7 +241,6 @@ EXCLUDE = (
     "lib/gvc/gvplugin_loadimage.h",
     "lib/gvc/gvplugin_render.h",
     "lib/gvc/gvplugin_textlayout.h",
-    "lib/gvc/gvrender.c",
     "lib/gvc/gvtextlayout.c",
     "lib/gvc/gvtool_tred.c",
     "lib/gvpr/actions.h",
