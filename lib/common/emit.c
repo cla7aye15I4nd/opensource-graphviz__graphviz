@@ -3108,7 +3108,6 @@ boxf xdotBB(Agraph_t *g) {
   double fontsize = 0.0;
   char *fontname = NULL;
   pointf pts[2];
-  boxf bb0;
   boxf bb = GD_bb(g);
   xdot *xd = GD_drawing(g)->xdots;
   textfont_t tf, null_tf = {0};
@@ -3148,7 +3147,7 @@ boxf xdotBB(Agraph_t *g) {
     case xd_polyline:
       op->bb = ptsBB(op->op.u.polygon.pts, op->op.u.polygon.cnt, &bb);
       break;
-    case xd_text:
+    case xd_text: {
       op->span = gv_alloc(sizeof(textspan_t));
       op->span->str = gv_strdup(op->op.u.text.text);
       op->span->just = adjust[op->op.u.text.align];
@@ -3157,13 +3156,14 @@ boxf xdotBB(Agraph_t *g) {
       tf.flags = fontflags;
       op->span->font = dtinsert(gvc->textfont_dt, &tf);
       textspan_size(gvc, op->span);
-      bb0 = textBB(op->op.u.text.x, op->op.u.text.y, op->span);
+      const boxf bb0 = textBB(op->op.u.text.x, op->op.u.text.y, op->span);
       op->bb = bb0;
       expandBB(&bb, bb0.LL);
       expandBB(&bb, bb0.UR);
       if (!xd->freefunc)
         xd->freefunc = freePara;
       break;
+    }
     case xd_font:
       fontsize = op->op.u.font.size;
       fontname = op->op.u.font.name;
