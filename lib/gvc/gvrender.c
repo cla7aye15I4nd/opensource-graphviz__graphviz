@@ -96,9 +96,7 @@ int gvrender_features(GVJ_t *job) {
   return features;
 }
 
-/* gvrender_begin_job:
- * Return 0 on success
- */
+/// @return 0 on success
 int gvrender_begin_job(GVJ_t *job) {
   gvrender_engine_t *gvre = job->render.engine;
 
@@ -174,12 +172,6 @@ static int gvrender_comparestr(const void *s1, const void *s2) {
   return strcasecmp(s1, *(char *const *)s2);
 }
 
-/* gvrender_resolve_color:
- * N.B. strcasecmp cannot be used in bsearch, as it will pass a pointer
- * to an element in the array features->knowncolors (i.e., a char**)
- * as an argument of the compare function, while the arguments to
- * strcasecmp are both char*.
- */
 static void gvrender_resolve_color(gvrender_features_t *features, char *name,
                                    gvcolor_t *color) {
   int rc;
@@ -632,8 +624,7 @@ static imagepos_t get_imagepos(char *s) {
   return IMAGEPOS_MIDDLE_CENTER;
 }
 
-/* gvrender_usershape:
- * Scale image to fill polygon bounding box according to "imagescale",
+/* Scale image to fill polygon bounding box according to "imagescale",
  * positioned at "imagepos"
  */
 void gvrender_usershape(GVJ_t *job, char *name, pointf *a, size_t n,
