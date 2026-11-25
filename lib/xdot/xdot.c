@@ -335,7 +335,7 @@ static char *parseOp(xdot_op *op, char *s, drawfunc_t ops[], int *error) {
 xdot *parseXDotFOn(char *s, drawfunc_t fns[], size_t sz, xdot *x) {
   xdot_op op;
   char *ops;
-  size_t oldsz, bufsz;
+  size_t bufsz;
   int error;
 
   if (!s)
@@ -362,7 +362,7 @@ xdot *parseXDotFOn(char *s, drawfunc_t fns[], size_t sz, xdot *x) {
 
   while ((s = parseOp(&op, s, fns, &error))) {
     if (x->cnt == bufsz) {
-      oldsz = bufsz;
+      const size_t oldsz = bufsz;
       bufsz *= 2;
       ops = gv_recalloc(ops, oldsz, bufsz, sz);
     }
