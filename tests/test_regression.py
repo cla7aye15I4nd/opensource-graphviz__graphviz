@@ -8459,3 +8459,26 @@ def test_postaction():
     """the legacy `postaction` attribute should not be usable to crash Graphviz"""
     source = 'digraph G { graph [postaction="]"]; a -> b; }'
     dot("svg", source=source)
+
+
+@pytest.mark.xfail(
+    raises=subprocess.CalledProcessError,
+    reason="FIXME",
+    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+)
+def test_xdot_span():
+    """
+    Graphviz should not crash when processing a _background attribute with text
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "xdot_span.dot"
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through Graphviz
+    try:
+        dot("svg", src)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
