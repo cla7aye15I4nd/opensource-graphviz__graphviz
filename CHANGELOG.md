@@ -27,7 +27,7 @@ and this project adheres to
 - Using the `_background` attribute with an xdot text clause (`T …`) no longer
   crashes.
 - xdot text operations (`T …`) with no preceding font operation (`F …`) have the
-  default font name applied.
+  default font name and size applied.
 
 ## [16.1.2] – 2026-11-20
 

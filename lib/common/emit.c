@@ -3106,7 +3106,7 @@ static void freePara(xdot_op *xop) {
 boxf xdotBB(Agraph_t *g) {
   GVC_t *gvc = GD_gvc(g);
   exdot_op *op;
-  double fontsize = 0.0;
+  double fontsize = DEFAULT_FONTSIZE;
   char *fontname = DEFAULT_FONTNAME;
   pointf pts[2];
   boxf bb = GD_bb(g);
