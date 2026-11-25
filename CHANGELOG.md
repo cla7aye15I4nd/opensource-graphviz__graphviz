@@ -28,6 +28,8 @@ and this project adheres to
   crashes.
 - xdot text operations (`T …`) with no preceding font operation (`F …`) have the
   default font name and size applied.
+- xdot text operations containing adjacent escaped backslashes (`\\\\`) are no
+  longer misparsed.
 
 ## [16.1.2] – 2026-11-20
 

@@ -8479,7 +8479,6 @@ def test_xdot_span():
             raise
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason="FIXME")
 def test_xdot_slash_span():
     """
     _background containing backslashes should be handled by neato

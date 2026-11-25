@@ -11,6 +11,7 @@
 #include "config.h"
 
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <util/agxbuf.h>
@@ -128,6 +129,7 @@ static char *parseString(char *s, char **sp) {
   // now read.
   agxbuf c = {0};
   int j = 0;
+  bool escaping = false; // was the previous byte an escape prefix?
   for (int accounted = 0; accounted < i; ++j) {
     if (s[j] == '\0') {
       agxbfree(&c);
@@ -135,8 +137,11 @@ static char *parseString(char *s, char **sp) {
     }
     agxbputc(&c, s[j]);
     // only count this character if it was not an escape prefix
-    if (s[j] != '\\' || (j > 0 && s[j - 1] == '\\')) {
+    if (escaping || s[j] != '\\') {
+      escaping = false;
       ++accounted;
+    } else {
+      escaping = true;
     }
   }
 
