@@ -198,13 +198,8 @@ static void place_root_label(graph_t *g, pointf d) {
  * xlabels always correspond to the lower left corner.
  */
 static pointf centerPt(xlabel_t *xlp) {
-  pointf p;
-
-  p = xlp->pos;
-  p.x += xlp->sz.x / 2.0;
-  p.y += xlp->sz.y / 2.0;
-
-  return p;
+  return (pointf){.x = xlp->pos.x + xlp->sz.x / 2.0,
+                  .y = xlp->pos.y + xlp->sz.y / 2.0};
 }
 
 static void printData(object_t *objs, size_t n_objs, xlabel_t *lbls,
