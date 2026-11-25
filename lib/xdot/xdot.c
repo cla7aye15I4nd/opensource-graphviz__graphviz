@@ -329,8 +329,7 @@ static char *parseOp(xdot_op *op, char *s, drawfunc_t ops[], int *error) {
 
 #define XDBSIZE 100
 
-/* parseXDotFOn:
- * Parse and append additional xops onto a given xdot object.
+/* Parse and append additional xops onto a given xdot object.
  * Return x.
  */
 xdot *parseXDotFOn(char *s, drawfunc_t fns[], size_t sz, xdot *x) {
@@ -849,8 +848,7 @@ int statXDot(xdot *x, xdot_stats *sp) {
     return NULL;                                                               \
   }
 
-/* radGradient:
- * Parse radial gradient spec
+/* Parse radial gradient spec
  * Return NULL on failure.
  */
 static char *radGradient(char *cp, xdot_color *clr) {
@@ -885,8 +883,7 @@ static char *radGradient(char *cp, xdot_color *clr) {
   return cp;
 }
 
-/* linGradient:
- * Parse linear gradient spec
+/* Parse linear gradient spec
  * Return NULL on failure.
  */
 static char *linGradient(char *cp, xdot_color *clr) {
@@ -917,8 +914,7 @@ static char *linGradient(char *cp, xdot_color *clr) {
   return cp;
 }
 
-/* parseXDotColor:
- * Parse xdot color spec: ordinary or gradient
+/* Parse xdot color spec: ordinary or gradient
  * The result is stored in clr.
  * Return NULL on failure.
  */
