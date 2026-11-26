@@ -424,8 +424,8 @@ mkMazeGraph (maze* mp, boxf bb)
     }
 
     /* Set index of two dummy nodes used for real nodes */
-    g->nodes[g->nnodes].index = (int)g->nnodes;
-    g->nodes[g->nnodes+1].index = (int)g->nnodes+1;
+    g->nodes[g->nnodes].index = g->nnodes;
+    g->nodes[g->nnodes+1].index = g->nnodes+1;
     
     /* create edges
      * For each ordinary cell, there can be at most 6 edges.

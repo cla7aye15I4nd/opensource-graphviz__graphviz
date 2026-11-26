@@ -39,7 +39,7 @@ struct snode {
    * -- stored as indices of the edges array in the graph
    */
   int *adj_edge_list;
-  int index;
+  size_t index;
   bool isVert; /* true if node corresponds to vertical segment */
 };
 

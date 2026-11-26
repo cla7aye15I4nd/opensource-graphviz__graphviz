@@ -15,6 +15,7 @@
 #include <ortho/fPQ.h>
 #include <stdlib.h>
 #include <util/alloc.h>
+#include <util/prisize_t.h>
 
 void
 gsave (sgraph* G)
@@ -64,7 +65,7 @@ snode*
 createSNode (sgraph* g)
 {
     snode* np = g->nodes+g->nnodes;
-    np->index = (int)g->nnodes;
+    np->index = g->nnodes;
     g->nnodes++;
     return np;
 }
@@ -83,8 +84,8 @@ createSEdge (sgraph* g, snode* v1, snode* v2, double wt)
     int idx = g->nedges++;
 
     e = g->edges + idx;
-    e->v1 = v1->index;
-    e->v2 = v2->index;
+    e->v1 = (int)v1->index;
+    e->v2 = (int)v2->index;
     e->weight = wt;
     e->cnt = 0;
 
@@ -134,7 +135,7 @@ freeSGraph (sgraph* g)
 static snode*
 adjacentNode(sgraph* g, sedge* e, snode* n)
 {
-    if (e->v1==n->index)
+    if (e->v1==(int)n->index)
 	return &g->nodes[e->v2];
     else
 	return &g->nodes[e->v1];
@@ -159,7 +160,7 @@ int shortPath(pq_t *pq, sgraph *g, snode *from, snode *to) {
     
     while ((n = PQremove(pq))) {
 #ifdef DEBUG
-	fprintf (stderr, "process %d\n", n->index);
+	fprintf (stderr, "process %" PRISIZE_T "\n", n->index);
 #endif
 	N_VAL(n) *= -1;
 	if (n == to) break;
@@ -170,7 +171,7 @@ int shortPath(pq_t *pq, sgraph *g, snode *from, snode *to) {
 		d = -(N_VAL(n) + E_WT(e));
 		if (N_VAL(adjn) == UNSEEN) {
 #ifdef DEBUG
-		    fprintf (stderr, "new %d (%d)\n", adjn->index, -d);
+		    fprintf (stderr, "new %" PRISIZE_T " (%d)\n", adjn->index, -d);
 #endif
 		    N_VAL(adjn) = d;
 		    if (PQ_insert(pq, adjn)) return 1;
@@ -180,7 +181,7 @@ int shortPath(pq_t *pq, sgraph *g, snode *from, snode *to) {
 		else {
 		    if (N_VAL(adjn) < d) {
 #ifdef DEBUG
-			fprintf (stderr, "adjust %d (%d)\n", adjn->index, -d);
+			fprintf (stderr, "adjust %" PRISIZE_T " (%d)\n", adjn->index, -d);
 #endif
 			PQupdate(pq, adjn, d);
 			N_DAD(adjn) = n;
