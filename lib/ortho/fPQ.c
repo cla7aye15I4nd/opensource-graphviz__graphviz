@@ -12,6 +12,7 @@
 
 #include "config.h"
 #include <assert.h>
+#include <stdlib.h>
 #include <util/alloc.h>
 
 #include <ortho/fPQ.h>
@@ -20,10 +21,10 @@ struct pq {
   snode **pq;
   int cnt;
   snode guard;
-  int size;
+  size_t size;
 };
 
-pq_t *PQgen(int sz) {
+pq_t *PQgen(size_t sz) {
   pq_t *const pq = gv_alloc(sizeof(*pq));
   pq->pq = gv_calloc(sz + 1, sizeof(snode *));
   pq->pq[0] = &pq->guard;
@@ -64,7 +65,7 @@ static void PQupheap(pq_t *pq, int k) {
 }
 
 int PQ_insert(pq_t *pq, snode *np) {
-  if (pq->cnt == pq->size) {
+  if (pq->cnt == (int)pq->size) {
     agerrorf("Heap overflow\n");
     return 1;
   }

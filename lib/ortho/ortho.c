@@ -1241,7 +1241,7 @@ int orthoEdges(Agraph_t *g, bool useLbls) {
     qsort(es, n_edges, sizeof(epair_t), edgecmp);
 
     const size_t gstart = sg->nnodes;
-    pq_t *const pq = PQgen((int)sg->nnodes + 2);
+    pq_t *const pq = PQgen(sg->nnodes + 2);
     snode *const sn = &sg->nodes[gstart];
     snode *const dn = &sg->nodes[gstart+1];
     for (size_t i = 0; i < n_edges; i++) {
