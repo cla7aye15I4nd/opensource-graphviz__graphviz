@@ -28,6 +28,7 @@
 #include <common/arith.h>
 #include <util/alloc.h>
 #include <util/list.h>
+#include <util/prisize_t.h>
 
 #define MARGIN 36
 
@@ -309,14 +310,13 @@ findSVert (sgraph* g, Dt_t* cdt, pointf p, snodeitem* ditems, bool isVert)
 static void
 chkSgraph (sgraph* g)
 {
-  int i;
   snode* np;
 
-  for (i = 0; i < g->nnodes; i++) {
+  for (size_t i = 0; i < g->nnodes; i++) {
     np = g->nodes+i;
-    if (!np->cells[0]) fprintf (stderr, "failed at node %d[0]\n", i); 
+    if (!np->cells[0]) fprintf (stderr, "failed at node %" PRISIZE_T "[0]\n", i);
     assert (np->cells[0]);
-    if (!np->cells[1]) fprintf (stderr, "failed at node %d[1]\n", i); 
+    if (!np->cells[1]) fprintf (stderr, "failed at node %" PRISIZE_T "[1]\n", i);
     assert (np->cells[1]);
   }
     
@@ -424,8 +424,8 @@ mkMazeGraph (maze* mp, boxf bb)
     }
 
     /* Set index of two dummy nodes used for real nodes */
-    g->nodes[g->nnodes].index = g->nnodes;
-    g->nodes[g->nnodes+1].index = g->nnodes+1;
+    g->nodes[g->nnodes].index = (int)g->nnodes;
+    g->nodes[g->nnodes+1].index = (int)g->nnodes+1;
     
     /* create edges
      * For each ordinary cell, there can be at most 6 edges.

@@ -39,6 +39,7 @@
 #include <util/gv_math.h>
 #include <util/list.h>
 #include <util/optional.h>
+#include <util/prisize_t.h>
 #include <util/unused.h>
 
 typedef struct {
@@ -1239,8 +1240,8 @@ int orthoEdges(Agraph_t *g, bool useLbls) {
 
     qsort(es, n_edges, sizeof(epair_t), edgecmp);
 
-    const int gstart = sg->nnodes;
-    pq_t *const pq = PQgen(sg->nnodes + 2);
+    const size_t gstart = sg->nnodes;
+    pq_t *const pq = PQgen((int)sg->nnodes + 2);
     snode *const sn = &sg->nodes[gstart];
     snode *const dn = &sg->nodes[gstart+1];
     for (size_t i = 0; i < n_edges; i++) {
@@ -1410,7 +1411,7 @@ static UNUSED void emitSearchGraph(FILE *fp, sgraph *sg) {
     fputs ("graph G {\n", fp);
     fputs (" node[shape=point]\n", fp);
     fputs (" layout=neato\n", fp);
-    for (int i = 0; i < sg->nnodes; i++) {
+    for (size_t i = 0; i < sg->nnodes; i++) {
 	snode *const np = sg->nodes+i;
 	cell *cp = np->cells[0];
 	if (cp == np->cells[1]) {
@@ -1420,7 +1421,7 @@ static UNUSED void emitSearchGraph(FILE *fp, sgraph *sg) {
 	    if (IsNode(cp)) cp = np->cells[1];
 	    p = coordOf (cp, np);
 	}
-	fprintf (fp, "  %d [pos=\"%.0f,%.0f!\"]\n", i, p.x, p.y);
+	fprintf (fp, "  %" PRISIZE_T " [pos=\"%.0f,%.0f!\"]\n", i, p.x, p.y);
     }
     for (int i = 0; i < sg->nedges; i++) {
 	sedge *const ep = sg->edges+i;

@@ -19,17 +19,16 @@
 void
 gsave (sgraph* G)
 {
-    int i;
     G->save_nnodes = G->nnodes;
     G->save_nedges = G->nedges;
-    for (i = 0; i < G->nnodes; i++)
+    for (size_t i = 0; i < G->nnodes; i++)
 	G->nodes[i].save_n_adj =  G->nodes[i].n_adj;
 }
 
 void 
 reset(sgraph* G)
 {
-    int i;
+    size_t i;
     G->nnodes = G->save_nnodes;
     G->nedges = G->save_nedges;
     for (i = 0; i < G->nnodes; i++)
@@ -39,7 +38,7 @@ reset(sgraph* G)
 }
 
 void initSEdges(sgraph *g, size_t maxdeg) {
-    int i;
+    size_t i;
     int* adj = gv_calloc(6 * g->nnodes + 2 * maxdeg, sizeof(int));
     g->edges = gv_calloc(3 * g->nnodes + maxdeg, sizeof(sedge));
     for (i = 0; i < g->nnodes; i++) {
@@ -65,7 +64,7 @@ snode*
 createSNode (sgraph* g)
 {
     snode* np = g->nodes+g->nnodes;
-    np->index = g->nnodes;
+    np->index = (int)g->nnodes;
     g->nnodes++;
     return np;
 }
@@ -146,9 +145,9 @@ int shortPath(pq_t *pq, sgraph *g, snode *from, snode *to) {
     sedge* e;
     snode* adjn;
     int d;
-    int   x, y;
+    int y;
 
-    for (x = 0; x<g->nnodes; x++) {
+    for (size_t x = 0; x<g->nnodes; x++) {
 	snode* temp = &g->nodes[x];
 	N_VAL(temp) = UNSEEN;
     }

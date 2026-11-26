@@ -13,6 +13,7 @@
 
 #include <ortho/structures.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 typedef struct snode snode;
 typedef struct sedge sedge;
@@ -51,8 +52,10 @@ struct sedge {
 };
 
 typedef struct {
-  int nnodes, nedges;
-  int save_nnodes, save_nedges;
+  size_t nnodes;
+  int nedges;
+  size_t save_nnodes;
+  int save_nedges;
   snode *nodes;
   sedge *edges;
 } sgraph;
