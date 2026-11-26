@@ -84,8 +84,8 @@ createSEdge (sgraph* g, snode* v1, snode* v2, double wt)
     int idx = g->nedges++;
 
     e = g->edges + idx;
-    e->v1 = (int)v1->index;
-    e->v2 = (int)v2->index;
+    e->v1 = v1->index;
+    e->v2 = v2->index;
     e->weight = wt;
     e->cnt = 0;
 
@@ -135,7 +135,7 @@ freeSGraph (sgraph* g)
 static snode*
 adjacentNode(sgraph* g, sedge* e, snode* n)
 {
-    if (e->v1==(int)n->index)
+    if (e->v1==n->index)
 	return &g->nodes[e->v2];
     else
 	return &g->nodes[e->v1];

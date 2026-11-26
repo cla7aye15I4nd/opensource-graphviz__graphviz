@@ -1425,7 +1425,7 @@ static UNUSED void emitSearchGraph(FILE *fp, sgraph *sg) {
     }
     for (int i = 0; i < sg->nedges; i++) {
 	sedge *const ep = sg->edges+i;
-	fprintf (fp, "  %d -- %d[label=\"%f\"]\n", ep->v1, ep->v2, ep->weight);
+	fprintf (fp, "  %" PRISIZE_T " -- %" PRISIZE_T "[label=\"%f\"]\n", ep->v1, ep->v2, ep->weight);
     }
     fputs ("}\n", fp);
 }

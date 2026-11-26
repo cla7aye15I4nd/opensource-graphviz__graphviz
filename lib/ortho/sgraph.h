@@ -49,7 +49,7 @@ struct sedge {
                  /* end-points of the edge
                   * -- stored as indices of the nodes vector in the graph
                   */
-  int v1, v2;
+  size_t v1, v2;
 };
 
 typedef struct {
