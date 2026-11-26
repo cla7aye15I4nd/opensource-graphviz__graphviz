@@ -451,7 +451,7 @@ static graph_t *deriveGraph(graph_t *g, layout_info *infop) {
       hd = DNODE(aghead(e));
       if (hd == tl)
         continue;
-      if (hd > tl)
+      if (ND_id(hd) > ND_id(tl))
         de = agedge(dg, tl, hd, NULL, 1);
       else
         de = agedge(dg, hd, tl, NULL, 1);
@@ -486,7 +486,7 @@ static graph_t *deriveGraph(graph_t *g, layout_info *infop) {
         dn = mkDeriveNode(dg, portName(g, pp, &portname));
         sz++;
         ND_id(dn) = id++;
-        if (dn > m)
+        if (ND_id(dn) > ND_id(m))
           de = agedge(dg, m, dn, NULL, 1);
         else
           de = agedge(dg, dn, m, NULL, 1);
@@ -592,7 +592,7 @@ static erec *getEdgeList(node_t *n, graph_t *g) {
 /* Given list of edges with node n in derived graph, add corresponding
  * ports to port list pp, starting at index idx. Return next index.
  * If an edge in the derived graph corresponds to multiple real edges,
- * add them in order if address of n is smaller than other node address.
+ * add them in order if id of n is smaller than other node id.
  * Otherwise, reverse order.
  * Attach angles. The value bnd gives next angle after er->alpha.
  */
@@ -615,7 +615,7 @@ static int genPorts(node_t *n, erec *er, bport_t *pp, int idx, double bnd) {
   delta = fmin((bnd - er->alpha) / cnt, ANG);
   angle = er->alpha;
 
-  if (n < other) {
+  if (ND_id(n) < ND_id(other)) {
     i = idx;
     inc = 1;
   } else {
