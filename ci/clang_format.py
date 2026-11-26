@@ -321,7 +321,6 @@ EXCLUDE = (
     "lib/neatogen/stuff.c",
     "lib/neatogen/voronoi.c",
     "lib/ortho/maze.h",
-    "lib/ortho/ortho.c",
     "lib/ortho/rawgraph.c",
     "lib/ortho/rawgraph.h",
     "lib/ortho/sgraph.c",
