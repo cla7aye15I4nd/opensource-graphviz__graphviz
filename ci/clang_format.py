@@ -323,7 +323,6 @@ EXCLUDE = (
     "lib/ortho/maze.h",
     "lib/ortho/rawgraph.c",
     "lib/ortho/rawgraph.h",
-    "lib/ortho/sgraph.c",
     "lib/ortho/structures.h",
     "lib/ortho/trap.h",
     "lib/ortho/trapezoid.c",
