@@ -139,7 +139,7 @@ static Dtdisc_t hdictDisc = {
 #define delta 1        /* weight of length */
 #define mu 500           /* weight of bends */
 
-#define BEND(g,e) ((g->nodes + e->v1)->isVert != (g->nodes + e->v2)->isVert)
+#define BEND(g,e) (g->nodes[e->v1].isVert != g->nodes[e->v2].isVert)
 #define HORZ(g,e) ((g->nodes + e->v1)->isVert)
 #define BIG 16384
 #define CHANSZ(w) (((w)-3)/2)
