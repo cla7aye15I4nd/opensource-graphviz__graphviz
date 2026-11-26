@@ -181,7 +181,7 @@ updateWts (sgraph* g, cell* cp, sedge* ep)
 {
     int i;
     sedge* e;
-    int isBend = BEND(g,ep);
+    const bool isBend = BEND(g,ep);
     const double hsz = CHANSZ(cp->bb.UR.y - cp->bb.LL.y);
     const double vsz = CHANSZ(cp->bb.UR.x - cp->bb.LL.x);
     const double minsz = fmin(hsz, vsz);
