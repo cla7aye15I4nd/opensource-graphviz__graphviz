@@ -26,7 +26,8 @@ typedef struct sedge sedge;
  */
 
 struct snode {
-  int n_val, n_idx;
+  int n_val;
+  size_t n_idx;
   snode *n_dad;
   sedge *n_edge;
   short n_adj;

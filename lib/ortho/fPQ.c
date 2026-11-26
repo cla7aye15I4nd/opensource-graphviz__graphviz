@@ -19,7 +19,7 @@
 
 struct pq {
   snode **pq;
-  int cnt;
+  size_t cnt;
   snode guard;
   size_t size;
 };
@@ -43,15 +43,15 @@ void PQfree(pq_t *pq) {
 void PQinit(pq_t *pq) { pq->cnt = 0; }
 
 static void PQcheck(const pq_t *pq) {
-  for (int i = 1; i <= pq->cnt; i++) {
+  for (size_t i = 1; i <= pq->cnt; i++) {
     assert(N_IDX(pq->pq[i]) == i);
   }
 }
 
-static void PQupheap(pq_t *pq, int k) {
+static void PQupheap(pq_t *pq, size_t k) {
   snode *x = pq->pq[k];
   int v = x->n_val;
-  int next = k / 2;
+  size_t next = k / 2;
   snode *n;
 
   while (N_VAL(n = pq->pq[next]) < v) {
@@ -65,7 +65,7 @@ static void PQupheap(pq_t *pq, int k) {
 }
 
 int PQ_insert(pq_t *pq, snode *np) {
-  if (pq->cnt == (int)pq->size) {
+  if (pq->cnt == pq->size) {
     agerrorf("Heap overflow\n");
     return 1;
   }
@@ -76,13 +76,13 @@ int PQ_insert(pq_t *pq, snode *np) {
   return 0;
 }
 
-static void PQdownheap(pq_t *pq, int k) {
+static void PQdownheap(pq_t *pq, size_t k) {
   snode *x = pq->pq[k];
   int v = N_VAL(x);
-  int lim = pq->cnt / 2;
+  const size_t lim = pq->cnt / 2;
 
   while (k <= lim) {
-    int j = k + k;
+    size_t j = k + k;
     snode *n = pq->pq[j];
     if (j < pq->cnt) {
       if (N_VAL(n) < N_VAL(pq->pq[j + 1])) {
