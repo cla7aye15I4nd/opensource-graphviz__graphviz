@@ -494,15 +494,15 @@ static bool getdoubles2ptf(graph_t *g, char *name, pointf *result) {
   if ((p = agget(g, name))) {
     i = sscanf(p, "%lf,%lf%c", &xf, &yf, &c);
     if (i > 1 && xf > 0 && yf > 0) {
-      result->x = POINTS(xf);
-      result->y = POINTS(yf);
+      result->x = round(INCH2PS(xf));
+      result->y = round(INCH2PS(yf));
       if (c == '!')
         rv = true;
     } else {
       c = '\0';
       i = sscanf(p, "%lf%c", &xf, &c);
       if (i > 0 && xf > 0) {
-        result->y = result->x = POINTS(xf);
+        result->y = result->x = round(INCH2PS(xf));
         if (c == '!')
           rv = true;
       }
@@ -673,7 +673,7 @@ void graph_init(graph_t *g, bool use_rankdir) {
       GD_exact_ranksep(g) = true;
   } else
     xf = DEFAULT_RANKSEP;
-  GD_ranksep(g) = POINTS(xf);
+  GD_ranksep(g) = d2i(round(INCH2PS(xf)));
 
   {
     int showboxes = late_int(g, agfindgraphattr(g, "showboxes"), 0, 0);
