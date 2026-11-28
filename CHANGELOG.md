@@ -13,6 +13,8 @@ and this project adheres to
   through an `int` conversion, avoiding Undefined Behavior. #2875
 - `ranksep` values that exceed `[INT_MIN, INT_MAX]` no longer cause Undefined
   Behavior. #2875
+- An integer overflow when supplying impractically large `weight` attributes has
+  been avoided. #2750
 
 ## [16.1.2] – 2026-11-20
 
