@@ -30,6 +30,7 @@ and this project adheres to
   default font name and size applied.
 - xdot text operations containing adjacent escaped backslashes (`\\\\`) are no
   longer misparsed.
+- fdp layout, when given a fixed seed, is deterministic. #2879
 
 ## [16.1.2] – 2026-11-20
 
