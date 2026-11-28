@@ -7319,6 +7319,36 @@ def test_2866():
     run("dot", "-Kcirco", "-o", os.devnull, src)
 
 
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2869"
+)
+def test_2869():
+    """
+    labels starting with an empty line should not leave the first text span
+    uninitialized
+    https://gitlab.com/graphviz/graphviz/-/issues/2869
+    """
+
+    # `gvrender_textspan` skips empty spans, so the uninitialized `layout` and
+    # `free_layout` fields in `span[0]` are only read in `free_textspan` during
+    # `gvFreeLayout`. `dot` only calls `gvFreeLayout` on a graph when reading a
+    # subsequent input graph (never on the final graph), so feed three graphs to
+    # a single `dot` invocation:
+    #   1. Populate 1-line and 2-line `textspan_t` layouts so freed chunks carry
+    #      stale `layout` / `free_layout` pointers on non-ASan builds.
+    #   2. Trigger `gvFreeLayout` on graph 1, then compile labels starting with
+    #      an empty line (`\n`, `\l`, `\r`).
+    #   3. Trigger `gvFreeLayout` (`free_label` -> `free_textspan`) on graph 2.
+    source = (
+        'digraph { A [label="line 1"]; B [label="line 1\\nline 2"] }\n'
+        'digraph { A [label="\\nline 2"]; B [label="\\n"]; '
+        'C [label="\\lleft"]; D [label="\\rright"] }\n'
+        "digraph {}\n"
+    )
+
+    dot("svg", source=source)
+
+
 @pytest.mark.parametrize(
     "src", ("2870_0.dot", "2870_1.dot", "2870_2.dot", "2870_3.dot")
 )
