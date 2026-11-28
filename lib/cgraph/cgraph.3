@@ -338,8 +338,8 @@ an HTML-like string.
 \fBagstrcanon\fP returns a pointer to a version of the input string
 canonicalized for output for later re-parsing. This includes quoting
 special characters and keywords. The application passes in a buffer as the
-second argument. Note that the buffer may not be used; if the input string is in
-canonical form, the function will just return a pointer to it.
+second argument, of at least \fB2*strlen(s)+3\fP bytes. The canonical version is
+always written to this buffer, and the returned pointer is the buffer.
 The input string must have been created using
 \fBagstrdup\fP or \fBagstrdup_html\fP.
 .SH "RECORDS"

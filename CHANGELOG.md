@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased (17.0.0)]
+
+### Changed
+
+- `agstrcanon` always writes its result into the caller’s buffer and returns
+  that buffer. Previously it returned its input when no quoting was needed, and
+  a string literal for an empty input, so a caller that released the input
+  before using the result read freed memory. #2876
+
+### Fixed
+
+- The plain output formats (`-Tplain`, `-Tplain-ext`) no longer read freed
+  memory when printing a node or edge label whose text is generated, such as
+  `\N` followed by other text, and needs no quoting. Such labels were printed
+  empty or as garbage. #2876
+
 ## [16.1.3] – 2026-12-06
 
 ### Changed
@@ -3740,6 +3756,7 @@ March 13, 2000: Use AM_PROG_LIBTOOL instead of AC_PROG_LIBTOOL
    in configure.in.  John Ellson <ellson@graphviz.org>
 ```
 
+[Unreleased (17.0.0)]: https://gitlab.com/graphviz/graphviz/compare/16.1.3...17.0.0
 [16.1.3]: https://gitlab.com/graphviz/graphviz/compare/16.1.2...16.1.3
 [16.1.2]: https://gitlab.com/graphviz/graphviz/compare/16.1.1...16.1.2
 [16.1.1]: https://gitlab.com/graphviz/graphviz/compare/16.1.0...16.1.1
