@@ -7319,9 +7319,6 @@ def test_2866():
     run("dot", "-Kcirco", "-o", os.devnull, src)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2869"
-)
 def test_2869():
     """
     labels starting with an empty line should not leave the first text span

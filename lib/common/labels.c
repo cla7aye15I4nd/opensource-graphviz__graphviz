@@ -27,9 +27,9 @@ static void storeline(GVC_t *gvc, textlabel_t *lp, char *line,
                       char terminator) {
     pointf size;
     textspan_t *span;
-    size_t oldsz = lp->u.txt.nspans + 1;
+    size_t oldsz = lp->u.txt.nspans;
 
-    lp->u.txt.span = gv_recalloc(lp->u.txt.span, oldsz, oldsz + 1,
+    lp->u.txt.span = gv_recalloc(lp->u.txt.span, oldsz, oldsz + 2,
                                  sizeof(textspan_t));
     span = &lp->u.txt.span[lp->u.txt.nspans];
     span->str = line;
