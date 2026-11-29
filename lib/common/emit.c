@@ -17,6 +17,7 @@
 #include "config.h"
 #include <assert.h>
 #include <cdt/cdt.h>
+#include <common/const.h>
 #include <common/geomprocs.h>
 #include <common/htmltable.h>
 #include <common/render.h>
@@ -70,7 +71,6 @@ typedef struct {
 
 void *init_xdot(Agraph_t *g) {
   char *p;
-  xdot *xd = NULL;
 
   if (!((p = agget(g, "_background")) && p[0])) {
     if (!((p = agget(g, "_draw_")) && p[0])) {
@@ -80,7 +80,7 @@ void *init_xdot(Agraph_t *g) {
   if (debug && Verbose) {
     start_timer();
   }
-  xd = parseXDotF(p, NULL, sizeof(exdot_op));
+  void *const xd = parseXDotF(p, NULL, sizeof(exdot_op));
 
   if (!xd) {
     agwarningf("Could not parse \"_background\" attribute in graph %s\n",
@@ -3106,10 +3106,9 @@ static void freePara(xdot_op *xop) {
 boxf xdotBB(Agraph_t *g) {
   GVC_t *gvc = GD_gvc(g);
   exdot_op *op;
-  double fontsize = 0.0;
-  char *fontname = NULL;
+  double fontsize = DEFAULT_FONTSIZE;
+  char *fontname = DEFAULT_FONTNAME;
   pointf pts[2];
-  boxf bb0;
   boxf bb = GD_bb(g);
   xdot *xd = GD_drawing(g)->xdots;
   textfont_t tf, null_tf = {0};
@@ -3149,7 +3148,7 @@ boxf xdotBB(Agraph_t *g) {
     case xd_polyline:
       op->bb = ptsBB(op->op.u.polygon.pts, op->op.u.polygon.cnt, &bb);
       break;
-    case xd_text:
+    case xd_text: {
       op->span = gv_alloc(sizeof(textspan_t));
       op->span->str = gv_strdup(op->op.u.text.text);
       op->span->just = adjust[op->op.u.text.align];
@@ -3158,13 +3157,14 @@ boxf xdotBB(Agraph_t *g) {
       tf.flags = fontflags;
       op->span->font = dtinsert(gvc->textfont_dt, &tf);
       textspan_size(gvc, op->span);
-      bb0 = textBB(op->op.u.text.x, op->op.u.text.y, op->span);
+      const boxf bb0 = textBB(op->op.u.text.x, op->op.u.text.y, op->span);
       op->bb = bb0;
       expandBB(&bb, bb0.LL);
       expandBB(&bb, bb0.UR);
       if (!xd->freefunc)
         xd->freefunc = freePara;
       break;
+    }
     case xd_font:
       fontsize = op->op.u.font.size;
       fontname = op->op.u.font.name;

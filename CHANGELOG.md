@@ -24,6 +24,12 @@ and this project adheres to
   Behavior. #2875
 - An integer overflow when supplying impractically large `weight` attributes has
   been avoided. #2750
+- Using the `_background` attribute with an xdot text clause (`T …`) no longer
+  crashes.
+- xdot text operations (`T …`) with no preceding font operation (`F …`) have the
+  default font name and size applied.
+- xdot text operations containing adjacent escaped backslashes (`\\\\`) are no
+  longer misparsed.
 
 ## [16.1.2] – 2026-11-20
 

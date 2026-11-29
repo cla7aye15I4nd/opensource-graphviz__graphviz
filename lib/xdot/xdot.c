@@ -11,6 +11,7 @@
 #include "config.h"
 
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <util/agxbuf.h>
@@ -128,6 +129,7 @@ static char *parseString(char *s, char **sp) {
   // now read.
   agxbuf c = {0};
   int j = 0;
+  bool escaping = false; // was the previous byte an escape prefix?
   for (int accounted = 0; accounted < i; ++j) {
     if (s[j] == '\0') {
       agxbfree(&c);
@@ -135,8 +137,11 @@ static char *parseString(char *s, char **sp) {
     }
     agxbputc(&c, s[j]);
     // only count this character if it was not an escape prefix
-    if (s[j] != '\\' || (j > 0 && s[j - 1] == '\\')) {
+    if (escaping || s[j] != '\\') {
+      escaping = false;
       ++accounted;
+    } else {
+      escaping = true;
     }
   }
 
@@ -329,14 +334,13 @@ static char *parseOp(xdot_op *op, char *s, drawfunc_t ops[], int *error) {
 
 #define XDBSIZE 100
 
-/* parseXDotFOn:
- * Parse and append additional xops onto a given xdot object.
+/* Parse and append additional xops onto a given xdot object.
  * Return x.
  */
 xdot *parseXDotFOn(char *s, drawfunc_t fns[], size_t sz, xdot *x) {
   xdot_op op;
   char *ops;
-  size_t oldsz, bufsz;
+  size_t bufsz;
   int error;
 
   if (!s)
@@ -363,7 +367,7 @@ xdot *parseXDotFOn(char *s, drawfunc_t fns[], size_t sz, xdot *x) {
 
   while ((s = parseOp(&op, s, fns, &error))) {
     if (x->cnt == bufsz) {
-      oldsz = bufsz;
+      const size_t oldsz = bufsz;
       bufsz *= 2;
       ops = gv_recalloc(ops, oldsz, bufsz, sz);
     }
@@ -849,8 +853,7 @@ int statXDot(xdot *x, xdot_stats *sp) {
     return NULL;                                                               \
   }
 
-/* radGradient:
- * Parse radial gradient spec
+/* Parse radial gradient spec
  * Return NULL on failure.
  */
 static char *radGradient(char *cp, xdot_color *clr) {
@@ -885,8 +888,7 @@ static char *radGradient(char *cp, xdot_color *clr) {
   return cp;
 }
 
-/* linGradient:
- * Parse linear gradient spec
+/* Parse linear gradient spec
  * Return NULL on failure.
  */
 static char *linGradient(char *cp, xdot_color *clr) {
@@ -917,8 +919,7 @@ static char *linGradient(char *cp, xdot_color *clr) {
   return cp;
 }
 
-/* parseXDotColor:
- * Parse xdot color spec: ordinary or gradient
+/* Parse xdot color spec: ordinary or gradient
  * The result is stored in clr.
  * Return NULL on failure.
  */
