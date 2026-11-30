@@ -16,6 +16,7 @@
 #pragma once
 
 #include <ortho/sgraph.h>
+#include <stddef.h>
 #include <util/alloc.h>
 
 #define N_VAL(n) (n)->n_val
@@ -25,7 +26,7 @@
 #define E_WT(e) (e->weight)
 
 /// @return Created priority queue
-pq_t *PQgen(int sz);
+pq_t *PQgen(size_t sz);
 
 /// @param pq Priority queue to deallocate
 void PQfree(pq_t *pq);

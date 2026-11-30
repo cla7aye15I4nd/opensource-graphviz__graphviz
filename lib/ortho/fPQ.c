@@ -12,18 +12,19 @@
 
 #include "config.h"
 #include <assert.h>
+#include <stdlib.h>
 #include <util/alloc.h>
 
 #include <ortho/fPQ.h>
 
 struct pq {
   snode **pq;
-  int cnt;
+  size_t cnt;
   snode guard;
-  int size;
+  size_t size;
 };
 
-pq_t *PQgen(int sz) {
+pq_t *PQgen(size_t sz) {
   pq_t *const pq = gv_alloc(sizeof(*pq));
   pq->pq = gv_calloc(sz + 1, sizeof(snode *));
   pq->pq[0] = &pq->guard;
@@ -42,15 +43,15 @@ void PQfree(pq_t *pq) {
 void PQinit(pq_t *pq) { pq->cnt = 0; }
 
 static void PQcheck(const pq_t *pq) {
-  for (int i = 1; i <= pq->cnt; i++) {
+  for (size_t i = 1; i <= pq->cnt; i++) {
     assert(N_IDX(pq->pq[i]) == i);
   }
 }
 
-static void PQupheap(pq_t *pq, int k) {
+static void PQupheap(pq_t *pq, size_t k) {
   snode *x = pq->pq[k];
   int v = x->n_val;
-  int next = k / 2;
+  size_t next = k / 2;
   snode *n;
 
   while (N_VAL(n = pq->pq[next]) < v) {
@@ -75,13 +76,13 @@ int PQ_insert(pq_t *pq, snode *np) {
   return 0;
 }
 
-static void PQdownheap(pq_t *pq, int k) {
+static void PQdownheap(pq_t *pq, size_t k) {
   snode *x = pq->pq[k];
   int v = N_VAL(x);
-  int lim = pq->cnt / 2;
+  const size_t lim = pq->cnt / 2;
 
   while (k <= lim) {
-    int j = k + k;
+    size_t j = k + k;
     snode *n = pq->pq[j];
     if (j < pq->cnt) {
       if (N_VAL(n) < N_VAL(pq->pq[j + 1])) {
