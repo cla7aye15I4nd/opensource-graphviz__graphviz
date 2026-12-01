@@ -206,7 +206,7 @@ char *getObjId(GVJ_t *job, void *obj, agxbuf *xb) {
   graph_t *root = job->gvc->g;
   char *gid = GD_drawing(root)->id;
   long idnum = 0;
-  char *pfx = NULL;
+  const char *pfx = NULL;
 
   layerPagePrefix(job, xb);
 
