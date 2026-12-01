@@ -887,7 +887,6 @@ static pointf *polyGraphs(size_t ng, Agraph_t **gs, Agraph_t *root,
 }
 
 pointf *putGraphs(size_t ng, Agraph_t **gs, Agraph_t *root, pack_info *pinfo) {
-  Agraph_t *g;
   pointf *pts = NULL;
   char *s;
 
@@ -900,7 +899,7 @@ pointf *putGraphs(size_t ng, Agraph_t **gs, Agraph_t *root, pack_info *pinfo) {
   boxf *bbs = gv_calloc(ng, sizeof(boxf));
 
   for (size_t i = 0; i < ng; i++) {
-    g = gs[i];
+    Agraph_t *const g = gs[i];
     compute_bb(g);
     bbs[i] = GD_bb(g);
   }
