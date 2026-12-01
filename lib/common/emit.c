@@ -3101,7 +3101,7 @@ static boxf textBB(double x, double y, textspan_t *span) {
 }
 
 static void freePara(xdot_op *xop) {
-  exdot_op *const op = (exdot_op *)((char *)xop - offsetof(exdot_op, op));
+  exdot_op *const op = (exdot_op *)((uintptr_t)xop - offsetof(exdot_op, op));
   if (op->op.kind == xd_text)
     free_textspan(op->span, 1);
 }
