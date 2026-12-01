@@ -3912,8 +3912,8 @@ typedef struct {
   size_t size;       ///< Number of bytes in the token content
 } token_t;
 
-static token_t style_token(char **s) {
-  char *p = *s;
+static token_t style_token(const char **s) {
+  const char *p = *s;
   int token;
 
   while (gv_isspace(*p) || *p == ',')
@@ -3948,15 +3948,14 @@ static token_t style_token(char **s) {
  * the character buffer. One hopes all of the values are used
  * before the function is called again.
  */
-char **parse_style(char *s) {
+char **parse_style(const char *s) {
   static char *parse[FUNLIMIT];
   size_t parse_offsets[sizeof(parse) / sizeof(parse[0])];
   size_t fun = 0;
   bool in_parens = false;
-  char *p;
   static agxbuf ps_xb;
 
-  p = s;
+  const char *p = s;
   while (true) {
     token_t c = style_token(&p);
     if (c.type == 0) {
