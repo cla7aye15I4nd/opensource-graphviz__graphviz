@@ -3108,7 +3108,6 @@ static void freePara(xdot_op *xop) {
 
 boxf xdotBB(Agraph_t *g) {
   GVC_t *gvc = GD_gvc(g);
-  exdot_op *op;
   double fontsize = DEFAULT_FONTSIZE;
   char *fontname = DEFAULT_FONTNAME;
   pointf pts[2];
@@ -3125,7 +3124,7 @@ boxf xdotBB(Agraph_t *g) {
     bb.UR.x = bb.UR.y = -DBL_MAX;
   }
 
-  op = (exdot_op *)xd->ops;
+  exdot_op *op = (exdot_op *)((uintptr_t)xd->ops - offsetof(exdot_op, op));
   for (size_t i = 0; i < xd->cnt; i++) {
     tf = null_tf;
     switch (op->op.kind) {
