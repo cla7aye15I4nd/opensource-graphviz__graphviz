@@ -36,6 +36,8 @@ and this project adheres to
 - The SVG output no longer reads freed memory when a graph with a gradient
   `bgcolor` also has a `_background` drawing whose first filled shape sets no
   fill color. Such a shape was printed with an empty or garbage fill. #2884
+- Combining clusters, subgraphs, and `nslimit1=0` no longer leads to crashes.
+  \#2753, #2754
 
 ## [16.1.2] – 2026-11-20
 

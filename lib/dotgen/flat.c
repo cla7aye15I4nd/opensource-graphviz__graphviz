@@ -262,8 +262,8 @@ int flat_edges(graph_t *g) {
 
   if (GD_rank(g)[0].flat || GD_n_cluster(g) > 0) {
     bool found = false;
-    node_t *n;
-    for (size_t i = 0; !found && (n = GD_rank(g)[0].v[i]); i++) {
+    for (int i = 0; !found && i < GD_rank(g)[0].n; i++) {
+      node_t *const n = GD_rank(g)[0].v[i];
       for (size_t j = 0; !found && (e = ND_flat_in(n).list[j]); j++) {
         if (ED_label(e) && !ED_adjacent(e)) {
           abomination(g);
