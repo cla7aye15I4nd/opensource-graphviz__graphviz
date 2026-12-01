@@ -7416,6 +7416,28 @@ def test_2875(attribute: str):
     dot("svg", source=f"digraph {{ {attribute}; a -> b }}")
 
 
+@pytest.mark.skipif(which("fdp") is None, reason="fdp is not available")
+def test_2879():
+    """
+    fdp, with a fixed seed, should have deterministic layout
+    https://gitlab.com/graphviz/graphviz/-/issues/2879
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "2879.dot"
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through fdp
+    fdp = which("fdp")
+    out = run(fdp, "-Tjson", src)
+    reference = json.loads(out)
+
+    # repeatedly re-run this and we should get the same result
+    for _ in range(30):
+        out = run(fdp, "-Tjson", src)
+        assert reference == json.loads(out), "non-deterministic fdp layout"
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
