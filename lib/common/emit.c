@@ -3113,7 +3113,6 @@ boxf xdotBB(Agraph_t *g) {
   pointf pts[2];
   boxf bb = GD_bb(g);
   xdot *xd = GD_drawing(g)->xdots;
-  textfont_t tf, null_tf = {0};
   unsigned fontflags = 0;
 
   if (!xd)
@@ -3126,7 +3125,6 @@ boxf xdotBB(Agraph_t *g) {
 
   exdot_op *op = (exdot_op *)((uintptr_t)xd->ops - offsetof(exdot_op, op));
   for (size_t i = 0; i < xd->cnt; i++) {
-    tf = null_tf;
     switch (op->op.kind) {
     case xd_filled_ellipse:
     case xd_unfilled_ellipse:
@@ -3154,9 +3152,7 @@ boxf xdotBB(Agraph_t *g) {
       op->span = gv_alloc(sizeof(textspan_t));
       op->span->str = gv_strdup(op->op.u.text.text);
       op->span->just = adjust[op->op.u.text.align];
-      tf.name = fontname;
-      tf.size = fontsize;
-      tf.flags = fontflags;
+      textfont_t tf = {.name = fontname, .size = fontsize, .flags = fontflags};
       op->span->font = dtinsert(gvc->textfont_dt, &tf);
       textspan_size(gvc, op->span);
       const boxf bb0 = textBB(op->op.u.text.x, op->op.u.text.y, op->span);
