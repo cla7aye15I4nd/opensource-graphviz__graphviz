@@ -202,7 +202,6 @@ static void layerPagePrefix(GVJ_t *job, agxbuf *xb) {
 
 /// Use id of root graph if any, plus kind and internal id of object
 char *getObjId(GVJ_t *job, void *obj, agxbuf *xb) {
-  char *id;
   graph_t *root = job->gvc->g;
   char *gid = GD_drawing(root)->id;
   long idnum = 0;
@@ -210,7 +209,7 @@ char *getObjId(GVJ_t *job, void *obj, agxbuf *xb) {
 
   layerPagePrefix(job, xb);
 
-  id = agget(obj, "id");
+  const char *const id = agget(obj, "id");
   if (id && *id != '\0') {
     agxbput(xb, id);
     return agxbuse(xb);
