@@ -3152,7 +3152,10 @@ boxf xdotBB(Agraph_t *g) {
       op->span = gv_alloc(sizeof(textspan_t));
       op->span->str = gv_strdup(op->op.u.text.text);
       op->span->just = adjust[op->op.u.text.align];
-      textfont_t tf = {.name = fontname, .size = fontsize, .flags = fontflags};
+      textfont_t tf = {
+          .name = fontname,
+          .size = fontsize,
+          .flags = (fontflags & ((1u << GV_TEXTFONT_FLAGS_WIDTH) - 1u))};
       op->span->font = dtinsert(gvc->textfont_dt, &tf);
       textspan_size(gvc, op->span);
       const boxf bb0 = textBB(op->op.u.text.x, op->op.u.text.y, op->span);
