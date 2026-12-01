@@ -169,7 +169,6 @@ EXCLUDE = (
     "lib/dotgen/decomp.c",
     "lib/dotgen/dot.h",
     "lib/dotgen/dotinit.c",
-    "lib/dotgen/flat.c",
     "lib/dotgen/sameport.c",
     "lib/edgepaint/edge_distinct_coloring.c",
     "lib/edgepaint/furtherest_point.c",
