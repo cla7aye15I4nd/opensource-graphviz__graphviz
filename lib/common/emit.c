@@ -236,6 +236,8 @@ char *getObjId(GVJ_t *job, void *obj, agxbuf *xb) {
     idnum = AGSEQ((Agedge_t *)obj);
     pfx = "edge";
     break;
+  default:
+    UNREACHABLE();
   }
 
   agxbprint(xb, "%s%ld", pfx, idnum);
