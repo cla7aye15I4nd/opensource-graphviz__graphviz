@@ -162,7 +162,6 @@ EXCLUDE = (
     "lib/common/taper.c",
     "lib/common/types.h",
     "lib/common/usershape.h",
-    "lib/dotgen/class2.c",
     "lib/dotgen/compound.c",
     "lib/dotgen/conc.c",
     "lib/dotgen/decomp.c",
