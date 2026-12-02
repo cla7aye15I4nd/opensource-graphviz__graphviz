@@ -783,7 +783,7 @@ a graph is created or read using \verb"agopen",
 \verb"agread" and \verb"agconcat". If the pointer is NULL, the default
 Cgraph disciplines are used. An application can pass in its own disciplines
 to override the defaults. Note that it doesn't need to provide disciplines for
-all three fields. If any field is the NULL pointer, Cgraph will use the default
+both fields. If any field is the NULL pointer, Cgraph will use the default
 discipline for that task.
 
 The default disciplines are also accessible by name.
@@ -795,16 +795,16 @@ The default disciplines are also accessible by name.
 This is useful because, unlike with \verb"Agdisc_t", all of the fields of
 specific disciplines must be non-NULL.
 
-Cgraph copies the three individual pointers. Thus, these three structures must remain
+Cgraph copies the two individual pointers. Thus, these two structures must remain
 allocated for the life of the graph, though the \verb"Agdisc_t" may be temporary.
 
 \subsubsection{I/O management}
-The I/O discipline is probably the most frequently used of the three, as the I/O requirements of
+The I/O discipline is probably the more frequently used of the two, as the I/O requirements of
 applications vary widely. 
 \begin{verbatim}
   typedef struct Agiodisc_s {
     int (*afread)(void *chan, char *buf, int bufsize);
-    int (*putstr)(void *chan, char *str);
+    int (*putstr)(void *chan, const char *str);
     int (*flush)(void *chan);
   } Agiodisc_t ;
 \end{verbatim}
