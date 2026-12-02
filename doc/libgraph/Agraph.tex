@@ -828,7 +828,7 @@ Graph objects (nodes, edges, subgraphs) use an uninterpreted 64-bit unsigned int
 of type \verb"IDTYPE", as keys.
 The ID discipline gives the application control over how these keys are allocated, and how
 they are mapped to and from strings.
-The ID discipline makes it possible for a Cgraph client
+The ID discipline makes it possible for a Cgraph client to
 control this mapping.  For instance, in one application, the client
 may create IDs that are pointers into another object space defined by
 a front-end interpreter.  In general, the ID discipline must provide
@@ -857,7 +857,7 @@ freeing any resources used.
 The \verb"free" function is called to inform the ID manager that the object labeled with the given ID is
 about to be deleted.
 
-If supported buy the ID discipline, the \verb"map" function is called 
+If supported by the ID discipline, the \verb"map" function is called 
 to convert a string name into an ID for a given object type 
 (AGRAPH, AGNODE, or AGEDGE), with an optional flag that tells if the 
 ID should be allocated if it does not already exist. 
