@@ -840,7 +840,6 @@ a map between internal IDs and external strings.
     void *(*open)(Agraph_t *g, Agdisc_t*);
     long (*map)(void *state, int objtype, char *name, 
                  ulong *id, int createflag);
-    long (*alloc)(void *state, int objtype, ulong id);
     void (*free)(void *state, int objtype, ulong id);
     char *(*print)(void *state, int objtype, ulong id);
     void (*close)(void *state);
@@ -854,12 +853,8 @@ subsequent ID manager calls.
 When the graph is closed, the discipline's \verb"close" function is called to allow for finalizing and
 freeing any resources used.
 
-The \verb"alloc" and \verb"free" functions explicitly create and destroy IDs.  
-The former is used by Cgraph to see if the given ID is available for use. If it is available, the function 
-should allocate it and return \verb"TRUE"; otherwise, it should return \verb"FALSE".
-If it is not available, the calling function will abort the operation.
-\verb"free" is called to inform the ID manager that the object labeled with the given ID is about to be
-deleted.
+The \verb"free" function is called to inform the ID manager that the object labeled with the given ID is
+about to be deleted.
 
 If supported buy the ID discipline, the \verb"map" function is called 
 to convert a string name into an ID for a given object type 
@@ -894,7 +889,7 @@ It is allowed to return a pointer to a static buffer;
 a caller must copy its value if needed past subsequent calls. 
 NULL should be returned by ID managers that do not map names.
 
-Note that the \verb"alloc" and \verb"map" functions do not receive pointers to any 
+Note that the \verb"map" function does not receive a pointer to any 
 newly created object. If a client needs to install object pointers in a handle table, 
 it can obtain them via new object callbacks (Section~\ref{subsec:callbacks}).
 
