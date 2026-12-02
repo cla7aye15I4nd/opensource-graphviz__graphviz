@@ -824,7 +824,8 @@ and constructing a discipline structure using \verb"memiofread" and the defaults
 \lgrindfile{agmemread.tex}
 
 \subsubsection{ID management}
-Graph objects (nodes, edges, subgraphs) use an uninterpreted long integer value as keys.
+Graph objects (nodes, edges, subgraphs) use an uninterpreted 64-bit unsigned integer value,
+of type \verb"IDTYPE", as keys.
 The ID discipline gives the application control over how these keys are allocated, and how
 they are mapped to and from strings.
 The ID discipline makes it possible for a Cgraph client
@@ -834,14 +835,14 @@ a front-end interpreter.  In general, the ID discipline must provide
 a map between internal IDs and external strings.  
 
 \begin{verbatim}
-  typedef unsigned long ulong;
+  typedef uint64_t IDTYPE;
 
   typedef struct Agiddisc_s {
     void *(*open)(Agraph_t *g, Agdisc_t*);
     long (*map)(void *state, int objtype, char *name, 
-                 ulong *id, int createflag);
-    void (*free)(void *state, int objtype, ulong id);
-    char *(*print)(void *state, int objtype, ulong id);
+                 IDTYPE *id, int createflag);
+    void (*free)(void *state, int objtype, IDTYPE id);
+    char *(*print)(void *state, int objtype, IDTYPE id);
     void (*close)(void *state);
     void (*idregister) (void *state, int objtype, void *obj);
   } Agiddisc_t;
