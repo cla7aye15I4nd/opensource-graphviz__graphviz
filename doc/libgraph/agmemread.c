@@ -1,9 +1,7 @@
-#include "config.h"
-
 typedef struct {
     const char *data;
-    int len;
-    int cur;
+    size_t len;
+    size_t cur;
 } rdr_t;
 
 static int memiofread(void *chan, char *buf, int bufsize)
@@ -15,17 +13,18 @@ static int memiofread(void *chan, char *buf, int bufsize)
     rdr_t *s;
 
     if (bufsize == 0) return 0;
-    s = (rdr_t *) chan;
+    s = chan;
     if (s->cur >= s->len)
         return 0;
     l = 0;
     ptr = s->data + s->cur;
     optr = buf;
+    c = *ptr++;
     do {
-        *optr++ = c = *ptr++;
+        *optr++ = c;
         l++;
-    } while (c && (c != '\n') && (l < bufsize));
-    s->cur += l;
+    } while (c != '\n' && l < bufsize && (c = *ptr++));
+    s->cur += (size_t)l;
     return l;
 }
 
@@ -35,7 +34,6 @@ Agraph_t *agmemread(const char *cp)
 {
     rdr_t rdr;
     Agdisc_t disc;
-    Agiodisc_t memIoDisc;
 
     memIoDisc.putstr = AgIoDisc.putstr;
     memIoDisc.flush = AgIoDisc.flush;
@@ -43,8 +41,7 @@ Agraph_t *agmemread(const char *cp)
     rdr.len = strlen(cp);
     rdr.cur = 0;
 
-    disc.mem = NULL;
-    disc.id = NULL;
+    disc.id = &AgIdDisc;
     disc.io = &memIoDisc;
-    return agread (&rdr, &disc);
+    return agread(&rdr, &disc);
 }
