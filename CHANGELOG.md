@@ -15,6 +15,8 @@ and this project adheres to
   Behavior. #2875
 - An integer overflow when supplying impractically large `weight` attributes has
   been avoided. #2750
+- A crash when rendering multiple graphs containing labels with blank lines has
+  been fixed. #2869
 
 ## [16.1.2] – 2026-11-20
 
