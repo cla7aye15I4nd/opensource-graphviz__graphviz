@@ -7416,6 +7416,29 @@ def test_2875(attribute: str):
     dot("svg", source=f"digraph {{ {attribute}; a -> b }}")
 
 
+@pytest.mark.xfail(
+    raises=subprocess.CalledProcessError,
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2876",
+    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+)
+def test_2876():
+    """
+    `-Tplain` should not read a label after it has been freed
+    https://gitlab.com/graphviz/graphviz/-/issues/2876
+    """
+
+    # `\N` and `\T` expand to label text that is not otherwise in the string
+    # dictionary, and that needs no quoting
+    source = 'digraph { ab [label="\\Nx"]; ab -> cd [label="\\Ty"]; }'
+
+    try:
+        dot("plain", source=source)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
+
+
 @pytest.mark.skipif(which("fdp") is None, reason="fdp is not available")
 def test_2879():
     """
