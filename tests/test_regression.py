@@ -3842,7 +3842,6 @@ def test_2325():
     dot("svg", input)
 
 
-@pytest.mark.xfail(raises=AssertionError, reason="FIXME", strict=True)
 def test_2325_1():
     """
     using more than 63 styles should not drop all styles

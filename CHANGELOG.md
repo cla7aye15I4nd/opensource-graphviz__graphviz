@@ -25,6 +25,8 @@ and this project adheres to
 - A heap buffer overflow in neato’s stress majorization, when it lays out more
   dimensions than the graph has nodes (for example `start=self dim=3` or
   `mode=hier dim=4` on two nodes), has been fixed. #2888
+- `style` strings with more than 63 styles are truncated to 63 styles instead of
+  incorrectly reusing stale data from the last `style` parse.
 
 ## [16.1.3] – 2026-12-06
 
