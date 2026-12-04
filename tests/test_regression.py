@@ -7461,6 +7461,31 @@ def test_2879():
         assert reference == json.loads(out), "non-deterministic fdp layout"
 
 
+@pytest.mark.xfail(
+    platform.system() == "Windows",
+    raises=subprocess.CalledProcessError,
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2880",
+    strict=True,
+)
+def test_2880():
+    """
+    Graphviz should not crash when processing this graph
+    https://gitlab.com/graphviz/graphviz/-/issues/2880
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "2880.dot"
+    assert src.exists(), "unexpectedly missing test case"
+
+    # run this through Graphviz
+    try:
+        dot("svg", src)
+    except subprocess.CalledProcessError as e:
+        # only fail if we crashed, not exited with failure
+        if e.returncode != 1:
+            raise
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
