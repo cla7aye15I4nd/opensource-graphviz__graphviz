@@ -202,15 +202,14 @@ static void layerPagePrefix(GVJ_t *job, agxbuf *xb) {
 
 /// Use id of root graph if any, plus kind and internal id of object
 char *getObjId(GVJ_t *job, void *obj, agxbuf *xb) {
-  char *id;
   graph_t *root = job->gvc->g;
   char *gid = GD_drawing(root)->id;
   long idnum = 0;
-  char *pfx = NULL;
+  const char *pfx = NULL;
 
   layerPagePrefix(job, xb);
 
-  id = agget(obj, "id");
+  const char *const id = agget(obj, "id");
   if (id && *id != '\0') {
     agxbput(xb, id);
     return agxbuse(xb);
@@ -236,6 +235,8 @@ char *getObjId(GVJ_t *job, void *obj, agxbuf *xb) {
     idnum = AGSEQ((Agedge_t *)obj);
     pfx = "edge";
     break;
+  default:
+    UNREACHABLE();
   }
 
   agxbprint(xb, "%s%ld", pfx, idnum);
@@ -3101,20 +3102,18 @@ static boxf textBB(double x, double y, textspan_t *span) {
 }
 
 static void freePara(xdot_op *xop) {
-  exdot_op *const op = (exdot_op *)((char *)xop - offsetof(exdot_op, op));
+  exdot_op *const op = (exdot_op *)((uintptr_t)xop - offsetof(exdot_op, op));
   if (op->op.kind == xd_text)
     free_textspan(op->span, 1);
 }
 
 boxf xdotBB(Agraph_t *g) {
   GVC_t *gvc = GD_gvc(g);
-  exdot_op *op;
   double fontsize = DEFAULT_FONTSIZE;
   char *fontname = DEFAULT_FONTNAME;
   pointf pts[2];
   boxf bb = GD_bb(g);
   xdot *xd = GD_drawing(g)->xdots;
-  textfont_t tf, null_tf = {0};
   unsigned fontflags = 0;
 
   if (!xd)
@@ -3125,9 +3124,8 @@ boxf xdotBB(Agraph_t *g) {
     bb.UR.x = bb.UR.y = -DBL_MAX;
   }
 
-  op = (exdot_op *)xd->ops;
+  exdot_op *op = (exdot_op *)((uintptr_t)xd->ops - offsetof(exdot_op, op));
   for (size_t i = 0; i < xd->cnt; i++) {
-    tf = null_tf;
     switch (op->op.kind) {
     case xd_filled_ellipse:
     case xd_unfilled_ellipse:
@@ -3155,9 +3153,10 @@ boxf xdotBB(Agraph_t *g) {
       op->span = gv_alloc(sizeof(textspan_t));
       op->span->str = gv_strdup(op->op.u.text.text);
       op->span->just = adjust[op->op.u.text.align];
-      tf.name = fontname;
-      tf.size = fontsize;
-      tf.flags = fontflags;
+      textfont_t tf = {
+          .name = fontname,
+          .size = fontsize,
+          .flags = (fontflags & ((1u << GV_TEXTFONT_FLAGS_WIDTH) - 1u))};
       op->span->font = dtinsert(gvc->textfont_dt, &tf);
       textspan_size(gvc, op->span);
       const boxf bb0 = textBB(op->op.u.text.x, op->op.u.text.y, op->span);
@@ -3913,8 +3912,8 @@ typedef struct {
   size_t size;       ///< Number of bytes in the token content
 } token_t;
 
-static token_t style_token(char **s) {
-  char *p = *s;
+static token_t style_token(const char **s) {
+  const char *p = *s;
   int token;
 
   while (gv_isspace(*p) || *p == ',')
@@ -3949,15 +3948,14 @@ static token_t style_token(char **s) {
  * the character buffer. One hopes all of the values are used
  * before the function is called again.
  */
-char **parse_style(char *s) {
+char **parse_style(const char *s) {
   static char *parse[FUNLIMIT];
   size_t parse_offsets[sizeof(parse) / sizeof(parse[0])];
   size_t fun = 0;
   bool in_parens = false;
-  char *p;
   static agxbuf ps_xb;
 
-  p = s;
+  const char *p = s;
   while (true) {
     token_t c = style_token(&p);
     if (c.type == 0) {

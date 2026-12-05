@@ -887,10 +887,7 @@ static pointf *polyGraphs(size_t ng, Agraph_t **gs, Agraph_t *root,
 }
 
 pointf *putGraphs(size_t ng, Agraph_t **gs, Agraph_t *root, pack_info *pinfo) {
-  int v;
-  Agraph_t *g;
   pointf *pts = NULL;
-  char *s;
 
   if (ng == 0)
     return NULL;
@@ -901,7 +898,7 @@ pointf *putGraphs(size_t ng, Agraph_t **gs, Agraph_t *root, pack_info *pinfo) {
   boxf *bbs = gv_calloc(ng, sizeof(boxf));
 
   for (size_t i = 0; i < ng; i++) {
-    g = gs[i];
+    Agraph_t *const g = gs[i];
     compute_bb(g);
     bbs[i] = GD_bb(g);
   }
@@ -910,8 +907,9 @@ pointf *putGraphs(size_t ng, Agraph_t **gs, Agraph_t *root, pack_info *pinfo) {
     if (pinfo->flags & PK_USER_VALS) {
       pinfo->vals = gv_calloc(ng, sizeof(packval_t));
       for (size_t i = 0; i < ng; i++) {
-        s = agget(gs[i], "sortv");
-        if (s && sscanf(s, "%d", &v) > 0 && v >= 0)
+        const char *const s = agget(gs[i], "sortv");
+        unsigned v;
+        if (s && sscanf(s, "%u", &v) > 0)
           pinfo->vals[i] = v;
       }
     }

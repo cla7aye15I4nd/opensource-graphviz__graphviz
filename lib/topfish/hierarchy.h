@@ -43,12 +43,12 @@ typedef struct {
     LIST(int) nvtxs;
     /* Node i on level k is mapped to coarse node v2cv[k][i] on level k+1
      */
-    int ** v2cv;
+    LIST(int *) v2cv;
     /* Coarse node i on level k contains nodes cv2v[k][2*i] and 
      * cv2v[k][2*i+1] on level k-1. If it contains only 1 node, then
      * cv2v[k][2*i+1] will be -1
      */
-    int ** cv2v;
+    LIST(int *) cv2v;
 } Hierarchy;
 
 typedef struct {
