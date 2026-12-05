@@ -31,6 +31,8 @@ and this project adheres to
 - xdot text operations containing adjacent escaped backslashes (`\\\\`) are no
   longer misparsed.
 - fdp layout, when given a fixed seed, is deterministic. #2879
+- A crash when rendering multiple graphs containing labels with blank lines has
+  been fixed. #2869
 
 ## [16.1.2] – 2026-11-20
 
