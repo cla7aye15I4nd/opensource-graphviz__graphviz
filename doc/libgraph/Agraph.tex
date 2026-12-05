@@ -783,7 +783,7 @@ a graph is created or read using \verb"agopen",
 \verb"agread" and \verb"agconcat". If the pointer is NULL, the default
 Cgraph disciplines are used. An application can pass in its own disciplines
 to override the defaults. Note that it doesn't need to provide disciplines for
-all three fields. If any field is the NULL pointer, Cgraph will use the default
+both fields. If any field is the NULL pointer, Cgraph will use the default
 discipline for that task.
 
 The default disciplines are also accessible by name.
@@ -795,16 +795,16 @@ The default disciplines are also accessible by name.
 This is useful because, unlike with \verb"Agdisc_t", all of the fields of
 specific disciplines must be non-NULL.
 
-Cgraph copies the three individual pointers. Thus, these three structures must remain
+Cgraph copies the two individual pointers. Thus, these two structures must remain
 allocated for the life of the graph, though the \verb"Agdisc_t" may be temporary.
 
 \subsubsection{I/O management}
-The I/O discipline is probably the most frequently used of the three, as the I/O requirements of
+The I/O discipline is probably the more frequently used of the two, as the I/O requirements of
 applications vary widely. 
 \begin{verbatim}
   typedef struct Agiodisc_s {
     int (*afread)(void *chan, char *buf, int bufsize);
-    int (*putstr)(void *chan, char *str);
+    int (*putstr)(void *chan, const char *str);
     int (*flush)(void *chan);
   } Agiodisc_t ;
 \end{verbatim}
@@ -824,7 +824,8 @@ and constructing a discipline structure using \verb"memiofread" and the defaults
 \lgrindfile{agmemread.tex}
 
 \subsubsection{ID management}
-Graph objects (nodes, edges, subgraphs) use an uninterpreted long integer value as keys.
+Graph objects (nodes, edges, subgraphs) use an uninterpreted 64-bit unsigned integer value,
+of type \verb"IDTYPE", as keys.
 The ID discipline gives the application control over how these keys are allocated, and how
 they are mapped to and from strings.
 The ID discipline makes it possible for a Cgraph client
@@ -834,15 +835,14 @@ a front-end interpreter.  In general, the ID discipline must provide
 a map between internal IDs and external strings.  
 
 \begin{verbatim}
-  typedef unsigned long ulong;
+  typedef uint64_t IDTYPE;
 
   typedef struct Agiddisc_s {
     void *(*open)(Agraph_t *g, Agdisc_t*);
     long (*map)(void *state, int objtype, char *name, 
-                 ulong *id, int createflag);
-    long (*alloc)(void *state, int objtype, ulong id);
-    void (*free)(void *state, int objtype, ulong id);
-    char *(*print)(void *state, int objtype, ulong id);
+                 IDTYPE *id, int createflag);
+    void (*free)(void *state, int objtype, IDTYPE id);
+    char *(*print)(void *state, int objtype, IDTYPE id);
     void (*close)(void *state);
     void (*idregister) (void *state, int objtype, void *obj);
   } Agiddisc_t;
@@ -854,12 +854,8 @@ subsequent ID manager calls.
 When the graph is closed, the discipline's \verb"close" function is called to allow for finalizing and
 freeing any resources used.
 
-The \verb"alloc" and \verb"free" functions explicitly create and destroy IDs.  
-The former is used by Cgraph to see if the given ID is available for use. If it is available, the function 
-should allocate it and return \verb"TRUE"; otherwise, it should return \verb"FALSE".
-If it is not available, the calling function will abort the operation.
-\verb"free" is called to inform the ID manager that the object labeled with the given ID is about to be
-deleted.
+The \verb"free" function is called to inform the ID manager that the object labeled with the given ID is
+about to be deleted.
 
 If supported buy the ID discipline, the \verb"map" function is called 
 to convert a string name into an ID for a given object type 
@@ -894,7 +890,7 @@ It is allowed to return a pointer to a static buffer;
 a caller must copy its value if needed past subsequent calls. 
 NULL should be returned by ID managers that do not map names.
 
-Note that the \verb"alloc" and \verb"map" functions do not receive pointers to any 
+Note that the \verb"map" function does not receive a pointer to any 
 newly created object. If a client needs to install object pointers in a handle table, 
 it can obtain them via new object callbacks (Section~\ref{subsec:callbacks}).
 
