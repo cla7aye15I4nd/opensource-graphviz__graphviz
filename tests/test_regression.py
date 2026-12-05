@@ -6402,11 +6402,6 @@ def test_2750():
             raise
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2753",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2753():
     """
     Graphviz should not crash when processing this graph
@@ -6426,11 +6421,6 @@ def test_2753():
             raise
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2754",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2754():
     """
     Graphviz should not crash when processing this graph
