@@ -1451,7 +1451,7 @@ static void emit_background(GVJ_t *job, graph_t *g) {
   xdot *xd;
   char *str;
   int dfltColor;
-  // gradient stop colours; the render state refers to them until the xdot
+  // gradient stop colors; the render state refers to them until the xdot
   // replay is done, so they are released at the end
   char *clrs[2] = {0};
 

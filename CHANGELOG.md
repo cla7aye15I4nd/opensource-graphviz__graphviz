@@ -33,7 +33,7 @@ and this project adheres to
 - fdp layout, when given a fixed seed, is deterministic. #2879
 - The SVG output no longer reads freed memory when a graph with a gradient
   `bgcolor` also has a `_background` drawing whose first filled shape sets no
-  fill colour. Such a shape was printed with an empty or garbage fill. #2884
+  fill color. Such a shape was printed with an empty or garbage fill. #2884
 
 ## [16.1.2] – 2026-11-20
 
