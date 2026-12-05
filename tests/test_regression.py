@@ -7368,6 +7368,23 @@ def test_2870(src: str):
             raise
 
 
+def test_2884():
+    """
+    `-Tsvg` should not read a fill color after it has been freed when it replays
+    a `_background` drawing on top of a gradient `bgcolor`
+    https://gitlab.com/graphviz/graphviz/-/issues/2884
+    """
+
+    # the `_background` polygon sets no color of its own, so it takes the fill
+    # color `bgcolor` left behind: the first stop of the gradient
+    source = 'graph { bgcolor="red:blue"; _background="P 3 0 0 0 40 40 40 "; }'
+    output = dot("svg", source=source)
+
+    assert re.search(
+        r'<polygon fill="red" stroke="none" points="0,0 ', output
+    ), "background polygon fill missing or corrupted"
+
+
 @pytest.mark.parametrize(
     "image",
     (
