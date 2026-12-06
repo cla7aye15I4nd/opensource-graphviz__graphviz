@@ -828,7 +828,7 @@ Graph objects (nodes, edges, subgraphs) use an uninterpreted 64-bit unsigned int
 of type \verb"IDTYPE", as keys.
 The ID discipline gives the application control over how these keys are allocated, and how
 they are mapped to and from strings.
-The ID discipline makes it possible for a Cgraph client
+The ID discipline makes it possible for a Cgraph client to
 control this mapping.  For instance, in one application, the client
 may create IDs that are pointers into another object space defined by
 a front-end interpreter.  In general, the ID discipline must provide
@@ -857,7 +857,7 @@ freeing any resources used.
 The \verb"free" function is called to inform the ID manager that the object labeled with the given ID is
 about to be deleted.
 
-If supported buy the ID discipline, the \verb"map" function is called 
+If supported by the ID discipline, the \verb"map" function is called 
 to convert a string name into an ID for a given object type 
 (AGRAPH, AGNODE, or AGEDGE), with an optional flag that tells if the 
 ID should be allocated if it does not already exist. 
@@ -895,14 +895,17 @@ newly created object. If a client needs to install object pointers in a handle t
 it can obtain them via new object callbacks (Section~\ref{subsec:callbacks}).
 
 To make this mechanism accessible, Cgraph provides functions
-to create objects by ID instead of external name:
+to find objects by ID instead of external name:
 \begin{verbatim}
-  Agnode_t *agidnode(Agraph_t *g, unsigned long id, int create);
+  Agnode_t *agidnode(Agraph_t *g, IDTYPE id, int createflag);
   Agedge_t *agidedge(Agraph_t *g, Agnode_t *t, Agnode_t *h, 
-                     unsigned long id, int create);
-  Agraph_t *agidsubg(Agraph_t *g, unsigned long id, int create);
+                     IDTYPE id, int createflag);
+  Agraph_t *agidsubg(Agraph_t *g, IDTYPE id);
 \end{verbatim}
-Note that, with the default ID discipline, these functions return NULL.
+These functions return NULL if no object with the given ID exists; they do not
+create new objects. If \verb"g" is a subgraph and the node or edge is not in it
+but is in the root graph, \verb"agidnode" and \verb"agidedge" with a non-zero
+\verb"createflag" insert it into \verb"g" and return it.
 
 \subsection{Flattened node and edge lists}
 For random access, nodes and edges are usually stored in splay trees. 
