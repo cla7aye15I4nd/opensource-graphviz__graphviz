@@ -36,7 +36,7 @@ if [ "${build_system}" = "cmake" ]; then
         unzip ${DIR}/${ID}_${VERSION_ID}_Graphviz-${GV_VERSION}-Darwin.zip
         sudo cp -rp Graphviz-${GV_VERSION}-Darwin/* /usr/local
     else
-        rpm --install --force -vv ${DIR}/${ID}_${VERSION_ID}_graphviz-${GV_VERSION}-cmake.rpm
+        rpm --install --force --nosignature -vv ${DIR}/${ID}_${VERSION_ID}_graphviz-${GV_VERSION}-cmake.rpm
     fi
 else
     if [ "${ID_LIKE:-}" = "debian" ]; then
@@ -51,6 +51,6 @@ else
         sudo installer -verbose -target / -pkg ${DIR}/${ID}_${VERSION_ID}_graphviz-${GV_VERSION}-${ARCH}.pkg
     else
         tar xvf ${DIR}/${ID}_${VERSION_ID}_graphviz-${GV_VERSION}-rpms.tar.xz
-        rpm --install --force -vv graphviz-*${GV_VERSION}*.rpm
+        rpm --install --force --nosignature -vv graphviz-*${GV_VERSION}*.rpm
     fi
 fi

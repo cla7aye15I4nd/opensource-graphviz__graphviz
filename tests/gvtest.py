@@ -359,6 +359,27 @@ def is_fedora() -> bool:
     return freedesktop_os_release().get("ID") == "fedora"
 
 
+def is_fedora_43() -> bool:
+    """is the current environment Fedora 43?"""
+    if not is_fedora():
+        return False
+    return freedesktop_os_release().get("VERSION_ID") == "43"
+
+
+def is_fedora_44() -> bool:
+    """is the current environment Fedora 44?"""
+    if not is_fedora():
+        return False
+    return freedesktop_os_release().get("VERSION_ID") == "44"
+
+
+def is_fedora_45() -> bool:
+    """is the current environment Fedora 45?"""
+    if not is_fedora():
+        return False
+    return freedesktop_os_release().get("VERSION_ID") == "45"
+
+
 def is_macos() -> bool:
     """is the current platform macOS?"""
     return platform.system() == "Darwin"
