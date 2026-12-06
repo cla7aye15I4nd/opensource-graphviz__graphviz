@@ -7450,11 +7450,6 @@ def test_2875(attribute: str):
     dot("svg", source=f"digraph {{ {attribute}; a -> b }}")
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2876",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2876():
     """
     `-Tplain` should not read a label after it has been freed

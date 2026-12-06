@@ -29,6 +29,7 @@
 #include <stddef.h>
 #include <stdio.h> /* need sprintf() */
 #include <stdlib.h>
+#include <string.h>
 #include <util/alloc.h>
 #include <util/bitarray.h>
 #include <util/gv_ctype.h>
@@ -121,7 +122,8 @@ static bool is_escape(const char *str) {
 }
 
 /* Canonicalize ordinary strings.
- * Assumes buf is large enough to hold output.
+ * Assumes buf is large enough to hold output. The result is always written to
+ * and returned as buf, so it remains valid if the caller releases arg.
  */
 static char *agstrcanon_(char *arg, char *buf) {
   char *s, *p;
@@ -135,8 +137,11 @@ static char *agstrcanon_(char *arg, char *buf) {
       = {"node", "edge", "strict", "graph", "digraph", "subgraph", NULL};
   const char **tok;
 
-  if (EMPTY(arg))
-    return "\"\"";
+  if (EMPTY(arg)) {
+    static const char QUOTED_EMPTY[] = "\"\"";
+    memcpy(buf, QUOTED_EMPTY, sizeof(QUOTED_EMPTY));
+    return buf;
+  }
   s = arg;
   p = buf;
   *p++ = '\"';
@@ -208,7 +213,11 @@ static char *agstrcanon_(char *arg, char *buf) {
   for (tok = tokenlist; *tok; tok++)
     if (!strcasecmp(*tok, arg))
       return buf;
-  return arg;
+
+  // No quoting is needed. Return a copy of `arg`, so the result stays valid
+  // if the caller releases `arg`.
+  memcpy(buf, arg, strlen(arg) + 1);
+  return buf;
 }
 
 /**

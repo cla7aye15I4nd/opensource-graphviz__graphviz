@@ -686,10 +686,9 @@ Cgraph provides three functions to handle this. The simplest is \verb"agcanonStr
 It returns a pointer to a canonical version of the input string. It uses an internal 
 buffer, so the returned string should be written or copied before another call to 
 \verb"agcanonStr". \verb"agstrcanon(s,buf)" is identical, except the calling function
-also supplies a buffer where the canonical version may be written. An application should only use
-the returned pointer, as it is possible the buffer will not be used at all. The buffer
-needs to be large enough to hold the canonical version. Normally, an expansion of 
-\verb"2*strlen(s)+2" is sufficient.
+also supplies a buffer where the canonical version is written. The returned pointer is
+this buffer. The buffer needs to be large enough to hold the canonical version. An expansion of 
+\verb"2*strlen(s)+3" is sufficient.
 
 Both \verb"agcanonStr" and \verb"agstrcanon" assume that string argument is a
 shared string. For convenience, the library also provides the function \verb"agcanon(s,h)".
