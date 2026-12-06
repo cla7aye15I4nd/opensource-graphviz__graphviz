@@ -97,6 +97,6 @@ endif()
 
 # Specify library version and soversion
 set_target_properties(cgraph PROPERTIES
-  VERSION 10.0.2
-  SOVERSION 10
+  VERSION 11.0.0
+  SOVERSION 11
 )
