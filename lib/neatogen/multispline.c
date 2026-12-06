@@ -711,21 +711,25 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
     }
 
     if (mult == 1 || Concentrate) {
-	poly = trip->poly;
-	Pedge_t *medges = gv_calloc(poly.pn, sizeof(Pedge_t));
-	for (size_t j = 0; j < poly.pn; j++) {
-	    medges[j].a = poly.ps[j];
-	    medges[j].b = poly.ps[(j + 1) % poly.pn];
+	// `trip` owns this polygon, so use a separate copy rather than `poly`, which
+	// is freed on exit
+	const Ppoly_t corridor = trip->poly;
+	Pedge_t *medges = gv_calloc(corridor.pn, sizeof(Pedge_t));
+	for (size_t j = 0; j < corridor.pn; j++) {
+	    medges[j].a = corridor.ps[j];
+	    medges[j].b = corridor.ps[(j + 1) % corridor.pn];
 	}
 	assert(t >= 0);
-	tweakPath(poly, (size_t)t, pl);
-	if (Proutespline(medges, poly.pn, pl, (Pvector_t[2]){0}, &spl) < 0) {
+	tweakPath(corridor, (size_t)t, pl);
+	const bool failed_routing =
+	  Proutespline(medges, corridor.pn, pl, (Pvector_t[2]){0}, &spl) < 0;
+	free(medges);
+	if (failed_routing) {
 	    agwarningf("Could not create control points for multiple spline for edge (%s,%s)\n", agnameof(agtail(e)), agnameof(aghead(e)));
 	    rv = 1;
 	    goto finish;
 	}
 	finishEdge(e, spl, aghead(e) != head);
-	free(medges);
 
 	return 0;
     }

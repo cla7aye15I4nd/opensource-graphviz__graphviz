@@ -557,7 +557,10 @@ void makeSpline(edge_t *e, Ppoly_t **obs, int npoly, bool chkPts) {
 
     size_t n_barriers;
     make_barriers(obs, npoly, pp, qp, &barriers, &n_barriers);
-    if (Proutespline(barriers, n_barriers, line, (Pvector_t[2]){0}, &spline) < 0) {
+    const bool failed_routing =
+      Proutespline(barriers, n_barriers, line, (Pvector_t[2]){0}, &spline) < 0;
+    free(barriers);
+    if (failed_routing) {
 	agerrorf("makeSpline: failed to make spline edge (%s,%s)\n", agnameof(agtail(e)), agnameof(aghead(e)));
 	return;
     }
@@ -566,7 +569,6 @@ void makeSpline(edge_t *e, Ppoly_t **obs, int npoly, bool chkPts) {
     if (Verbose > 1)
 	fprintf(stderr, "spline %s %s\n", agnameof(agtail(e)), agnameof(aghead(e)));
     clip_and_install(e, aghead(e), spline.ps, spline.pn, &sinfo);
-    free(barriers);
     addEdgeLabels(e);
 }
 

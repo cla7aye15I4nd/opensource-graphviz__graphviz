@@ -20,6 +20,8 @@ and this project adheres to
   memory when printing a node or edge label whose text is generated, such as
   `\N` followed by other text, and needs no quoting. Such labels were printed
   empty or as garbage. #2876
+- A double free when neato fails to route a multi-edge or concentrated spline
+  has been fixed. #2883
 
 ## [16.1.3] – 2026-12-06
 
@@ -3756,7 +3758,7 @@ March 13, 2000: Use AM_PROG_LIBTOOL instead of AC_PROG_LIBTOOL
    in configure.in.  John Ellson <ellson@graphviz.org>
 ```
 
-[Unreleased (17.0.0)]: https://gitlab.com/graphviz/graphviz/compare/16.1.3...17.0.0
+[Unreleased (17.0.0)]: https://gitlab.com/graphviz/graphviz/compare/16.1.3...main
 [16.1.3]: https://gitlab.com/graphviz/graphviz/compare/16.1.2...16.1.3
 [16.1.2]: https://gitlab.com/graphviz/graphviz/compare/16.1.1...16.1.2
 [16.1.1]: https://gitlab.com/graphviz/graphviz/compare/16.1.0...16.1.1
