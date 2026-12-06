@@ -183,18 +183,6 @@ static void xdot_style (GVJ_t *job)
     while ((p = *s++)) {
 	if (streq(p, "filled") || streq(p, "bold") || streq(p, "setlinewidth")) continue;
         agxbput(&xb, p);
-        while (*p)
-            p++;
-        p++;
-        if (*p) {  /* arguments */
-            agxbputc(&xb, '(');
-            for (const char *separator = ""; *p; separator = ",") {
-                agxbprint(&xb, "%s%s", separator, p);
-                while (*p) p++;
-                p++;
-            }
-            agxbputc(&xb, ')');
-        }
         xdot_str (job, "S ", agxbuse(&xb));
     }
 
