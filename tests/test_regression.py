@@ -7573,39 +7573,11 @@ def test_2888(source: str, nodes: tuple[str, ...]):
 @pytest.mark.parametrize(
     "source",
     (
-        # the circuit model never worked, so these fail without ASan too
-        pytest.param(
-            "graph { mode=KK; model=circuit; a -- b; b -- c; c -- a; }",
-            marks=pytest.mark.xfail(
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2889",
-                strict=True,
-            ),
-        ),
-        pytest.param(
-            "graph { mode=KK; model=circuit; pack=true; a -- b; c -- d; }",
-            marks=pytest.mark.xfail(
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2889",
-                strict=True,
-            ),
-        ),
-        pytest.param(
-            "graph { mode=KK; model=mds; a -- b [len=2]; b -- c; a -- c [len=3]; "
-            "c -- d; }",
-            marks=pytest.mark.xfail(
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2889",
-                strict=which("neato") is not None
-                and is_asan_instrumented(which("neato")),
-            ),
-        ),
-        pytest.param(
-            "graph { mode=KK; model=mds; pack=true; a -- b [len=2]; b -- c; "
-            "c -- d [len=3]; e -- f; }",
-            marks=pytest.mark.xfail(
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2889",
-                strict=which("neato") is not None
-                and is_asan_instrumented(which("neato")),
-            ),
-        ),
+        "graph { mode=KK; model=circuit; a -- b; b -- c; c -- a; }",
+        "graph { mode=KK; model=circuit; pack=true; a -- b; c -- d; }",
+        "graph { mode=KK; model=mds; a -- b [len=2]; b -- c; a -- c [len=3]; c -- d; }",
+        "graph { mode=KK; model=mds; pack=true; a -- b [len=2]; b -- c; "
+        "c -- d [len=3]; e -- f; }",
     ),
 )
 def test_2889(source: str):
