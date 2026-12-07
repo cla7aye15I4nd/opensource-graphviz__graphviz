@@ -6548,6 +6548,50 @@ def test_2760():
             raise
 
 
+@pytest.mark.parametrize(
+    "source,same_rank",
+    (
+        (
+            "digraph { subgraph cluster_a { a -> b } "
+            "subgraph cluster_b { x -> y -> z } { rank=same; b; z } }",
+            ("b", "z"),
+        ),
+        (
+            "digraph { subgraph cluster_a { a; b -> c } "
+            "subgraph cluster_b { x -> y -> z } { rank=same; b; x } }",
+            ("b", "x"),
+        ),
+    ),
+)
+@pytest.mark.xfail(
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2760",
+    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+)
+def test_2760_rankset_after_cluster(source: str, same_rank: tuple[str, str]):
+    """
+    a `rank=same` set that follows a cluster sharing one of its nodes should be
+    laid out as if it came first, not crash
+    https://gitlab.com/graphviz/graphviz/-/issues/2760
+    """
+    proc = subprocess.run(
+        ["dot", "-Tplain"],
+        input=source,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+        text=True,
+    )
+    assert proc.returncode == 0, f"dot failed:\n{proc.stderr}"
+
+    # the rank set should be honored
+    y = {}
+    for line in proc.stdout.splitlines():
+        fields = line.split()
+        if fields[0] == "node":
+            y[fields[1]] = float(fields[3])
+    assert y[same_rank[0]] == y[same_rank[1]], "rank=same was not honored"
+
+
 @pytest.mark.parametrize("variant", ("2761.dot", "2761_1.dot"))
 def test_2761(variant: str):
     """
