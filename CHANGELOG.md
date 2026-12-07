@@ -37,6 +37,11 @@ and this project adheres to
   (`model=circuit`, `model=mds`) has been fixed. `model=circuit` now uses the
   circuit model for connected graphs instead of always falling back to the
   shortest path model. #2889
+- dot no longer crashes or reports errors such as `install_in_rank` when a
+  node is in both a cluster and a `rank=same`, `rank=min`, `rank=max`,
+  `rank=source` or `rank=sink` subgraph that comes after the cluster. Such a
+  node now leaves the cluster as it already did when the rank subgraph came
+  first. #2760
 
 ## [16.1.3] – 2026-12-06
 

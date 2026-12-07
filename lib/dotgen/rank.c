@@ -327,20 +327,36 @@ static void collapse_cluster(graph_t *g, graph_t *subg) {
     dot_scan_ranks(subg);
 }
 
-/* Execute union commands for "same rank" subgraphs and clusters. */
-static void collapse_sets(graph_t *rg, graph_t *g) {
+/* Execute union commands for "same rank" subgraphs (`clusters == false`) or
+ * clusters (`clusters == true`).
+ */
+static void collapse_sets_(graph_t *rg, graph_t *g, bool clusters) {
   graph_t *subg;
 
   for (subg = agfstsubg(g); subg; subg = agnxtsubg(subg)) {
     const char c = rank_set_class(subg);
     if (c) {
-      if (c == CLUSTER && CL_type == LOCAL)
+      const bool is_local_cluster = c == CLUSTER && CL_type == LOCAL;
+      if (is_local_cluster && clusters)
         collapse_cluster(rg, subg);
-      else
+      else if (!is_local_cluster && !clusters)
         collapse_rankset(rg, subg, c);
     } else
-      collapse_sets(rg, subg);
+      collapse_sets_(rg, subg, clusters);
   }
+}
+
+/* Execute union commands for "same rank" subgraphs and clusters.
+ *
+ * The rank sets go first, so that `node_induce` drops a node in both a rank
+ * set and a cluster from the cluster before the cluster is ranked, whatever
+ * order the input declares them in. Collapsing such a node into its cluster
+ * first, and then into the rank set, would union the cluster with the rank
+ * set before the node is dropped from the cluster.
+ */
+static void collapse_sets(graph_t *rg, graph_t *g) {
+  collapse_sets_(rg, g, false);
+  collapse_sets_(rg, g, true);
 }
 
 static void find_clusters(graph_t *g) {

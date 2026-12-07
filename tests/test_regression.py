@@ -4651,17 +4651,7 @@ def test_2516():
 
 @pytest.mark.parametrize(
     "testcase",
-    (
-        "705.dot",
-        pytest.param(
-            "2521.dot",
-            marks=pytest.mark.xfail(
-                strict=False,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2521",
-            ),
-        ),
-        "2521_1.dot",
-    ),
+    ("705.dot", "2521.dot", "2521_1.dot"),
 )
 def test_2521(testcase: str):
     """
@@ -6524,11 +6514,6 @@ def test_2759(variant: str):
             raise
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2760",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2760():
     """
     Graphviz should not crash when processing this graph
@@ -6562,10 +6547,6 @@ def test_2760():
             ("b", "x"),
         ),
     ),
-)
-@pytest.mark.xfail(
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2760",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
 )
 def test_2760_rankset_after_cluster(source: str, same_rank: tuple[str, str]):
     """
