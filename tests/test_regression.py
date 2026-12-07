@@ -7515,6 +7515,81 @@ def test_2880():
             raise
 
 
+@pytest.mark.skipif(which("neato") is None, reason="neato not available")
+@pytest.mark.parametrize(
+    "source,nodes",
+    (
+        # `mode=hier` lays out `dim - 1` dimensions with the stress majorization;
+        # on 2 nodes, `dim=3` fits and `dim=4` is the first that does not
+        ("graph { mode=hier; dim=3; a -- b; }", ("a", "b")),
+        pytest.param(
+            "graph { mode=hier; dim=4; a -- b; }",
+            ("a", "b"),
+            marks=pytest.mark.xfail(
+                raises=subprocess.CalledProcessError,
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
+                strict=which("neato") is not None
+                and is_asan_instrumented(which("neato")),
+            ),
+        ),
+        pytest.param(
+            "graph { mode=hier; dim=6; a -- b; }",
+            ("a", "b"),
+            marks=pytest.mark.xfail(
+                raises=subprocess.CalledProcessError,
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
+                strict=which("neato") is not None
+                and is_asan_instrumented(which("neato")),
+            ),
+        ),
+        pytest.param(
+            "graph { mode=hier; dim=5; a -- b -- c; }",
+            ("a", "b", "c"),
+            marks=pytest.mark.xfail(
+                raises=subprocess.CalledProcessError,
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
+                strict=which("neato") is not None
+                and is_asan_instrumented(which("neato")),
+            ),
+        ),
+        # `start=self` lays out all `dim` dimensions with it
+        pytest.param(
+            "graph { start=self; dim=3; a -- b; }",
+            ("a", "b"),
+            marks=pytest.mark.xfail(
+                raises=subprocess.CalledProcessError,
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
+                strict=which("neato") is not None
+                and is_asan_instrumented(which("neato")),
+            ),
+        ),
+        pytest.param(
+            "graph { start=self; dim=4; a -- b -- c; }",
+            ("a", "b", "c"),
+            marks=pytest.mark.xfail(
+                raises=subprocess.CalledProcessError,
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
+                strict=which("neato") is not None
+                and is_asan_instrumented(which("neato")),
+            ),
+        ),
+    ),
+)
+def test_2888(source: str, nodes: tuple[str, ...]):
+    """
+    neato’s stress majorization should not write outside its direction vectors
+    when it lays out more dimensions than the graph has nodes
+    https://gitlab.com/graphviz/graphviz/-/issues/2888
+    """
+
+    output = run("neato", "-Tplain", input=source)
+
+    for node in nodes:
+        assert re.search(
+            rf"^node {node} ", output, flags=re.MULTILINE
+        ), f"node {node} missing"
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
