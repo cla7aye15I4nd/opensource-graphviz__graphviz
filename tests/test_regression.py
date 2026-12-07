@@ -7569,6 +7569,63 @@ def test_2888(source: str, nodes: tuple[str, ...]):
         ), f"node {node} missing"
 
 
+@pytest.mark.skipif(which("neato") is None, reason="neato not available")
+@pytest.mark.parametrize(
+    "source",
+    (
+        # the circuit model never worked, so these fail without ASan too
+        pytest.param(
+            "graph { mode=KK; model=circuit; a -- b; b -- c; c -- a; }",
+            marks=pytest.mark.xfail(
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2889",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "graph { mode=KK; model=circuit; pack=true; a -- b; c -- d; }",
+            marks=pytest.mark.xfail(
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2889",
+                strict=True,
+            ),
+        ),
+        pytest.param(
+            "graph { mode=KK; model=mds; a -- b [len=2]; b -- c; a -- c [len=3]; "
+            "c -- d; }",
+            marks=pytest.mark.xfail(
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2889",
+                strict=which("neato") is not None
+                and is_asan_instrumented(which("neato")),
+            ),
+        ),
+        pytest.param(
+            "graph { mode=KK; model=mds; pack=true; a -- b [len=2]; b -- c; "
+            "c -- d [len=3]; e -- f; }",
+            marks=pytest.mark.xfail(
+                reason="https://gitlab.com/graphviz/graphviz/-/issues/2889",
+                strict=which("neato") is not None
+                and is_asan_instrumented(which("neato")),
+            ),
+        ),
+    ),
+)
+def test_2889(source: str):
+    """
+    neato’s circuit and MDS models should stay within their distance matrices
+    https://gitlab.com/graphviz/graphviz/-/issues/2889
+    """
+    proc = subprocess.run(
+        ["neato", "-Tsvg", "-o", os.devnull],
+        input=source,
+        stderr=subprocess.PIPE,
+        check=False,
+        text=True,
+    )
+    assert proc.returncode == 0, f"neato failed:\n{proc.stderr}"
+    assert (
+        "circuit model" not in proc.stderr
+    ), "circuit model was not used for a connected graph"
+
+
 @pytest.mark.parametrize(
     "testcase",
     (
