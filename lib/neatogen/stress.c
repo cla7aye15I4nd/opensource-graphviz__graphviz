@@ -509,7 +509,8 @@ static int sparse_stress_subspace_majorization_kD(vtx_data * graph,	/* Input gra
 	if (dim != 2) {
 	    /* use the first vectors in the eigenspace */
 	    /* each direction points to its "principal axes" */
-	    for (k = 0; k < dim; k++) {
+	    /* there are only `subspace_dim` axes to point to */
+	    for (k = 0; k < dim && k < subspace_dim; k++) {
 		directions[k][k] = 1;
 	    }
 	} else {

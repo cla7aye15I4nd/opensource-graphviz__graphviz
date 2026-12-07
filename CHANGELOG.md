@@ -22,6 +22,9 @@ and this project adheres to
   empty or as garbage. #2876
 - A double free when neato fails to route a multi-edge or concentrated spline
   has been fixed. #2883
+- A heap buffer overflow in neato’s stress majorization, when it lays out more
+  dimensions than the graph has nodes (for example `start=self dim=3` or
+  `mode=hier dim=4` on two nodes), has been fixed. #2888
 
 ## [16.1.3] – 2026-12-06
 

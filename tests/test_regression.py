@@ -7522,57 +7522,12 @@ def test_2880():
         # `mode=hier` lays out `dim - 1` dimensions with the stress majorization;
         # on 2 nodes, `dim=3` fits and `dim=4` is the first that does not
         ("graph { mode=hier; dim=3; a -- b; }", ("a", "b")),
-        pytest.param(
-            "graph { mode=hier; dim=4; a -- b; }",
-            ("a", "b"),
-            marks=pytest.mark.xfail(
-                raises=subprocess.CalledProcessError,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
-                strict=which("neato") is not None
-                and is_asan_instrumented(which("neato")),
-            ),
-        ),
-        pytest.param(
-            "graph { mode=hier; dim=6; a -- b; }",
-            ("a", "b"),
-            marks=pytest.mark.xfail(
-                raises=subprocess.CalledProcessError,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
-                strict=which("neato") is not None
-                and is_asan_instrumented(which("neato")),
-            ),
-        ),
-        pytest.param(
-            "graph { mode=hier; dim=5; a -- b -- c; }",
-            ("a", "b", "c"),
-            marks=pytest.mark.xfail(
-                raises=subprocess.CalledProcessError,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
-                strict=which("neato") is not None
-                and is_asan_instrumented(which("neato")),
-            ),
-        ),
+        ("graph { mode=hier; dim=4; a -- b; }", ("a", "b")),
+        ("graph { mode=hier; dim=6; a -- b; }", ("a", "b")),
+        ("graph { mode=hier; dim=5; a -- b -- c; }", ("a", "b", "c")),
         # `start=self` lays out all `dim` dimensions with it
-        pytest.param(
-            "graph { start=self; dim=3; a -- b; }",
-            ("a", "b"),
-            marks=pytest.mark.xfail(
-                raises=subprocess.CalledProcessError,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
-                strict=which("neato") is not None
-                and is_asan_instrumented(which("neato")),
-            ),
-        ),
-        pytest.param(
-            "graph { start=self; dim=4; a -- b -- c; }",
-            ("a", "b", "c"),
-            marks=pytest.mark.xfail(
-                raises=subprocess.CalledProcessError,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2888",
-                strict=which("neato") is not None
-                and is_asan_instrumented(which("neato")),
-            ),
-        ),
+        ("graph { start=self; dim=3; a -- b; }", ("a", "b")),
+        ("graph { start=self; dim=4; a -- b -- c; }", ("a", "b", "c")),
     ),
 )
 def test_2888(source: str, nodes: tuple[str, ...]):
