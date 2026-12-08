@@ -240,16 +240,16 @@ int agrelabel_node(Agnode_t *n, char *newname) {
 }
 
 /* lookup or insert <n> in <g> */
-Agnode_t *agsubnode(Agraph_t *g, Agnode_t *n0, int cflag) {
+Agnode_t *agsubnode(Agraph_t *g, Agnode_t *n0, int createflag) {
   Agraph_t *par;
   Agnode_t *n;
 
   if (agroot(g) != n0->root)
     return NULL;
   n = agfindnode_by_id(g, AGID(n0));
-  if (n == NULL && cflag) {
+  if (n == NULL && createflag) {
     if ((par = agparent(g))) {
-      n = agsubnode(par, n0, cflag);
+      n = agsubnode(par, n0, createflag);
       installnode(g, n);
       /* no callback for existing node insertion in subgraph (?) */
     }
