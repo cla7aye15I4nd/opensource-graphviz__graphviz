@@ -132,7 +132,7 @@ Agnode_t *agidnode(Agraph_t *g, IDTYPE id, int cflag) {
   return n;
 }
 
-Agnode_t *agnode(Agraph_t *g, char *name, int cflag) {
+Agnode_t *agnode(Agraph_t *g, char *name, int createflag) {
   Agraph_t *root;
   Agnode_t *n;
   IDTYPE id;
@@ -144,12 +144,13 @@ Agnode_t *agnode(Agraph_t *g, char *name, int cflag) {
       return n;
 
     /* might already exist globally, but need to insert locally */
-    if (cflag && g != root && (n = agfindnode_by_id(root, id))) {
+    if (createflag && g != root && (n = agfindnode_by_id(root, id))) {
       return agsubnode(g, n, 1);
     }
   }
 
-  if (cflag && agmapnametoid(g, AGNODE, name, &id, true)) { /* reserve id */
+  if (createflag &&
+      agmapnametoid(g, AGNODE, name, &id, true)) { /* reserve id */
     n = newnode(g, id, agnextseq(g, AGNODE));
     installnodetoroot(g, n);
     initnode(g, n);
