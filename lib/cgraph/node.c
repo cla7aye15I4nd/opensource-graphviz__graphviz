@@ -115,12 +115,12 @@ static void initnode(Agraph_t *g, Agnode_t *n) {
 }
 
 /* external node constructor - create by id */
-Agnode_t *agidnode(Agraph_t *g, IDTYPE id, int cflag) {
+Agnode_t *agidnode(Agraph_t *g, IDTYPE id, int createflag) {
   Agraph_t *root;
   Agnode_t *n;
 
   n = agfindnode_by_id(g, id);
-  if (n == NULL && cflag) {
+  if (n == NULL && createflag) {
     root = agroot(g);
     if (g != root && (n = agfindnode_by_id(root, id))) // old
       agsubnode(g, n, 1);                              /* insert locally */
