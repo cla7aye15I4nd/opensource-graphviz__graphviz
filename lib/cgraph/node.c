@@ -2,7 +2,7 @@
 /// @ingroup cgraph_core
 /// @ingroup cgraph_node
 /*************************************************************************
- * Copyright (c) 2011 AT&T Intellectual Property 
+ * Copyright (c) 2011 AT&T Intellectual Property
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v2.0
  * which accompanies this distribution, and is available at
@@ -22,253 +22,241 @@
 #include <util/alloc.h>
 #include <util/unreachable.h>
 
-Agnode_t *agfindnode_by_id(Agraph_t * g, IDTYPE id)
-{
-    Agsubnode_t *sn;
+Agnode_t *agfindnode_by_id(Agraph_t *g, IDTYPE id) {
+  Agsubnode_t *sn;
 
-    sn = node_set_find(g->n_id, id);
-    return sn ? sn->node : NULL;
+  sn = node_set_find(g->n_id, id);
+  return sn ? sn->node : NULL;
 }
 
-static Agnode_t *agfindnode_by_name(Agraph_t * g, char *name)
-{
-    IDTYPE id;
+static Agnode_t *agfindnode_by_name(Agraph_t *g, char *name) {
+  IDTYPE id;
 
-    if (agmapnametoid(g, AGNODE, name, &id, false))
-	return agfindnode_by_id(g, id);
-    else
-	return NULL;
+  if (agmapnametoid(g, AGNODE, name, &id, false))
+    return agfindnode_by_id(g, id);
+  else
+    return NULL;
 }
 
-Agnode_t *agfstnode(Agraph_t * g)
-{
-    Agsubnode_t *sn;
-    sn = dtfirst(g->n_seq);
-    return sn ? sn->node : NULL;
+Agnode_t *agfstnode(Agraph_t *g) {
+  Agsubnode_t *sn;
+  sn = dtfirst(g->n_seq);
+  return sn ? sn->node : NULL;
 }
 
-Agnode_t *agnxtnode(Agraph_t * g, Agnode_t * n)
-{
-    Agsubnode_t *sn;
-    sn = agsubrep(g, n);
-    if (sn) sn = dtnext(g->n_seq, sn);
-    return sn ? sn->node : NULL;
+Agnode_t *agnxtnode(Agraph_t *g, Agnode_t *n) {
+  Agsubnode_t *sn;
+  sn = agsubrep(g, n);
+  if (sn)
+    sn = dtnext(g->n_seq, sn);
+  return sn ? sn->node : NULL;
 }
 
-Agnode_t *aglstnode(Agraph_t * g)
-{
-    Agsubnode_t *sn;
-    sn = dtlast(g->n_seq);
-    return sn ? sn->node : NULL;
+Agnode_t *aglstnode(Agraph_t *g) {
+  Agsubnode_t *sn;
+  sn = dtlast(g->n_seq);
+  return sn ? sn->node : NULL;
 }
 
-Agnode_t *agprvnode(Agraph_t * g, Agnode_t * n)
-{
-    Agsubnode_t *sn;
-    sn = agsubrep(g, n);
-    if (sn) sn = dtprev(g->n_seq, sn);
-    return sn ? sn->node : NULL;
+Agnode_t *agprvnode(Agraph_t *g, Agnode_t *n) {
+  Agsubnode_t *sn;
+  sn = agsubrep(g, n);
+  if (sn)
+    sn = dtprev(g->n_seq, sn);
+  return sn ? sn->node : NULL;
 }
-
 
 /* internal node constructor */
-static Agnode_t *newnode(Agraph_t * g, IDTYPE id, uint64_t seq)
-{
-    assert((seq & SEQ_MASK) == seq && "sequence ID overflow");
+static Agnode_t *newnode(Agraph_t *g, IDTYPE id, uint64_t seq) {
+  assert((seq & SEQ_MASK) == seq && "sequence ID overflow");
 
-    Agnode_t *n = gv_alloc(sizeof(Agnode_t));
-    AGTYPE(n) = AGNODE;
-    AGID(n) = id;
-    AGSEQ(n) = seq & SEQ_MASK;
-    n->root = agroot(g);
-    if (agroot(g)->desc.has_attrs)
-	(void)agbindrec(n, AgDataRecName, sizeof(Agattr_t), false);
-    /* nodeattr_init and method_init will be called later, from the
-     * subgraph where the node was actually created, but first it has
-     * to be installed in all the (sub)graphs up to root. */
-    return n;
+  Agnode_t *n = gv_alloc(sizeof(Agnode_t));
+  AGTYPE(n) = AGNODE;
+  AGID(n) = id;
+  AGSEQ(n) = seq & SEQ_MASK;
+  n->root = agroot(g);
+  if (agroot(g)->desc.has_attrs)
+    (void)agbindrec(n, AgDataRecName, sizeof(Agattr_t), false);
+  /* nodeattr_init and method_init will be called later, from the
+   * subgraph where the node was actually created, but first it has
+   * to be installed in all the (sub)graphs up to root. */
+  return n;
 }
 
-static void installnode(Agraph_t * g, Agnode_t * n)
-{
-    Agsubnode_t *sn;
-    size_t osize;
-    (void)osize;
+static void installnode(Agraph_t *g, Agnode_t *n) {
+  Agsubnode_t *sn;
+  size_t osize;
+  (void)osize;
 
-    assert(node_set_size(g->n_id) == (size_t)dtsize(g->n_seq));
-    osize = node_set_size(g->n_id);
-    if (g == agroot(g)) sn = &(n->mainsub);
-    else sn = gv_alloc(sizeof(Agsubnode_t));
-    sn->node = n;
-    node_set_add(g->n_id, sn);
-    dtinsert(g->n_seq, sn);
-    assert(node_set_size(g->n_id) == (size_t)dtsize(g->n_seq));
-    assert(node_set_size(g->n_id) == osize + 1);
+  assert(node_set_size(g->n_id) == (size_t)dtsize(g->n_seq));
+  osize = node_set_size(g->n_id);
+  if (g == agroot(g))
+    sn = &(n->mainsub);
+  else
+    sn = gv_alloc(sizeof(Agsubnode_t));
+  sn->node = n;
+  node_set_add(g->n_id, sn);
+  dtinsert(g->n_seq, sn);
+  assert(node_set_size(g->n_id) == (size_t)dtsize(g->n_seq));
+  assert(node_set_size(g->n_id) == osize + 1);
 }
 
-static void installnodetoroot(Agraph_t * g, Agnode_t * n)
-{
-    Agraph_t *par;
-    installnode(g, n);
-    if ((par = agparent(g)))
-	installnodetoroot(par, n);
+static void installnodetoroot(Agraph_t *g, Agnode_t *n) {
+  Agraph_t *par;
+  installnode(g, n);
+  if ((par = agparent(g)))
+    installnodetoroot(par, n);
 }
 
-static void initnode(Agraph_t * g, Agnode_t * n)
-{
-    if (agroot(g)->desc.has_attrs)
-	agnodeattr_init(g,n);
-    agmethod_init(g, n);
+static void initnode(Agraph_t *g, Agnode_t *n) {
+  if (agroot(g)->desc.has_attrs)
+    agnodeattr_init(g, n);
+  agmethod_init(g, n);
 }
 
 /* external node constructor - create by id */
-Agnode_t *agidnode(Agraph_t * g, IDTYPE id, int cflag)
-{
-    Agraph_t *root;
-    Agnode_t *n;
+Agnode_t *agidnode(Agraph_t *g, IDTYPE id, int cflag) {
+  Agraph_t *root;
+  Agnode_t *n;
 
-    n = agfindnode_by_id(g, id);
-    if (n == NULL && cflag) {
-	root = agroot(g);
-	if (g != root && (n = agfindnode_by_id(root, id))) // old
-	    agsubnode(g, n, 1);	/* insert locally */
-	else {
-	    n = NULL;
-	}
+  n = agfindnode_by_id(g, id);
+  if (n == NULL && cflag) {
+    root = agroot(g);
+    if (g != root && (n = agfindnode_by_id(root, id))) // old
+      agsubnode(g, n, 1);                              /* insert locally */
+    else {
+      n = NULL;
     }
-    /* else return probe result */
-    return n;
+  }
+  /* else return probe result */
+  return n;
 }
 
-Agnode_t *agnode(Agraph_t * g, char *name, int cflag)
-{
-    Agraph_t *root;
-    Agnode_t *n;
-    IDTYPE id;
+Agnode_t *agnode(Agraph_t *g, char *name, int cflag) {
+  Agraph_t *root;
+  Agnode_t *n;
+  IDTYPE id;
 
-    root = agroot(g);
-    /* probe for existing node */
-    if (agmapnametoid(g, AGNODE, name, &id, false)) {
-	if ((n = agfindnode_by_id(g, id)))
-	    return n;
+  root = agroot(g);
+  /* probe for existing node */
+  if (agmapnametoid(g, AGNODE, name, &id, false)) {
+    if ((n = agfindnode_by_id(g, id)))
+      return n;
 
-	/* might already exist globally, but need to insert locally */
-	if (cflag && g != root && (n = agfindnode_by_id(root, id))) {
-	    return agsubnode(g, n, 1);
-	}
+    /* might already exist globally, but need to insert locally */
+    if (cflag && g != root && (n = agfindnode_by_id(root, id))) {
+      return agsubnode(g, n, 1);
     }
+  }
 
-    if (cflag && agmapnametoid(g, AGNODE, name, &id, true)) {	/* reserve id */
-	n = newnode(g, id, agnextseq(g, AGNODE));
-	installnodetoroot(g, n);
-	initnode(g, n);
-	assert(agsubrep(g,n));
-	agregister(g, AGNODE, n); /* register in external namespace */
-	return n;
-    }
+  if (cflag && agmapnametoid(g, AGNODE, name, &id, true)) { /* reserve id */
+    n = newnode(g, id, agnextseq(g, AGNODE));
+    installnodetoroot(g, n);
+    initnode(g, n);
+    assert(agsubrep(g, n));
+    agregister(g, AGNODE, n); /* register in external namespace */
+    return n;
+  }
 
-    return NULL;
+  return NULL;
 }
 
 /* removes image of node and its edges from graph.
    caller must ensure n belongs to g. */
 void agdelnodeimage(Agraph_t *g, Agobj_t *node, void *ignored) {
-    Agnode_t *const n = (Agnode_t *)((char *)node - offsetof(Agnode_t, base));
-    Agedge_t *e, *f;
-    Agsubnode_t template = {.node = n};
+  Agnode_t *const n = (Agnode_t *)((char *)node - offsetof(Agnode_t, base));
+  Agedge_t *e, *f;
+  Agsubnode_t template = {.node = n};
 
-    (void)ignored;
+  (void)ignored;
+  for (e = agfstedge(g, n); e; e = f) {
+    f = agnxtedge(g, e, n);
+    agdeledgeimage(g, &e->base, 0);
+  }
+  /* If the following lines are switched, switch the discipline using
+   * free_subnode below.
+   */
+  node_set_remove(g->n_id, n->base.tag.id);
+  dtdelete(g->n_seq, &template);
+}
+
+int agdelnode(Agraph_t *g, Agnode_t *n) {
+  Agedge_t *e, *f;
+
+  if (!agfindnode_by_id(g, AGID(n)))
+    return FAILURE; /* bad arg */
+  if (g == agroot(g)) {
     for (e = agfstedge(g, n); e; e = f) {
-	f = agnxtedge(g, e, n);
-	agdeledgeimage(g, &e->base, 0);
+      f = agnxtedge(g, e, n);
+      agdeledge(g, e);
     }
-    /* If the following lines are switched, switch the discipline using
-     * free_subnode below.
-     */ 
-    node_set_remove(g->n_id, n->base.tag.id);
-    dtdelete(g->n_seq, &template);
-}
-
-int agdelnode(Agraph_t * g, Agnode_t * n)
-{
-    Agedge_t *e, *f;
-
-    if (!agfindnode_by_id(g, AGID(n)))
-	return FAILURE;		/* bad arg */
-    if (g == agroot(g)) {
-	for (e = agfstedge(g, n); e; e = f) {
-	    f = agnxtedge(g, e, n);
-	    agdeledge(g, e);
-	}
-	if (g->desc.has_attrs)
-	    agnodeattr_delete(n);
-	agmethod_delete(g, n);
-	agrecclose(&n->base);
-	agfreeid(g, AGNODE, AGID(n));
-    }
-    if (agapply(g, &n->base, agdelnodeimage, NULL, false) == SUCCESS) {
-	if (g == agroot(g))
-	    free(n);
-	return SUCCESS;
-    } else
-	return FAILURE;
-}
-
-static void dict_relabel(Agraph_t *ignored, Agobj_t *node, void *arg) {
-    (void)ignored;
-    Agnode_t *const n = (Agnode_t *)((char *)node - offsetof(Agnode_t, base));
-
-    Agraph_t *const g = agraphof(n);
-    const IDTYPE new_id = *(IDTYPE *)arg;
-    Agsubnode_t *key = agsubrep(g, n);
-    assert(key != NULL && "node being renamed does not exist");
-    node_set_remove(g->n_id, key->node->base.tag.id);
-    AGID(key->node) = new_id;
-    node_set_add(g->n_id, key);
-    /* because all the subgraphs share the same node now, this
-       now requires a separate deletion and insertion phase */
-}
-
-int agrelabel_node(Agnode_t * n, char *newname)
-{
-    Agraph_t *g;
-    IDTYPE new_id;
-
-    g = agroot(agraphof(n));
-    if (agfindnode_by_name(g, newname))
-	return FAILURE;
-    if (agmapnametoid(g, AGNODE, newname, &new_id, true)) {
-	if (agfindnode_by_id(agroot(g), new_id) == NULL) {
-	    agfreeid(g, AGNODE, AGID(n));
-	    agapply(g, &n->base, dict_relabel, &new_id, false);
-	    return SUCCESS;
-	} else {
-	    agfreeid(g, AGNODE, new_id);	/* couldn't use it after all */
-	}
-        /* obj* is unchanged, so no need to re agregister() */
-    }
+    if (g->desc.has_attrs)
+      agnodeattr_delete(n);
+    agmethod_delete(g, n);
+    agrecclose(&n->base);
+    agfreeid(g, AGNODE, AGID(n));
+  }
+  if (agapply(g, &n->base, agdelnodeimage, NULL, false) == SUCCESS) {
+    if (g == agroot(g))
+      free(n);
+    return SUCCESS;
+  } else
     return FAILURE;
 }
 
-/* lookup or insert <n> in <g> */
-Agnode_t *agsubnode(Agraph_t * g, Agnode_t * n0, int cflag)
-{
-    Agraph_t *par;
-    Agnode_t *n;
+static void dict_relabel(Agraph_t *ignored, Agobj_t *node, void *arg) {
+  (void)ignored;
+  Agnode_t *const n = (Agnode_t *)((char *)node - offsetof(Agnode_t, base));
 
-    if (agroot(g) != n0->root)
-	return NULL;
-    n = agfindnode_by_id(g, AGID(n0));
-    if (n == NULL && cflag) {
-	if ((par = agparent(g))) {
-	    n = agsubnode(par, n0, cflag);
-	    installnode(g, n);
-	    /* no callback for existing node insertion in subgraph (?) */
-	}
-	/* else impossible that <n> doesn't belong to <g> */
+  Agraph_t *const g = agraphof(n);
+  const IDTYPE new_id = *(IDTYPE *)arg;
+  Agsubnode_t *key = agsubrep(g, n);
+  assert(key != NULL && "node being renamed does not exist");
+  node_set_remove(g->n_id, key->node->base.tag.id);
+  AGID(key->node) = new_id;
+  node_set_add(g->n_id, key);
+  /* because all the subgraphs share the same node now, this
+     now requires a separate deletion and insertion phase */
+}
+
+int agrelabel_node(Agnode_t *n, char *newname) {
+  Agraph_t *g;
+  IDTYPE new_id;
+
+  g = agroot(agraphof(n));
+  if (agfindnode_by_name(g, newname))
+    return FAILURE;
+  if (agmapnametoid(g, AGNODE, newname, &new_id, true)) {
+    if (agfindnode_by_id(agroot(g), new_id) == NULL) {
+      agfreeid(g, AGNODE, AGID(n));
+      agapply(g, &n->base, dict_relabel, &new_id, false);
+      return SUCCESS;
+    } else {
+      agfreeid(g, AGNODE, new_id); /* couldn't use it after all */
     }
-    /* else lookup succeeded */
-    return n;
+    /* obj* is unchanged, so no need to re agregister() */
+  }
+  return FAILURE;
+}
+
+/* lookup or insert <n> in <g> */
+Agnode_t *agsubnode(Agraph_t *g, Agnode_t *n0, int cflag) {
+  Agraph_t *par;
+  Agnode_t *n;
+
+  if (agroot(g) != n0->root)
+    return NULL;
+  n = agfindnode_by_id(g, AGID(n0));
+  if (n == NULL && cflag) {
+    if ((par = agparent(g))) {
+      n = agsubnode(par, n0, cflag);
+      installnode(g, n);
+      /* no callback for existing node insertion in subgraph (?) */
+    }
+    /* else impossible that <n> doesn't belong to <g> */
+  }
+  /* else lookup succeeded */
+  return n;
 }
 
 /// compare a subnode to an identifier for equality
@@ -281,12 +269,14 @@ static bool agsubnodeideq(const Agsubnode_t *sn0, IDTYPE id) {
 }
 
 static int agsubnodeseqcmpf(void *arg0, void *arg1) {
-    Agsubnode_t *sn0 = arg0;
-    Agsubnode_t *sn1 = arg1;
+  Agsubnode_t *sn0 = arg0;
+  Agsubnode_t *sn1 = arg1;
 
-    if (AGSEQ(sn0->node) < AGSEQ(sn1->node)) return -1;
-    if (AGSEQ(sn0->node) > AGSEQ(sn1->node)) return 1;
-    return 0; 
+  if (AGSEQ(sn0->node) < AGSEQ(sn1->node))
+    return -1;
+  if (AGSEQ(sn0->node) > AGSEQ(sn1->node))
+    return 1;
+  return 0;
 }
 
 /* free_subnode:
@@ -298,9 +288,9 @@ static int agsubnodeseqcmpf(void *arg0, void *arg1) {
  * should do the deletion.
  */
 static void free_subnode(void *subnode) {
-   Agsubnode_t *sn = subnode;
-   if (!AGSNMAIN(sn)) 
-	free(sn);
+  Agsubnode_t *sn = subnode;
+  if (!AGSNMAIN(sn))
+    free(sn);
 }
 
 Dtdisc_t Ag_subnode_seq_disc = {
@@ -310,65 +300,65 @@ Dtdisc_t Ag_subnode_seq_disc = {
 };
 
 static void agnodesetfinger(Agraph_t *g, Agobj_t *node, void *ignored) {
-    Agnode_t *const n = (Agnode_t *)((char *)node - offsetof(Agnode_t, base));
-    Agsubnode_t template = {.node = n};
-	dtsearch(g->n_seq,&template);
-    (void)ignored;
+  Agnode_t *const n = (Agnode_t *)((char *)node - offsetof(Agnode_t, base));
+  Agsubnode_t template = {.node = n};
+  dtsearch(g->n_seq, &template);
+  (void)ignored;
 }
 
 static void agnoderenew(Agraph_t *g, Agobj_t *n, void *ignored) {
-    dtrenew(g->n_seq, dtfinger(g->n_seq));
-    (void)n;
-    (void)ignored;
+  dtrenew(g->n_seq, dtfinger(g->n_seq));
+  (void)n;
+  (void)ignored;
 }
 
-int agnodebefore(Agnode_t *fst, Agnode_t *snd)
-{
-	Agraph_t *g;
-	Agnode_t *n, *nxt;
-	
+int agnodebefore(Agnode_t *fst, Agnode_t *snd) {
+  Agraph_t *g;
+  Agnode_t *n, *nxt;
 
-	g = agroot(fst);
-	if (AGSEQ(fst) > AGSEQ(snd)) return SUCCESS;
+  g = agroot(fst);
+  if (AGSEQ(fst) > AGSEQ(snd))
+    return SUCCESS;
 
-	/* move snd out of the way somewhere */
-	n = snd;
-	if (agapply(g, &n->base, agnodesetfinger, n, false) != SUCCESS) {
-		return FAILURE;
-	}
-	{
-		uint64_t seq = g->clos->seq[AGNODE] + 2;
-		assert((seq & SEQ_MASK) == seq && "sequence ID overflow");
-		AGSEQ(snd) = seq & SEQ_MASK;
-	}
-	if (agapply(g, &n->base, agnoderenew, n, false) != SUCCESS) {
-		return FAILURE;
-	}
-	n = agprvnode(g,snd);
-	do {
-		nxt = agprvnode(g,n);
-		if (agapply(g, &n->base, agnodesetfinger, n, false) != SUCCESS) {
-		  return FAILURE;
-		}
-		uint64_t seq = AGSEQ(n) + 1;
-		assert((seq & SEQ_MASK) == seq && "sequence ID overflow");
-		AGSEQ(n) = seq & SEQ_MASK;
-		if (agapply(g, &n->base, agnoderenew, n, false) != SUCCESS) {
-		  return FAILURE;
-		}
-		if (n == fst) break;
-		n = nxt;
-	} while (n);
-	if (agapply(g, &snd->base, agnodesetfinger, n, false) != SUCCESS) {
-		return FAILURE;
-	}
-	assert(AGSEQ(fst) != 0 && "sequence ID overflow");
-	AGSEQ(snd) = (AGSEQ(fst) - 1) & SEQ_MASK;
-	if (agapply(g, &snd->base, agnoderenew, snd, false) != SUCCESS) {
-		return FAILURE;
-	}
-	return SUCCESS;
-} 
+  /* move snd out of the way somewhere */
+  n = snd;
+  if (agapply(g, &n->base, agnodesetfinger, n, false) != SUCCESS) {
+    return FAILURE;
+  }
+  {
+    uint64_t seq = g->clos->seq[AGNODE] + 2;
+    assert((seq & SEQ_MASK) == seq && "sequence ID overflow");
+    AGSEQ(snd) = seq & SEQ_MASK;
+  }
+  if (agapply(g, &n->base, agnoderenew, n, false) != SUCCESS) {
+    return FAILURE;
+  }
+  n = agprvnode(g, snd);
+  do {
+    nxt = agprvnode(g, n);
+    if (agapply(g, &n->base, agnodesetfinger, n, false) != SUCCESS) {
+      return FAILURE;
+    }
+    uint64_t seq = AGSEQ(n) + 1;
+    assert((seq & SEQ_MASK) == seq && "sequence ID overflow");
+    AGSEQ(n) = seq & SEQ_MASK;
+    if (agapply(g, &n->base, agnoderenew, n, false) != SUCCESS) {
+      return FAILURE;
+    }
+    if (n == fst)
+      break;
+    n = nxt;
+  } while (n);
+  if (agapply(g, &snd->base, agnodesetfinger, n, false) != SUCCESS) {
+    return FAILURE;
+  }
+  assert(AGSEQ(fst) != 0 && "sequence ID overflow");
+  AGSEQ(snd) = (AGSEQ(fst) - 1) & SEQ_MASK;
+  if (agapply(g, &snd->base, agnoderenew, snd, false) != SUCCESS) {
+    return FAILURE;
+  }
+  return SUCCESS;
+}
 
 struct graphviz_node_set {
   Agsubnode_t **slots; ///< backing store for elements
@@ -428,8 +418,8 @@ void node_set_add(node_set_t *self, Agsubnode_t *item) {
 
   if (grow) {
     const size_t new_c = self->capacity_exp + 1;
-    Agsubnode_t **new_slots = gv_calloc((size_t)1 << new_c >> 1,
-                                        sizeof(Agsubnode_t *));
+    Agsubnode_t **new_slots =
+        gv_calloc((size_t)1 << new_c >> 1, sizeof(Agsubnode_t *));
 
     // Construct a new set and copy everything into it. Note we need to rehash
     // because capacity (and hence modulo wraparound behavior) has changed. This
