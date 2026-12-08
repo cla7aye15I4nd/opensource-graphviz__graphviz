@@ -298,17 +298,17 @@ int agdeledge(Agraph_t *g, Agedge_t *e) {
     return FAILURE;
 }
 
-Agedge_t *agsubedge(Agraph_t *g, Agedge_t *e, int cflag) {
+Agedge_t *agsubedge(Agraph_t *g, Agedge_t *e, int createflag) {
   Agnode_t *t;
   Agedge_t *rv;
 
   rv = NULL;
-  t = agsubnode(g, AGTAIL(e), cflag);
-  if (t != NULL || cflag) {
-    Agnode_t *const h = agsubnode(g, AGHEAD(e), cflag);
+  t = agsubnode(g, AGTAIL(e), createflag);
+  if (t != NULL || createflag) {
+    Agnode_t *const h = agsubnode(g, AGHEAD(e), createflag);
     if (t != NULL && h != NULL) {
       rv = agfindedge_by_key(g, t, h, AGTAG(e));
-      if (cflag && rv == NULL) {
+      if (createflag && rv == NULL) {
         installedge(g, e);
         rv = e;
       }
