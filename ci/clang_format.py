@@ -125,7 +125,6 @@ EXCLUDE = (
     "lib/cgraph/obj.c",
     "lib/cgraph/rec.c",
     "lib/cgraph/refstr.c",
-    "lib/cgraph/subg.c",
     "lib/circogen/block.c",
     "lib/circogen/block.h",
     "lib/circogen/blockpath.c",
