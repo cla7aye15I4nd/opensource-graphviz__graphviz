@@ -1,6 +1,6 @@
 ## Process this file with automake to produce Makefile.in
 
-GVPR_VERSION = "2:16:0"
+GVPR_VERSION = "2:17:0"
 
 AM_CPPFLAGS = \
 	-I$(top_srcdir)/lib \

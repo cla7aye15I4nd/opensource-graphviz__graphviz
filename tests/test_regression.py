@@ -3842,6 +3842,30 @@ def test_2325():
     dot("svg", input)
 
 
+def test_2325_1():
+    """
+    using more than 63 styles should not drop all styles
+    https://gitlab.com/graphviz/graphviz/-/issues/2325
+    """
+
+    # locate our associated test case in this directory
+    input = Path(__file__).parent / "2325.dot"
+    assert input.exists(), "unexpectedly missing test case"
+
+    # translate it to JSON
+    out = dot("json", input)
+    data = json.loads(out)
+
+    objects = data["objects"]
+    node = [o for o in objects if o["name"] == "a"]
+    assert len(node) == 1, "node 'a' not located in output"
+
+    draws = node[0]["_draw_"]
+    fills = [c for c in draws if c["op"] == "C"]
+
+    assert len(fills) == 1, "fill color not indicated in output"
+
+
 @pytest.mark.skipif(shutil.which("groff") is None, reason="groff not available")
 def test_2341():
     """

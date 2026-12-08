@@ -3984,8 +3984,7 @@ char **parse_style(const char *s) {
       if (!in_parens) {
         if (fun == FUNLIMIT - 1) {
           agwarningf("truncating style '%s'\n", s);
-          parse[fun] = NULL;
-          return parse;
+          break;
         }
         agxbputc(&ps_xb, '\0'); /* terminate previous */
         parse_offsets[fun++] = agxblen(&ps_xb);
