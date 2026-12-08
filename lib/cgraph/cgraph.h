@@ -512,8 +512,6 @@ CGRAPH_API int agrelabel_node(Agnode_t *n, char *newname);
 
 CGRAPH_API Agedge_t *agedge(Agraph_t *g, Agnode_t *t, Agnode_t *h, char *name,
                             int createflag);
-CGRAPH_API Agedge_t *agidedge(Agraph_t *g, Agnode_t *t, Agnode_t *h, IDTYPE id,
-                              int createflag);
 CGRAPH_API Agedge_t *agsubedge(Agraph_t *g, Agedge_t *e, int createflag);
 CGRAPH_API Agedge_t *agfstin(Agraph_t *g, Agnode_t *n);
 CGRAPH_API Agedge_t *agnxtin(Agraph_t *g, Agedge_t *e);
