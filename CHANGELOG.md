@@ -27,6 +27,10 @@ and this project adheres to
   `mode=hier dim=4` on two nodes), has been fixed. #2888
 - `style` strings with more than 63 styles are truncated to 63 styles instead of
   incorrectly reusing stale data from the last `style` parse.
+- fdp no longer crashes in `installedge` on graphs with nested clusters where
+  an edge leaves a cluster, as in `tests/2239.dot` and `tests/2620.dot`. The
+  crash depended on memory reuse, so it happened on some builds and runs and
+  not others. #2891
 
 ## [16.1.3] – 2026-12-06
 

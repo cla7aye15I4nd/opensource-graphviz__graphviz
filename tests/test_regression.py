@@ -7571,9 +7571,6 @@ def test_2888(source: str, nodes: tuple[str, ...]):
 
 @pytest.mark.parametrize("testcase", ("2239.dot", "2620.dot"))
 @pytest.mark.skipif(which("fdp") is None, reason="fdp is not available")
-@pytest.mark.xfail(
-    strict=False, reason="https://gitlab.com/graphviz/graphviz/-/issues/2891"
-)
 def test_2891(testcase: str):
     """
     fdp should not crash when a node outside a cluster still points at a freed
