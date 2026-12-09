@@ -3045,6 +3045,110 @@ def test_2215():
     run("dot", "-v", input=input)
 
 
+@pytest.mark.skipif(which("gvpack") is None, reason="gvpack is not available")
+@pytest.mark.xfail(
+    strict=False, reason="https://gitlab.com/graphviz/graphviz/-/issues/2239"
+)
+def test_2239():
+    """
+    gvpack should not corrupt memory when cloning clusters that have no layout
+    information
+    https://gitlab.com/graphviz/graphviz/-/issues/2239
+    """
+
+    # locate our associated test case in this directory
+    src = Path(__file__).parent / "2239.dot"
+    assert src.exists(), "unexpectedly missing test case"
+
+    # Switch to fonts with hard-coded metrics. Without a text layout plugin, the
+    # original fonts provoke warnings, and gvpack exits on those before it
+    # reaches the cloning code.
+    source = src.read_text(encoding="utf-8")
+    source = source.replace('"sans"', '"Helvetica"')
+    source = source.replace('"monospace"', '"Courier"')
+
+    # run this through gvpack, without packing
+    gvpack = which("gvpack")
+    output = run(gvpack, "-u", input=source)
+
+    # every cluster should have been cloned into the output
+    cluster = re.compile(r"\bsubgraph\s+(cluster\w*)")
+    assert sorted(cluster.findall(output)) == sorted(
+        cluster.findall(source)
+    ), "clusters lost or renamed"
+
+
+@pytest.mark.skipif(which("gvpack") is None, reason="gvpack is not available")
+@pytest.mark.xfail(
+    strict=False, reason="https://gitlab.com/graphviz/graphviz/-/issues/2239"
+)
+def test_2239_1():
+    """
+    gvpack should not corrupt memory when packing graphs that contain a cluster
+    with no layout information
+    https://gitlab.com/graphviz/graphviz/-/issues/2239
+    """
+
+    # `cluster_x` sits inside a non-cluster subgraph, `cluster_inner` is nested
+    # in it, `cluster_nobb` has no layout but contains a cluster that does, and
+    # the second graph reuses the name `cluster_x`. Each cluster has a different
+    # size, so a mix-up between clones shows in the output.
+    source = textwrap.dedent(
+        """\
+        graph A {
+          graph [bb="0,0,200,100"];
+          subgraph plain {
+            subgraph cluster_x {
+              graph [bb="10,10,90,90"];
+              subgraph cluster_inner {
+                graph [bb="20,20,80,80"];
+                a [pos="50,50", width=0.5, height=0.5];
+              }
+            }
+          }
+          subgraph cluster_nobb {
+            graph [bb=""];
+            b [pos="150,80", width=0.5, height=0.5];
+            subgraph cluster_hoisted {
+              graph [bb="125,15,175,45"];
+              d [pos="150,30", width=0.5, height=0.5];
+            }
+          }
+        }
+        graph B {
+          graph [bb="0,0,100,100"];
+          subgraph cluster_x {
+            graph [bb="30,15,70,85"];
+            c [pos="50,50", width=0.5, height=0.5];
+          }
+        }
+        """
+    )
+
+    # run this through gvpack, packing the graphs
+    gvpack = which("gvpack")
+    output = run(gvpack, input=source)
+
+    # find the size of each cluster’s bounding box in the output
+    sizes = {}
+    for name, bb in re.findall(
+        r'\bsubgraph\s+(cluster\w*)\s*\{\s*graph\s*\[bb="([^"]*)"', output
+    ):
+        if bb == "":
+            sizes[name] = None
+        else:
+            llx, lly, urx, ury = (float(v) for v in bb.split(","))
+            sizes[name] = (urx - llx, ury - lly)
+
+    assert sizes == {
+        "cluster_x": (80, 80),
+        "cluster_inner": (60, 60),
+        "cluster_nobb": None,
+        "cluster_hoisted": (50, 30),
+        "cluster_x_gv1": (40, 70),
+    }, "clusters lost or given the wrong bounding box"
+
+
 @pytest.mark.xfail(
     is_rocky(),
     strict=True,
