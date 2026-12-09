@@ -418,6 +418,7 @@ static graph_t *deriveGraph(graph_t *g, layout_info *infop) {
         agerrorf("node \"%s\" is contained in two non-comparable clusters "
                  "\"%s\" and \"%s\"\n",
                  agnameof(n), agnameof(g), agnameof(PARENT(n)));
+        freeDerivedGraph(dg, &(graphs_t){0});
         return NULL;
       }
       PARENT(n) = g;
@@ -812,6 +813,7 @@ static int layout(graph_t *g, layout_info *infop, size_t *counter) {
 
   dg = deriveGraph(g, infop);
   if (dg == NULL) {
+    clearDNodes(g);
     return -1;
   }
   bool pinned;
