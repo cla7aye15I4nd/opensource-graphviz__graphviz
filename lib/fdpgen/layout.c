@@ -830,6 +830,9 @@ static int layout(graph_t *g, layout_info *infop, size_t *counter) {
         sg = expandCluster(n, cg); /* attach ports to sg */
         int r = layout(sg, infop, counter);
         if (r != 0) {
+          freeDerivedGraph(dg, &cc);
+          LIST_FREE(&cc);
+          clearDNodes(g);
           return r;
         }
         ND_width(n) = BB(sg).UR.x;
