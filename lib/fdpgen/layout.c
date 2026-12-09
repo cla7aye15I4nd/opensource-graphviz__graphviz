@@ -891,6 +891,13 @@ static int layout(graph_t *g, layout_info *infop, size_t *counter) {
   /* clean up temp graphs */
   freeDerivedGraph(dg, &cc);
   LIST_FREE(&cc);
+  /* Do not leave the nodes pointing at the freed derived nodes. `genPorts`
+   * compares `DNODE` of nodes outside the cluster being expanded against a
+   * live derived node, which a later allocation can place at a freed one's
+   * address.
+   */
+  for (n = agfstnode(g); n; n = agnxtnode(g, n))
+    DNODE(n) = NULL;
   if (Verbose) {
 #ifdef DEBUG
     prIndent();
