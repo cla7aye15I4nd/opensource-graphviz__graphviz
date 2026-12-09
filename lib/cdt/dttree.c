@@ -212,7 +212,7 @@ static void* dttree(Dt_t* dt, void* obj, int type)
 		{	/* taking an object out of the dictionary */
 		dt_delete:
 			obj = _DTOBJ(root,lk);
-			if(disc->freef && (type&DT_DELETE))
+			if(disc->freef)
 				disc->freef(obj);
 			if(disc->link < 0)
 				free(root);
