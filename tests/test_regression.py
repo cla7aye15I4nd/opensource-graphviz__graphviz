@@ -3046,9 +3046,6 @@ def test_2215():
 
 
 @pytest.mark.skipif(which("gvpack") is None, reason="gvpack is not available")
-@pytest.mark.xfail(
-    strict=False, reason="https://gitlab.com/graphviz/graphviz/-/issues/2239"
-)
 def test_2239():
     """
     gvpack should not corrupt memory when cloning clusters that have no layout
@@ -3079,9 +3076,6 @@ def test_2239():
 
 
 @pytest.mark.skipif(which("gvpack") is None, reason="gvpack is not available")
-@pytest.mark.xfail(
-    strict=False, reason="https://gitlab.com/graphviz/graphviz/-/issues/2239"
-)
 def test_2239_1():
     """
     gvpack should not corrupt memory when packing graphs that contain a cluster

@@ -37,6 +37,9 @@ and this project adheres to
   (`model=circuit`, `model=mds`) has been fixed. `model=circuit` now uses the
   circuit model for connected graphs instead of always falling back to the
   shortest path model. #2889
+- `gvpack` no longer corrupts memory on input with clusters when run with
+  `-u`, or when a cluster has no `bb`. This caused crashes on some builds and
+  runs and not others. #2239
 
 ## [16.1.3] – 2026-12-06
 
