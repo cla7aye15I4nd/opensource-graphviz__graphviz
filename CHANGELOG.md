@@ -24,6 +24,8 @@ and this project adheres to
   center. #732
 - `concentrate=true` now merges repeated edges that enter or leave a cluster,
   instead of drawing each one. #695
+- `concentrate=true` no longer drops one of two edges that join the same nodes
+  across more than one rank and differ only in the port at one end. #449
 - The plain output formats (`-Tplain`, `-Tplain-ext`) no longer read freed
   memory when printing a node or edge label whose text is generated, such as
   `\N` followed by other text, and needs no quoting. Such labels were printed

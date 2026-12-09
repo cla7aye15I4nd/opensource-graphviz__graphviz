@@ -82,7 +82,8 @@ static void mergevirtual(graph_t *g, int r, int lpos, int rpos, int dir) {
     if (dir == DOWN) {
       while ((e = ND_out(right).list[0])) {
         for (k = 0; (f = ND_out(left).list[k]); k++)
-          if (aghead(f) == aghead(e))
+          if (aghead(f) == aghead(e) &&
+              portcmp(ED_head_port(f), ED_head_port(e)) == 0)
             break;
         if (f == NULL)
           f = virtual_edge(left, aghead(e), e);
@@ -95,7 +96,8 @@ static void mergevirtual(graph_t *g, int r, int lpos, int rpos, int dir) {
     } else {
       while ((e = ND_in(right).list[0])) {
         for (k = 0; (f = ND_in(left).list[k]); k++)
-          if (agtail(f) == agtail(e))
+          if (agtail(f) == agtail(e) &&
+              portcmp(ED_tail_port(f), ED_tail_port(e)) == 0)
             break;
         if (f == NULL)
           f = virtual_edge(agtail(e), left, e);

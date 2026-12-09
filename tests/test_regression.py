@@ -453,9 +453,6 @@ def test_358():
         "problem:p1 -> some; problem:p2 -> source; problem:p3 -> source",
     ),
 )
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/449"
-)
 def test_449(edges: str):
     """
     `concentrate=true` should not drop edges that differ only in their port
