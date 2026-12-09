@@ -238,7 +238,11 @@ void clip_and_install(edge_t *fe, node_t *hn, pointf *ps, size_t pn,
       ND_order(tn) > ND_order(hn)) {
     SWAP(&hn, &tn);
   }
-  if (tn == agtail(orig)) {
+  // A piece of a concentrated edge can start or end at a virtual node, so fe
+  // and orig are reversed only if an end of fe is the other end of orig.
+  const bool reversed =
+      tn != agtail(orig) && (tn == aghead(orig) || hn == agtail(orig));
+  if (!reversed) {
     clipTail = ED_tail_port(orig).clip;
     clipHead = ED_head_port(orig).clip;
     tbox = ED_tail_port(orig).bp;

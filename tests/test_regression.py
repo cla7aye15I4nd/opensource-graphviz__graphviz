@@ -544,9 +544,6 @@ def test_517():
            }""",
     ),
 )
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/732"
-)
 def test_732(source: str):
     """
     heads of concentrated edges should be clipped to the node boundary
