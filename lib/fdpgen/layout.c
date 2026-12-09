@@ -751,6 +751,16 @@ static void setClustNodes(graph_t *root) {
   }
 }
 
+/* Do not leave the nodes of `g` pointing at the freed derived nodes.
+ * `genPorts` compares `DNODE` of nodes outside the cluster being expanded
+ * against a live derived node, which a later allocation can place at a freed
+ * one's address.
+ */
+static void clearDNodes(graph_t *g) {
+  for (node_t *n = agfstnode(g); n; n = agnxtnode(g, n))
+    DNODE(n) = NULL;
+}
+
 /* Given g with ports:
  *  Derive g' from g by reducing clusters to points (deriveGraph)
  *  Compute connected components of g' (findCComp)
@@ -891,13 +901,7 @@ static int layout(graph_t *g, layout_info *infop, size_t *counter) {
   /* clean up temp graphs */
   freeDerivedGraph(dg, &cc);
   LIST_FREE(&cc);
-  /* Do not leave the nodes pointing at the freed derived nodes. `genPorts`
-   * compares `DNODE` of nodes outside the cluster being expanded against a
-   * live derived node, which a later allocation can place at a freed one's
-   * address.
-   */
-  for (n = agfstnode(g); n; n = agnxtnode(g, n))
-    DNODE(n) = NULL;
+  clearDNodes(g);
   if (Verbose) {
 #ifdef DEBUG
     prIndent();
