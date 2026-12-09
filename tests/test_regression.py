@@ -7174,9 +7174,6 @@ def test_2841():
 
 
 @pytest.mark.skipif(which("gvpack") is None, reason="gvpack is not available")
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2892"
-)
 def test_2892():
     """
     gvpack should still produce output when its input only provokes warnings
