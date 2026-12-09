@@ -525,6 +525,53 @@ def test_517():
     ), "regular label missing"
 
 
+@pytest.mark.parametrize(
+    "source",
+    (
+        # the graph from the issue
+        """digraph G { concentrate=true ordering=out
+             h:s -> i -> j -> l
+             h:s -> { l p }
+             h:s -> m -> n -> o -> p
+           }""",
+        # two edges concentrated into `sink`, one leaving a record port
+        """digraph {
+             concentrate=true;
+             problem [shape=record, label="<p1>p1|<p2>p2|<p3>p3"];
+             { rank=same; problem; other }
+             { rank=sink; sink }
+             problem:p1 -> some; problem:p2 -> sink; other -> sink
+           }""",
+    ),
+)
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/732"
+)
+def test_732(source: str):
+    """
+    heads of concentrated edges should be clipped to the node boundary
+    https://gitlab.com/graphviz/graphviz/-/issues/732
+    """
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    nodes = {n["_gvid"]: n for n in data["objects"] if "nodes" not in n}
+    for edge in data["edges"]:
+        head = nodes[edge["head"]]
+        cx, cy = (float(v) for v in head["pos"].split(","))
+        rx = float(head["width"]) * 72 / 2
+        ry = float(head["height"]) * 72 / 2
+
+        # the arrowhead tip, from the `e,x,y` end point of each spline piece
+        for m in re.finditer(r"\be,(?P<x>[\d.]+),(?P<y>[\d.]+)", edge["pos"]):
+            x = float(m.group("x"))
+            y = float(m.group("y"))
+            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            assert d > 0.9, f"arrowhead of edge into {head['name']} is inside it"
+
+
 def test_793():
     """
     Graphviz should not crash when using VRML output with a non-writable current
