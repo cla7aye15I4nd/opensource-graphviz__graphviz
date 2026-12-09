@@ -446,6 +446,41 @@ def test_358():
         assert m is not None, f"font characteristic {1 << i} not enabled in xdot 1.7"
 
 
+@pytest.mark.parametrize(
+    "edges",
+    (
+        "some -> problem:p1; source -> problem:p2; source -> problem:p3",
+        "problem:p1 -> some; problem:p2 -> source; problem:p3 -> source",
+    ),
+)
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/449"
+)
+def test_449(edges: str):
+    """
+    `concentrate=true` should not drop edges that differ only in their port
+    https://gitlab.com/graphviz/graphviz/-/issues/449
+    """
+
+    # a record node whose fields are reached by edges sharing their other end,
+    # with that end forced to a rank far enough away to need virtual nodes
+    rank = "source" if "-> problem" in edges else "sink"
+    source = f"""digraph {{
+      concentrate=true;
+      problem [shape=record, label="<p1>p1|<p2>p2|<p3>p3"];
+      subgraph {{ rank={rank}; source }}
+      {edges}
+    }}"""
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    for edge in data["edges"]:
+        port = edge.get("headport", edge.get("tailport"))
+        assert "pos" in edge, f"edge to port {port} was not drawn"
+
+
 @pytest.mark.parametrize("attribute", ("samehead", "sametail"))
 def test_452(attribute: str):
     """
