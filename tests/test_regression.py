@@ -9161,7 +9161,6 @@ def test_mm2gv_cmplx():
     assert proc.returncode in (0, 1), "mm2gv crashed"
 
 
-@pytest.mark.xfail(raises=AssertionError, reason="FIXME", strict=True)
 @pytest.mark.parametrize("rankdir", ("TB", "BT"))
 def test_edge_label_inside_cluster(rankdir: str):
     """the label of an edge within a cluster should not cross the cluster’s border"""
