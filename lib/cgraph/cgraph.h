@@ -597,7 +597,6 @@ CGRAPH_API char *agstrbind_html(Agraph_t *g, const char *);
 
 CGRAPH_API int agstrfree(Agraph_t *, const char *, bool is_html);
 ///< @param is_html Is the string being freed an HTML-like string?
-CGRAPH_API char *agstrcanon(char *, char *);
 
 CGRAPH_API int agstrcanon2(const char *str, bool is_html,
                            int (*put)(char c, void *context), void *context);

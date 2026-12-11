@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief implements @ref agwrite, @ref agstrcanon,
+ * @brief implements @ref agwrite, @ref agstrcanon2,
  * and @ref agcanonStr
  *
  * @ingroup cgraph_graph
@@ -26,7 +26,7 @@
 #include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include <stdio.h> /* need sprintf() */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <util/agxbuf.h>
@@ -297,49 +297,6 @@ static int agstrcanon2_(const char *arg, int (*put)(char c, void *context),
 
 done:
   return rc;
-}
-
-/// callback context used by `agstrcanon`
-typedef struct {
-  char *buffer;
-  size_t offset;
-} agstrcanon_ctxt_t;
-
-/// callback used by `agstrcanon`
-static int agstrcanon_put(char c, void *context) {
-  agstrcanon_ctxt_t *const ctxt = context;
-  ctxt->buffer[ctxt->offset] = c;
-  ++ctxt->offset;
-  return 0;
-}
-
-static char *agstrcanon_(char *arg, char *buf) {
-  agstrcanon_ctxt_t ctxt = {.buffer = buf};
-  const int rc = agstrcanon2_(arg, agstrcanon_put, &ctxt);
-  if (rc != 0) {
-    return NULL;
-  }
-  ctxt.buffer[ctxt.offset] = '\0';
-  return buf;
-}
-
-/**
- * Canonicalize html strings.
- */
-static char *agcanonhtmlstr(const char *arg, char *buf) {
-  sprintf(buf, "<%s>", arg);
-  return buf;
-}
-
-/**
- * canonicalize a string for printing.
- * Unsafe if buffer is not large enough.
- */
-char *agstrcanon(char *arg, char *buf) {
-  if (aghtmlstr(arg))
-    return agcanonhtmlstr(arg, buf);
-  else
-    return agstrcanon_(arg, buf);
 }
 
 int agstrcanon2(const char *str, bool is_html,

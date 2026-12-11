@@ -9,10 +9,7 @@ and this project adheres to
 
 ### Changed
 
-- `agstrcanon` always writes its result into the caller’s buffer and returns
-  that buffer. Previously it returned its input when no quoting was needed, and
-  a string literal for an empty input, so a caller that released the input
-  before using the result read freed memory. #2876
+- **Breaking**: The `agstrcanon` function has been removed. #2876
 - **Breaking**: The libcdt `dtdetach` macro and `DT_DETACH` constant have been
   removed.
 - **Breaking**: The `agidedge` function has been removed.
@@ -22,8 +19,7 @@ and this project adheres to
   unconditionally pops the last pushed discipline. #2893
 - Autotools support for DEC OSF compilers has been removed.
 - `agstrcanon2`, an `agstrcanon` alternative that takes a callback, has been
-  added to the API. This should be preferred over `agstrcanon` as it avoids the
-  caller needing to know how many output bytes are necessary in advance.
+  added to the API.
 
 ### Fixed
 
