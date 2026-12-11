@@ -143,11 +143,11 @@ static char *agstrcanon_(char *arg, char *buf) {
   }
   const char *s = arg;
   p = buf;
-  *p++ = '\"';
+  *p++ = '"';
   uc = *s++;
   bool maybe_num = gv_isdigit(uc) || uc == '.' || uc == '-';
   while (uc) {
-    if (uc == '\"' && !part_of_escape) {
+    if (uc == '"' && !part_of_escape) {
       *p++ = '\\';
       needs_quotes = true;
     } else if (!part_of_escape && is_escape(&s[-1])) {
@@ -202,7 +202,7 @@ static char *agstrcanon_(char *arg, char *buf) {
       }
     }
   }
-  *p++ = '\"';
+  *p++ = '"';
   *p = '\0';
   if (needs_quotes || (cnt == 1 && (*arg == '.' || *arg == '-')))
     return buf;
