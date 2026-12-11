@@ -598,6 +598,25 @@ CGRAPH_API char *agstrbind_html(Agraph_t *g, const char *);
 CGRAPH_API int agstrfree(Agraph_t *, const char *, bool is_html);
 ///< @param is_html Is the string being freed an HTML-like string?
 CGRAPH_API char *agstrcanon(char *, char *);
+
+CGRAPH_API int agstrcanon2(const char *str, bool is_html,
+                           int (*put)(char c, void *context), void *context);
+///< canonicalize a string
+///<
+///< The `put` parameter is repeatedly called to output the characters of the
+///< canonicalized form of the input `str`. This `put` callback should return 0
+///< on success (“keep going”) and non-zero on failure (“abort and return to the
+///< original caller”).
+///<
+///< The `str` parameter is not assumed to be an `agstrdup*`-allocated string.
+///< Any arbitrary non-null string can be passed in.
+///<
+///< @param str String to canonicalize
+///< @param is_html Did this string originate as an HTML-like string?
+///< @param put Callback for outputting a character
+///< @param context Argument to pass to the callback
+///< @return 0 on success
+
 /// @}
 
 /** @defgroup cgraph_attr attributes

@@ -122,29 +122,38 @@ static bool is_escape(const char *str) {
 }
 
 /* Canonicalize ordinary strings.
- * Assumes buf is large enough to hold output. The result is always written to
- * and returned as buf, so it remains valid if the caller releases arg.
+ *
+ * @param arg String to canonicalize
+ * @param put Callback to output character-by-character
+ * @param context Argument to pass to the callback
+ * @param 0 on success, otherwise non-zero value the callback returned
  */
-static char *agstrcanon_(char *arg, char *buf) {
+static int agstrcanon2_(const char *arg, int (*put)(char c, void *context),
+                        void *context) {
   int cnt = 0, dotcnt = 0;
   bool needs_quotes = false;
   static const char *tokenlist[] /* must agree with scan.l */
       = {"node", "edge", "strict", "graph", "digraph", "subgraph", NULL};
   const char **tok;
 
+  int rc = 0;
+
   if (EMPTY(arg)) {
-    static const char QUOTED_EMPTY[] = "\"\"";
-    memcpy(buf, QUOTED_EMPTY, sizeof(QUOTED_EMPTY));
-    return buf;
+    // output “""”
+    if ((rc = put('"', context))) {
+      goto done;
+    }
+    if ((rc = put('"', context))) {
+      goto done;
+    }
+    goto done;
   }
+
   const char *s = arg;
-  char *p = buf;
-  *p++ = '"';
   char uc = *s++;
   bool maybe_num = gv_isdigit(uc) || uc == '.' || uc == '-';
   for (bool part_of_escape = false, backslash_pending = false; uc;) {
     if (uc == '"' && !part_of_escape) {
-      *p++ = '\\';
       needs_quotes = true;
     } else if (!part_of_escape && is_escape(&s[-1])) {
       needs_quotes = true;
@@ -171,7 +180,7 @@ static char *agstrcanon_(char *arg, char *buf) {
     } else {
       part_of_escape = false;
     }
-    *p++ = uc;
+    const char p = uc;
     uc = *s++;
     cnt++;
 
@@ -179,17 +188,13 @@ static char *agstrcanon_(char *arg, char *buf) {
      * non-id char, not a backslash, where the next char is an id char.
      */
     if (Max_outputline) {
-      if (uc && backslash_pending && !(is_id_char(p[-1]) || p[-1] == '\\') &&
+      if (uc && backslash_pending && !(is_id_char(p) || p == '\\') &&
           is_id_char(uc)) {
-        *p++ = '\\';
-        *p++ = '\n';
         needs_quotes = true;
         backslash_pending = false;
         cnt = 0;
       } else if (uc && cnt >= Max_outputline) {
-        if (!(is_id_char(p[-1]) || p[-1] == '\\') && is_id_char(uc)) {
-          *p++ = '\\';
-          *p++ = '\n';
+        if (!(is_id_char(p) || p == '\\') && is_id_char(uc)) {
           needs_quotes = true;
           cnt = 0;
         } else {
@@ -198,20 +203,123 @@ static char *agstrcanon_(char *arg, char *buf) {
       }
     }
   }
-  *p++ = '"';
-  *p = '\0';
-  if (needs_quotes || (cnt == 1 && (*arg == '.' || *arg == '-')))
-    return buf;
+  needs_quotes |= cnt == 1 && (*arg == '.' || *arg == '-');
 
   /* Use quotes to protect tokens (example, a node named "node") */
   /* It would be great if it were easier to use flex here. */
   for (tok = tokenlist; *tok; tok++)
-    if (!strcasecmp(*tok, arg))
-      return buf;
+    needs_quotes |= !strcasecmp(*tok, arg);
 
-  // No quoting is needed. Return a copy of `arg`, so the result stays valid
-  // if the caller releases `arg`.
-  memcpy(buf, arg, strlen(arg) + 1);
+  if (!needs_quotes) {
+    // output the unquoted input string
+    for (size_t i = 0; arg[i] != '\0'; ++i) {
+      if ((rc = put(arg[i], context))) {
+        goto done;
+      }
+    }
+    goto done;
+  }
+
+  // we need to quote the string
+
+  cnt = 0;
+  dotcnt = 0;
+  s = arg;
+  if ((rc = put('"', context))) {
+    goto done;
+  }
+  uc = *s++;
+  maybe_num = gv_isdigit(uc) || uc == '.' || uc == '-';
+  for (bool part_of_escape = false, backslash_pending = false; uc;) {
+    if (uc == '"' && !part_of_escape) {
+      if ((rc = put('\\', context))) {
+        goto done;
+      }
+    } else if (!part_of_escape && is_escape(&s[-1])) {
+      part_of_escape = true;
+    } else if (maybe_num) {
+      if (uc == '-') {
+        if (cnt) {
+          maybe_num = false;
+        }
+      } else if (uc == '.') {
+        if (dotcnt++) {
+          maybe_num = false;
+        }
+      } else if (!gv_isdigit(uc)) {
+        maybe_num = false;
+      }
+      part_of_escape = false;
+    } else if (!(gv_isalnum(uc) || uc == '_' || !isascii(uc))) {
+      part_of_escape = false;
+    } else {
+      part_of_escape = false;
+    }
+    const char p = uc;
+    if ((rc = put(p, context))) {
+      goto done;
+    }
+    uc = *s++;
+    cnt++;
+
+    /* If breaking long strings into multiple lines, only allow breaks after a
+     * non-id char, not a backslash, where the next char is an id char.
+     */
+    if (Max_outputline) {
+      if (uc && backslash_pending && !(is_id_char(p) || p == '\\') &&
+          is_id_char(uc)) {
+        if ((rc = put('\\', context))) {
+          goto done;
+        }
+        if ((rc = put('\n', context))) {
+          goto done;
+        }
+        backslash_pending = false;
+        cnt = 0;
+      } else if (uc && cnt >= Max_outputline) {
+        if (!(is_id_char(p) || p == '\\') && is_id_char(uc)) {
+          if ((rc = put('\\', context))) {
+            goto done;
+          }
+          if ((rc = put('\n', context))) {
+            goto done;
+          }
+          cnt = 0;
+        } else {
+          backslash_pending = true;
+        }
+      }
+    }
+  }
+  if ((rc = put('"', context))) {
+    goto done;
+  }
+
+done:
+  return rc;
+}
+
+/// callback context used by `agstrcanon`
+typedef struct {
+  char *buffer;
+  size_t offset;
+} agstrcanon_ctxt_t;
+
+/// callback used by `agstrcanon`
+static int agstrcanon_put(char c, void *context) {
+  agstrcanon_ctxt_t *const ctxt = context;
+  ctxt->buffer[ctxt->offset] = c;
+  ++ctxt->offset;
+  return 0;
+}
+
+static char *agstrcanon_(char *arg, char *buf) {
+  agstrcanon_ctxt_t ctxt = {.buffer = buf};
+  const int rc = agstrcanon2_(arg, agstrcanon_put, &ctxt);
+  if (rc != 0) {
+    return NULL;
+  }
+  ctxt.buffer[ctxt.offset] = '\0';
   return buf;
 }
 
@@ -232,6 +340,38 @@ char *agstrcanon(char *arg, char *buf) {
     return agcanonhtmlstr(arg, buf);
   else
     return agstrcanon_(arg, buf);
+}
+
+int agstrcanon2(const char *str, bool is_html,
+                int (*put)(char c, void *context), void *context) {
+  if (str == NULL) {
+    return -1;
+  }
+  if (put == NULL) {
+    return -1;
+  }
+
+  int rc = 0;
+
+  if (is_html) {
+    // print “<str>”
+    if ((rc = put('<', context))) {
+      goto done;
+    }
+    for (size_t i = 0; str[i] != '\0'; ++i) {
+      if ((rc = put(str[i], context))) {
+        goto done;
+      }
+    }
+    if ((rc = put('>', context))) {
+      goto done;
+    }
+  } else {
+    rc = agstrcanon2_(str, put, context);
+  }
+
+done:
+  return rc;
 }
 
 static int write_canonstr_(Agraph_t *g, iochan_t *ofile, char *str, bool chk) {

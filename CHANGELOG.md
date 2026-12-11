@@ -21,6 +21,9 @@ and this project adheres to
 - **Breaking**: The `agpopdisc` no longer takes a discipline parameter. It now
   unconditionally pops the last pushed discipline. #2893
 - Autotools support for DEC OSF compilers has been removed.
+- `agstrcanon2`, an `agstrcanon` alternative that takes a callback, has been
+  added to the API. This should be preferred over `agstrcanon` as it avoids the
+  caller needing to know how many output bytes are necessary in advance.
 
 ### Fixed
 
