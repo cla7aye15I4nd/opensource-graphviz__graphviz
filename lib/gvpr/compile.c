@@ -1354,7 +1354,7 @@ static Extype_t getval(Expr_t *pgm, Exnode_t *node, Exid_t *sym, Exref_t *ref,
       break;
     case F_canon: {
       agxbuf buf = {0};
-      (void)agstrcanon2(args[0].string, aghtmlstr(args[0].string), put, &buf);
+      (void)agstrcanon(args[0].string, aghtmlstr(args[0].string), put, &buf);
       v.string = exstring(pgm, agxbuse(&buf));
       agxbfree(&buf);
       break;

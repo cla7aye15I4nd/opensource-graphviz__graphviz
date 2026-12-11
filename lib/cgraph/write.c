@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief implements @ref agwrite, @ref agstrcanon2,
+ * @brief implements @ref agwrite, @ref agstrcanon,
  * and @ref agcanonStr
  *
  * @ingroup cgraph_graph
@@ -128,8 +128,8 @@ static bool is_escape(const char *str) {
  * @param context Argument to pass to the callback
  * @param 0 on success, otherwise non-zero value the callback returned
  */
-static int agstrcanon2_(const char *arg, int (*put)(char c, void *context),
-                        void *context) {
+static int agstrcanon_(const char *arg, int (*put)(char c, void *context),
+                       void *context) {
   int cnt = 0, dotcnt = 0;
   bool needs_quotes = false;
   static const char *tokenlist[] /* must agree with scan.l */
@@ -299,8 +299,8 @@ done:
   return rc;
 }
 
-int agstrcanon2(const char *str, bool is_html,
-                int (*put)(char c, void *context), void *context) {
+int agstrcanon(const char *str, bool is_html, int (*put)(char c, void *context),
+               void *context) {
   if (str == NULL) {
     return -1;
   }
@@ -324,7 +324,7 @@ int agstrcanon2(const char *str, bool is_html,
       goto done;
     }
   } else {
-    rc = agstrcanon2_(str, put, context);
+    rc = agstrcanon_(str, put, context);
   }
 
 done:
@@ -340,7 +340,7 @@ static int write_canonstr_put(char c, void *context) {
 static int write_canonstr_(Agraph_t *g, iochan_t *ofile, char *str, bool chk) {
   agxbuf buf = {0};
   const bool is_html = chk ? aghtmlstr(str) : false;
-  (void)agstrcanon2(str, is_html, write_canonstr_put, &buf);
+  (void)agstrcanon(str, is_html, write_canonstr_put, &buf);
   const int rc = ioput(g, ofile, agxbuse(&buf));
   agxbfree(&buf);
   return rc;

@@ -598,8 +598,8 @@ CGRAPH_API char *agstrbind_html(Agraph_t *g, const char *);
 CGRAPH_API int agstrfree(Agraph_t *, const char *, bool is_html);
 ///< @param is_html Is the string being freed an HTML-like string?
 
-CGRAPH_API int agstrcanon2(const char *str, bool is_html,
-                           int (*put)(char c, void *context), void *context);
+CGRAPH_API int agstrcanon(const char *str, bool is_html,
+                          int (*put)(char c, void *context), void *context);
 ///< canonicalize a string
 ///<
 ///< The `put` parameter is repeatedly called to output the characters of the

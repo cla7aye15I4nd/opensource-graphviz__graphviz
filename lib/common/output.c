@@ -99,7 +99,7 @@ typedef struct {
   FILE *f;
 } canon_ctxt_t;
 
-/// callback for use with `agstrcanon2`
+/// callback for use with `agstrcanon`
 static int canon_put(char c, void *context) {
   canon_ctxt_t *const ctxt = context;
   (void)agputc(ctxt->putstr, c, ctxt->f);
@@ -113,10 +113,10 @@ static void writenodeandport(int (*putstr)(void *chan, const char *str),
     const bool is_html = !IS_CLUST_NODE(node) && aghtmlstr(value);
     agputc(putstr, ' ', f);
     canon_ctxt_t ctxt = {.putstr = putstr, .f = f};
-    (void)agstrcanon2(value, is_html, canon_put, &ctxt);
+    (void)agstrcanon(value, is_html, canon_put, &ctxt);
     if (portname && *portname) {
 	agputc(putstr, ':', f);
-	(void)agstrcanon2(portname, aghtmlstr(portname), canon_put, &ctxt);
+	(void)agstrcanon(portname, aghtmlstr(portname), canon_put, &ctxt);
     }
 }
 
@@ -140,14 +140,14 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
 	    continue;
 	canon_ctxt_t ctxt = {.putstr = putstr, .f = f};
 	agputs(putstr, "node ", f);
-	(void)agstrcanon2(agnameof(n), aghtmlstr(agnameof(n)), canon_put, &ctxt);
+	(void)agstrcanon(agnameof(n), aghtmlstr(agnameof(n)), canon_put, &ctxt);
 	printpoint(putstr, f, ND_coord(n), offsets.Y);
 	// if HTML, get original text
 	char *const value = ND_label(n)->html ? agxget(n, N_label) : ND_label(n)->text;
         printdouble(putstr, f, " ", ND_width(n));
         printdouble(putstr, f, " ", ND_height(n));
         agputc(putstr, ' ', f);
-        (void)agstrcanon2(value, ND_label(n)->html, canon_put, &ctxt);
+        (void)agstrcanon(value, ND_label(n)->html, canon_put, &ctxt);
 	printstring(putstr, f, " ", late_nnstring(n, N_style, "solid"));
 	printstring(putstr, f, " ", ND_shape(n)->name);
 	printstring(putstr, f, " ", late_nnstring(n, N_color, DEFAULT_COLOR));
@@ -186,7 +186,7 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
 	    }
 	    if (ED_label(e)) {
 		agputc(putstr, ' ', f);
-		(void)agstrcanon2(ED_label(e)->text, false, canon_put,
+		(void)agstrcanon(ED_label(e)->text, false, canon_put,
 		                  &(canon_ctxt_t){.putstr = putstr, .f = f});
 		printpoint(putstr, f, ED_label(e)->pos, offsets.Y);
 	    }

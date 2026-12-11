@@ -120,7 +120,7 @@ char		*agstrdup_html(Agraph_t *, char *);
 int		aghtmlstr(char *);
 char		*agstrbind(Agraph_t * g, char *);
 int		strfree(Agraph_t *, char *);
-int		agstrcanon2(const char *, bool, int (*)(char, void *), void *);
+int		agstrcanon(const char *, bool, int (*)(char, void *), void *);
 .P1
 .SS "GENERIC OBJECTS"
 .P0
@@ -333,7 +333,7 @@ an HTML-like string, use \fBagstrdup_html\fP. The \fBaghtmlstr\fP
 function can be used to query if a string is an ordinary string or
 an HTML-like string.
 .PP
-\fBagstrcanon2\fP canonicalizes an input string for output and later re-parsing.
+\fBagstrcanon\fP canonicalizes an input string for output and later re-parsing.
 This includes quoting special characters and keywords. The application passes in
 whether the input string in HTML-like or a regular string. The canonical version
 is written out through the application-provided callback.
