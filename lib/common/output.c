@@ -94,19 +94,6 @@ static offsets_t setYInvert(graph_t *g) {
     return rv;
 }
 
-/* canon:
- * Canonicalize a string which may not have been allocated using agstrdup.
- *
- * @param buffer Scratch space to use during canonicalization. This must be at
- *   least `agstrcanon_bytes(s)` bytes.
- */
-static char *canon(graph_t *g, char *s, char *buffer) {
-    char* ns = agstrdup (g, s);
-    char *const cs = agstrcanon(ns, buffer);
-    agstrfree(g, ns, false);
-    return cs;
-}
-
 /// context for `canon_put`
 typedef struct {
   int (*putstr)(void *chan, const char *str);
@@ -201,10 +188,9 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
 		}
 	    }
 	    if (ED_label(e)) {
-		char *const buffer = agstrcanon_buffer(ED_label(e)->text);
-		printstring(putstr, f, " ", canon(agraphof(agtail(e)), ED_label(e)->text,
-		                                  buffer));
-		free(buffer);
+		agputc(putstr, ' ', f);
+		(void)agstrcanon2(ED_label(e)->text, false, canon_put,
+		                  &(canon_ctxt_t){.putstr = putstr, .f = f});
 		printpoint(putstr, f, ED_label(e)->pos, offsets.Y);
 	    }
 	    printstring(putstr, f, " ", late_nnstring(e, E_style, "solid"));
