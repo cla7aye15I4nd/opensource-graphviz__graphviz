@@ -130,7 +130,6 @@ static char *agstrcanon_(char *arg, char *buf) {
   char uc;
   int cnt = 0, dotcnt = 0;
   bool needs_quotes = false;
-  bool backslash_pending = false;
   static const char *tokenlist[] /* must agree with scan.l */
       = {"node", "edge", "strict", "graph", "digraph", "subgraph", NULL};
   const char **tok;
@@ -145,7 +144,7 @@ static char *agstrcanon_(char *arg, char *buf) {
   *p++ = '"';
   uc = *s++;
   bool maybe_num = gv_isdigit(uc) || uc == '.' || uc == '-';
-  for (bool part_of_escape = false; uc;) {
+  for (bool part_of_escape = false, backslash_pending = false; uc;) {
     if (uc == '"' && !part_of_escape) {
       *p++ = '\\';
       needs_quotes = true;
