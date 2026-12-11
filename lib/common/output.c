@@ -141,7 +141,6 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
     edge_t *e;
     bezier bz;
     pointf pt;
-    char *lbl;
     char* fillcolor;
 
     int (*putstr)(void *chan, const char *str) = g->clos->disc.io->putstr;
@@ -160,16 +159,11 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
 	printpoint(putstr, f, ND_coord(n), offsets.Y);
 	// if HTML, get original text
 	char *const value = ND_label(n)->html ? agxget(n, N_label) : ND_label(n)->text;
-	char *const buffer = agstrcanon_buffer(value);
-	if (ND_label(n)->html) {
-	    lbl = agstrcanon(value, buffer);
-	} else {
-	    lbl = canon(agraphof(n), value, buffer);
-	}
         printdouble(putstr, f, " ", ND_width(n));
         printdouble(putstr, f, " ", ND_height(n));
-        printstring(putstr, f, " ", lbl);
-        free(buffer);
+        agputc(putstr, ' ', f);
+        (void)agstrcanon2(value, ND_label(n)->html, canon_put,
+                          &(canon_ctxt_t){.putstr = putstr, .f = f});
 	printstring(putstr, f, " ", late_nnstring(n, N_style, "solid"));
 	printstring(putstr, f, " ", ND_shape(n)->name);
 	printstring(putstr, f, " ", late_nnstring(n, N_color, DEFAULT_COLOR));
