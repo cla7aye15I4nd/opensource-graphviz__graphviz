@@ -553,6 +553,11 @@ static char *getDfltAttr(Agraph_t *gp, char *k, char *name) {
   return sym->defval;
 }
 
+static int put(char c, void *buffer) {
+  agxbuf *const buf = buffer;
+  return agxbputc(buf, c);
+}
+
 // return value associated with gpr identifier
 static Extype_t getval(Expr_t *pgm, Exnode_t *node, Exid_t *sym, Exref_t *ref,
                        void *env, int elt, Exdisc_t *disc) {
@@ -1347,9 +1352,13 @@ static Extype_t getval(Expr_t *pgm, Exnode_t *node, Exid_t *sym, Exref_t *ref,
         v.string = 0;
       }
       break;
-    case F_canon:
-      v.string = canon(pgm, args[0].string);
+    case F_canon: {
+      agxbuf buf = {0};
+      (void)agstrcanon2(args[0].string, aghtmlstr(args[0].string), put, &buf);
+      v.string = exstring(pgm, agxbuse(&buf));
+      agxbfree(&buf);
       break;
+    }
     case F_ishtml:
       v.integer = aghtmlstr(args[0].string);
       break;

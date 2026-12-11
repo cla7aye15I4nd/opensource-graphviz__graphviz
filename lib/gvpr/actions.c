@@ -16,7 +16,6 @@
 
 #include <ast/ast.h>
 #include <ast/error.h>
-#include <cgraph/agstrcanon.h>
 #include <gvpr/actions.h>
 #include <gvpr/compile.h>
 #include <limits.h>
@@ -700,12 +699,6 @@ char *toUpper(Expr_t *pgm, char *src) {
 
 /// create a string marked as HTML
 char *toHtml(Agraph_t *g, char *arg) { return agstrdup_html(g, arg); }
-
-/// canonicalize a string for printing
-char *canon(Expr_t *pgm, char *arg) {
-  char *const buffer = exstralloc(pgm, agstrcanon_bytes(arg));
-  return agstrcanon(arg, buffer);
-}
 
 #undef S
 

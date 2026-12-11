@@ -40,7 +40,6 @@ extern "C" {
     extern int openFile(Expr_t *, const char *, const char *);
     extern int closeFile(Expr_t *, long long);
     extern char *readLine(Expr_t *, long long);
-    extern char *canon(Expr_t * pgm, char *);
     extern char *toHtml(Agraph_t*, char *);
     extern char *toLower(Expr_t *pgm, char *src);
     extern char *toUpper(Expr_t *pgm, char *src);
