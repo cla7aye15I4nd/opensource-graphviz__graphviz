@@ -59,7 +59,6 @@ typedef int          (*Dtcompar_f)(void*, void*);
 .Cs
 void*   dtinsert(Dt_t* dt, void* obj);
 void*   dtdelete(Dt_t* dt, void* obj);
-void*   dtdetach(Dt_t* dt, void* obj);
 void*   dtsearch(Dt_t* dt, void* obj);
 void*   dtmatch(Dt_t* dt, void* key);
 void*   dtfirst(Dt_t* dt);
@@ -244,10 +243,6 @@ If \f5obj\fP is not in the dictionary, some object matching it will be deleted.
 See \f5Dtdisc_t.freef\fP for object destruction.
 \f5dtdelete()\fP returns the deleted object (even if it was deallocated)
 or \f5NULL\fP on error.
-.PP
-.Ss "  void* dtdetach(Dt_t* dt, void* obj)"
-This function is similar to \f5dtdelete()\fP but the object to be deleted
-from \f5dt\fP will not be freed (via the discipline \f5freef\fP function).
 .PP
 .Ss "  void* dtsearch(Dt_t* dt, void* obj)"
 .Ss "  void* dtmatch(Dt_t* dt, void* key)"

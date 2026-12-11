@@ -121,7 +121,7 @@ static void* dthash(Dt_t* dt, void* obj, int type)
 		hsh = r->hash;
 		goto do_search;
 	}
-	else /*if(type&(DT_DELETE|DT_DETACH|DT_NEXT|DT_PREV))*/
+	else /*if(type&(DT_DELETE|DT_NEXT|DT_PREV))*/
 	{	if ((t = dt->data.here) && _DTOBJ(t, lk) == obj)
 		{	hsh = t->hash;
 			s = dt->data.htab + HINDEX(dt->data.ntab, hsh);
@@ -251,7 +251,7 @@ static void* dthash(Dt_t* dt, void* obj, int type)
 			return _DTOBJ(t, lk);
 		}
 	}
-	else /*if(type&(DT_DELETE|DT_DETACH))*/
+	else /*if(type&DT_DELETE)*/
 	{	/* take an element out of the dictionary */
 		if(!t)
 			return NULL;
