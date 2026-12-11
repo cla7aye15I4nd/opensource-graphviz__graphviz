@@ -190,7 +190,7 @@ static char *agstrcanon_(char *arg, char *buf) {
         needs_quotes = true;
         backslash_pending = false;
         cnt = 0;
-      } else if (uc && (cnt >= Max_outputline)) {
+      } else if (uc && cnt >= Max_outputline) {
         if (!(is_id_char(p[-1]) || p[-1] == '\\') && is_id_char(uc)) {
           *p++ = '\\';
           *p++ = '\n';
