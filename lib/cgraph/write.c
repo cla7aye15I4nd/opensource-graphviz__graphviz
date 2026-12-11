@@ -126,7 +126,6 @@ static bool is_escape(const char *str) {
  * and returned as buf, so it remains valid if the caller releases arg.
  */
 static char *agstrcanon_(char *arg, char *buf) {
-  char *p;
   int cnt = 0, dotcnt = 0;
   bool needs_quotes = false;
   static const char *tokenlist[] /* must agree with scan.l */
@@ -139,7 +138,7 @@ static char *agstrcanon_(char *arg, char *buf) {
     return buf;
   }
   const char *s = arg;
-  p = buf;
+  char *p = buf;
   *p++ = '"';
   char uc = *s++;
   bool maybe_num = gv_isdigit(uc) || uc == '.' || uc == '-';
