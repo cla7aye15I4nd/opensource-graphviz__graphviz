@@ -20,7 +20,6 @@
 
 #include <assert.h>
 #include <cdt/cdt.h>
-#include <cgraph/agstrcanon.h>
 #include <cgraph/cghdr.h>
 #include <ctype.h>
 #include <inttypes.h>
@@ -30,6 +29,7 @@
 #include <stdio.h> /* need sprintf() */
 #include <stdlib.h>
 #include <string.h>
+#include <util/agxbuf.h>
 #include <util/alloc.h>
 #include <util/bitarray.h>
 #include <util/gv_ctype.h>
@@ -374,21 +374,18 @@ done:
   return rc;
 }
 
+/// callback for `write_canonstr_`
+static int write_canonstr_put(char c, void *context) {
+  agxbuf *const buf = context;
+  return agxbputc(buf, c);
+}
+
 static int write_canonstr_(Agraph_t *g, iochan_t *ofile, char *str, bool chk) {
-
-  // maximum bytes required for canonicalized string
-  const size_t required = agstrcanon_bytes(str);
-
-  // allocate space to stage the canonicalized string
-  char *const scratch = malloc(required);
-  if (scratch == NULL) {
-    return EOF;
-  }
-
-  char *const canonicalized =
-      chk ? agstrcanon(str, scratch) : agstrcanon_(str, scratch);
-  const int rc = ioput(g, ofile, canonicalized);
-  free(scratch);
+  agxbuf buf = {0};
+  const bool is_html = chk ? aghtmlstr(str) : false;
+  (void)agstrcanon2(str, is_html, write_canonstr_put, &buf);
+  const int rc = ioput(g, ofile, agxbuse(&buf));
+  agxbfree(&buf);
   return rc;
 }
 
