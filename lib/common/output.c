@@ -113,12 +113,11 @@ static void writenodeandport(int (*putstr)(void *chan, const char *str),
       IS_CLUST_NODE(node) ? strchr(agnameof(node), ':') + 1 : agnameof(node);
     const bool is_html = !IS_CLUST_NODE(node) && aghtmlstr(value);
     agputc(putstr, ' ', f);
-    (void)agstrcanon2(value, is_html, canon_put,
-                      &(canon_ctxt_t){.putstr = putstr, .f = f});
+    canon_ctxt_t ctxt = {.putstr = putstr, .f = f};
+    (void)agstrcanon2(value, is_html, canon_put, &ctxt);
     if (portname && *portname) {
-	char *const buffer2 = agstrcanon_buffer(portname);
-	printstring(putstr, f, ":", agstrcanon(portname, buffer2));
-	free(buffer2);
+	agputc(putstr, ':', f);
+	(void)agstrcanon2(portname, aghtmlstr(portname), canon_put, &ctxt);
     }
 }
 
