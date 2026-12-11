@@ -107,18 +107,27 @@ static char *canon(graph_t *g, char *s, char *buffer) {
     return cs;
 }
 
+/// context for `canon_put`
+typedef struct {
+  int (*putstr)(void *chan, const char *str);
+  FILE *f;
+} canon_ctxt_t;
+
+/// callback for use with `agstrcanon2`
+static int canon_put(char c, void *context) {
+  canon_ctxt_t *const ctxt = context;
+  (void)agputc(ctxt->putstr, c, ctxt->f);
+  return 0;
+}
+
 static void writenodeandport(int (*putstr)(void *chan, const char *str),
                              FILE *f, node_t *node, char *portname) {
-    char *name;
     char *const value =
       IS_CLUST_NODE(node) ? strchr(agnameof(node), ':') + 1 : agnameof(node);
-    char *const buffer = agstrcanon_buffer(value);
-    if (IS_CLUST_NODE(node)) {
-	name = canon(agraphof(node), value, buffer);
-    } else
-	name = agstrcanon(value, buffer);
-    printstring(putstr, f, " ", name); /* slimey i know */
-    free(buffer);
+    const bool is_html = !IS_CLUST_NODE(node) && aghtmlstr(value);
+    agputc(putstr, ' ', f);
+    (void)agstrcanon2(value, is_html, canon_put,
+                      &(canon_ctxt_t){.putstr = putstr, .f = f});
     if (portname && *portname) {
 	char *const buffer2 = agstrcanon_buffer(portname);
 	printstring(putstr, f, ":", agstrcanon(portname, buffer2));
