@@ -7569,7 +7569,14 @@ def test_2888(source: str, nodes: tuple[str, ...]):
         ), f"node {node} missing"
 
 
-@pytest.mark.parametrize("testcase", ("2239.dot", "2620.dot"))
+@pytest.mark.parametrize(
+    "testcase",
+    (
+        "2239.dot",
+        pytest.param("2620.dot", marks=pytest.mark.slow),  # ~3min
+        "2891.dot",
+    ),
+)
 @pytest.mark.skipif(which("fdp") is None, reason="fdp is not available")
 def test_2891(testcase: str):
     """
