@@ -127,7 +127,6 @@ static bool is_escape(const char *str) {
  */
 static char *agstrcanon_(char *arg, char *buf) {
   char *p;
-  char uc;
   int cnt = 0, dotcnt = 0;
   bool needs_quotes = false;
   static const char *tokenlist[] /* must agree with scan.l */
@@ -142,7 +141,7 @@ static char *agstrcanon_(char *arg, char *buf) {
   const char *s = arg;
   p = buf;
   *p++ = '"';
-  uc = *s++;
+  char uc = *s++;
   bool maybe_num = gv_isdigit(uc) || uc == '.' || uc == '-';
   for (bool part_of_escape = false, backslash_pending = false; uc;) {
     if (uc == '"' && !part_of_escape) {
