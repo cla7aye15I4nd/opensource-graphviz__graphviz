@@ -12,7 +12,6 @@
 
 #include "config.h"
 
-#include <cgraph/agstrcanon.h>
 #include <common/render.h>
 #include <gvc/gvc.h>
 #include <stdarg.h>
@@ -139,17 +138,16 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
     for (n = agfstnode(g); n; n = agnxtnode(g, n)) {
 	if (IS_CLUST_NODE(n))
 	    continue;
-	char *const node_buffer = agstrcanon_buffer(agnameof(n));
-	printstring(putstr, f, "node ", agstrcanon(agnameof(n), node_buffer));
-	free(node_buffer);
+	canon_ctxt_t ctxt = {.putstr = putstr, .f = f};
+	agputs(putstr, "node ", f);
+	(void)agstrcanon2(agnameof(n), aghtmlstr(agnameof(n)), canon_put, &ctxt);
 	printpoint(putstr, f, ND_coord(n), offsets.Y);
 	// if HTML, get original text
 	char *const value = ND_label(n)->html ? agxget(n, N_label) : ND_label(n)->text;
         printdouble(putstr, f, " ", ND_width(n));
         printdouble(putstr, f, " ", ND_height(n));
         agputc(putstr, ' ', f);
-        (void)agstrcanon2(value, ND_label(n)->html, canon_put,
-                          &(canon_ctxt_t){.putstr = putstr, .f = f});
+        (void)agstrcanon2(value, ND_label(n)->html, canon_put, &ctxt);
 	printstring(putstr, f, " ", late_nnstring(n, N_style, "solid"));
 	printstring(putstr, f, " ", ND_shape(n)->name);
 	printstring(putstr, f, " ", late_nnstring(n, N_color, DEFAULT_COLOR));
