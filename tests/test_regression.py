@@ -6474,6 +6474,50 @@ def test_2745():
             raise
 
 
+@pytest.mark.parametrize(
+    "source,first_rank",
+    (
+        ("digraph { {rank=min; a; b} {rank=max; b; c} b -> d -> e }", "abc"),
+        ("digraph { {rank=max; b; c} {rank=min; a; b} b -> d -> e }", "abc"),
+        (
+            "digraph { {rank=min; a} {rank=max; b} {rank=same; a; b} b -> d -> e }",
+            "ab",
+        ),
+        ("digraph { {rank=source; b} {rank=sink; b} b -> d -> e }", "b"),
+        (
+            "digraph { subgraph cluster { {rank=min; b} {rank=max; b} b -> d -> e } }",
+            "b",
+        ),
+    ),
+)
+@pytest.mark.xfail(
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2745", strict=True
+)
+def test_2745_min_and_max(source: str, first_rank: str):
+    """
+    nodes constrained to both the first and last rank should go on the first
+    https://gitlab.com/graphviz/graphviz/-/issues/2745
+    """
+    proc = subprocess.run(
+        ["dot", "-Tplain"],
+        input=source,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+        text=True,
+    )
+    assert proc.returncode == 0, f"dot failed:\n{proc.stderr}"
+    assert "constrained to both the first and last rank" in proc.stderr
+
+    y = {}
+    for line in proc.stdout.splitlines():
+        fields = line.split()
+        if fields[0] == "node":
+            y[fields[1]] = float(fields[3])
+    assert {y[n] for n in first_rank} == {y["b"]}, "rank set was split"
+    assert y["b"] > y["d"] > y["e"], "incorrect ranking"
+
+
 def test_2746():
     """
     Graphviz should not crash when processing this graph
