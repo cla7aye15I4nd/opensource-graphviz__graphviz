@@ -230,23 +230,14 @@ static void
 ps_set_pen_style(GVJ_t *job)
 {
     double penwidth = job->obj->penwidth;
-    char *p, *line, **s = job->obj->rawstyle;
+    char *line, **s = job->obj->rawstyle;
 
     gvprintdouble(job, penwidth);
     gvputs(job," setlinewidth\n");
 
-    while (s && (p = line = *s++)) {
+    while (s && (line = *s++)) {
 	if (strcmp(line, "setlinewidth") == 0)
 	    continue;
-	while (*p)
-	    p++;
-	p++;
-	while (*p) {
-            gvprintf(job,"%s ", p);
-	    while (*p)
-		p++;
-	    p++;
-	}
 	if (strcmp(line, "invis") == 0)
 	    job->obj->penwidth = 0;
 	gvprintf(job, "%s\n", line);
