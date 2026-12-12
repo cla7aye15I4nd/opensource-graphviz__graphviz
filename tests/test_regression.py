@@ -528,6 +528,49 @@ def test_517():
 @pytest.mark.parametrize(
     "source",
     (
+        # the graph from the issue, where the repeated edge enters a cluster
+        """digraph {
+             concentrate=true;
+             a -> c -> d; b -> c -> d;
+             subgraph cluster_baz { d }
+           }""",
+        # a repeated edge that leaves a cluster and spans more than one rank
+        """digraph {
+             concentrate=true;
+             subgraph cluster { a }
+             a -> b -> c; a -> c; a -> c;
+           }""",
+        # a repeated edge between clusters, one of them nested
+        """digraph {
+             concentrate=true;
+             subgraph cluster_0 { subgraph cluster_1 { a } x }
+             subgraph cluster_2 { c }
+             a -> b -> c; a -> c; a -> c;
+           }""",
+    ),
+)
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/695"
+)
+def test_695(source: str):
+    """
+    `concentrate=true` should merge repeated edges that enter or leave a cluster
+    https://gitlab.com/graphviz/graphviz/-/issues/695
+    """
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    # every edge should be drawn once, however often it is repeated
+    edges = {(e["tail"], e["head"]) for e in data["edges"]}
+    drawn = [(e["tail"], e["head"]) for e in data["edges"] if "pos" in e]
+    assert sorted(drawn) == sorted(edges), "repeated edge was not concentrated"
+
+
+@pytest.mark.parametrize(
+    "source",
+    (
         # the graph from the issue
         """digraph G { concentrate=true ordering=out
              h:s -> i -> j -> l
