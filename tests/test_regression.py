@@ -549,9 +549,6 @@ def test_517():
            }""",
     ),
 )
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/695"
-)
 def test_695(source: str):
     """
     `concentrate=true` should merge repeated edges that enter or leave a cluster
