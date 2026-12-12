@@ -43,8 +43,8 @@ int circuit_model(graph_t * g, int nG)
     /* set non-diagonal entries */
     for (node_t *v = agfstnode(g); v; v = agnxtnode(g, v)) {
 	for (edge_t *e = agfstedge(g, v); e; e = agnxtedge(g, e, v)) {
-	    const long i = AGSEQ(agtail(e));
-	    const long j = AGSEQ(aghead(e));
+	    const int i = ND_id(agtail(e));
+	    const int j = ND_id(aghead(e));
 	    if (i == j)
 		continue;
 	    /* conductance is 1/resistance */
