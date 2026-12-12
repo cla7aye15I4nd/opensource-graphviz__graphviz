@@ -772,7 +772,7 @@ def test_1328():
         text=True,
     )
 
-    assert proc.returncode in (0, 1), "multiple rank constraints caused a crash"
+    assert proc.returncode == 0, "multiple rank constraints caused a failure"
 
 
 def test_1332():
@@ -6450,11 +6450,6 @@ def test_2743():
     dot("dot", src)
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2745",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2745():
     """
     Graphviz should not crash when processing this graph
@@ -6466,12 +6461,7 @@ def test_2745():
     assert src.exists(), "unexpectedly missing test case"
 
     # run this through Graphviz
-    try:
-        dot("dot", src)
-    except subprocess.CalledProcessError as e:
-        # only fail if we crashed, not exited with failure
-        if e.returncode != 1:
-            raise
+    dot("dot", src)
 
 
 @pytest.mark.parametrize(
@@ -6489,9 +6479,6 @@ def test_2745():
             "b",
         ),
     ),
-)
-@pytest.mark.xfail(
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2745", strict=True
 )
 def test_2745_min_and_max(source: str, first_rank: str):
     """

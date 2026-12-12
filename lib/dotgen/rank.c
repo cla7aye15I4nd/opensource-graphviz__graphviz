@@ -392,6 +392,17 @@ static point minmax_edges(graph_t *g) {
   if (GD_maxset(g) != NULL)
     GD_maxset(g) = UF_find(GD_maxset(g));
 
+  // If the sets share a node or are joined by a `rank=same`, they have been
+  // merged into one, which cannot be on both the first and last rank. Keep it
+  // on the first. Otherwise `minmax_edges2` would add edges both from and to
+  // it, creating a cycle.
+  if (GD_minset(g) != NULL && GD_minset(g) == GD_maxset(g)) {
+    agwarningf("%s is constrained to both the first and last rank, using the "
+               "first\n",
+               agnameof(GD_minset(g)));
+    GD_maxset(g) = NULL;
+  }
+
   if ((n = GD_maxset(g))) {
     slen.y = ND_ranktype(GD_maxset(g)) == SINKRANK;
     while ((e = ND_out(n).list[0])) {
