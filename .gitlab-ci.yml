@@ -279,6 +279,18 @@ fedora44-build:
     variables:
       IMAGE: fedora44
 
+fedora45-build:
+    <<: *rpm_build_definition
+    needs:
+        - job: docker_build_fedora45
+          artifacts: false
+        - job: portable-source
+          artifacts: true
+    tags:
+        - saas-linux-small-amd64
+    variables:
+      IMAGE: fedora45
+
 ubuntu-22.04-build:
     <<: *deb_build_definition
     needs:
@@ -698,6 +710,27 @@ fedora44-cmake-build:
     variables:
       IMAGE: fedora44
 
+fedora45-cmake-build:
+    <<: *rpm_build_definition
+    needs:
+        - job: docker_build_fedora45
+          artifacts: false
+    before_script:
+        - export build_system="cmake"
+        # fail on any compiler warnings
+        - export CFLAGS="-Werror"
+        - export CXXFLAGS="-Werror"
+        - export CMAKE_OPTIONS="-DWITH_SMYRNA=ON"
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DENABLE_LTDL=ON"
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DENABLE_RUBY=OFF"
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DWITH_EXPAT=ON"
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DWITH_GVEDIT=ON"
+        - export CMAKE_OPTIONS="$CMAKE_OPTIONS -DWITH_ZLIB=ON"
+    tags:
+        - saas-linux-small-amd64
+    variables:
+      IMAGE: fedora45
+
 macos-cmake-build:
     <<: *macos_build_definition
     needs: []
@@ -979,6 +1012,18 @@ fedora44-test:
     variables:
       IMAGE: fedora44
 
+fedora45-test:
+    <<: *linux_test_definition
+    before_script:
+        - export build_system="autotools"
+    needs:
+        - job: "fedora45-build"
+          artifacts: true
+    tags:
+        - saas-linux-small-amd64
+    variables:
+      IMAGE: fedora45
+
 macos-autotools-test:
     <<: *test_definition
     before_script:
@@ -1107,6 +1152,18 @@ fedora44-cmake-test:
     variables:
       IMAGE: fedora44
 
+fedora45-cmake-test:
+    <<: *linux_test_definition
+    before_script:
+        - export build_system="cmake"
+    needs:
+        - job: "fedora45-cmake-build"
+          artifacts: true
+    tags:
+        - saas-linux-small-amd64
+    variables:
+      IMAGE: fedora45
+
 macos-cmake-test:
     <<: *test_definition
     before_script:
@@ -1227,6 +1284,11 @@ docker_build_fedora44:
   variables:
     IMAGE: fedora44
 
+docker_build_fedora45:
+  <<: *docker_build_definition
+  variables:
+    IMAGE: fedora45
+
 docker_build_ubuntu-22.04:
   <<: *docker_build_definition
   variables:
@@ -1281,6 +1343,13 @@ docker_push_fedora44:
     IMAGE: fedora44
   needs:
     - docker_build_fedora44
+
+docker_push_fedora45:
+  <<: *docker_push_definition
+  variables:
+    IMAGE: fedora45
+  needs:
+    - docker_build_fedora45
 
 docker_push_ubuntu-22.04:
   <<: *docker_push_definition
