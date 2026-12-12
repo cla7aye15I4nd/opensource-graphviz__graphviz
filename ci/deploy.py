@@ -199,13 +199,11 @@ def main() -> int:
     # exported artifacts to be included in the release
     ARTIFACTS = {
         # CI job → [artifacts…]
-        "fedora43-build": [f"fedora_43_graphviz-{version}-rpms.tar.xz"],
         "fedora44-build": [f"fedora_44_graphviz-{version}-rpms.tar.xz"],
         "fedora45-build": [f"fedora_45_graphviz-{version}-rpms.tar.xz"],
         "rocky8-build": [f"rocky_8.*_graphviz-{version}-rpms.tar.xz"],
         "rocky9-build": [f"rocky_9.*_graphviz-{version}-rpms.tar.xz"],
         "rocky10-build": [f"rocky_10.*_graphviz-{version}-rpms.tar.xz"],
-        "fedora43-cmake-build": [f"fedora_43_graphviz-{version}-cmake.rpm"],
         "fedora44-cmake-build": [f"fedora_44_graphviz-{version}-cmake.rpm"],
         "fedora45-cmake-build": [f"fedora_45_graphviz-{version}-cmake.rpm"],
         "rocky8-cmake-build": [f"rocky_8.*_graphviz-{version}-cmake.rpm"],
