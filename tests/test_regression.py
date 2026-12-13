@@ -4649,20 +4649,7 @@ def test_2516():
     ), "correct line number missing from error message"
 
 
-@pytest.mark.parametrize(
-    "testcase",
-    (
-        "705.dot",
-        pytest.param(
-            "2521.dot",
-            marks=pytest.mark.xfail(
-                strict=False,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2521",
-            ),
-        ),
-        "2521_1.dot",
-    ),
-)
+@pytest.mark.parametrize("testcase", ("705.dot", "2521.dot", "2521_1.dot"))
 def test_2521(testcase: str):
     """
     `newrank=false` should reset to the default behavior
@@ -6524,11 +6511,6 @@ def test_2759(variant: str):
             raise
 
 
-@pytest.mark.xfail(
-    raises=subprocess.CalledProcessError,
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2760",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2760():
     """
     Graphviz should not crash when processing this graph
@@ -6546,6 +6528,46 @@ def test_2760():
         # only fail if we crashed, not exited with failure
         if e.returncode != 1:
             raise
+
+
+@pytest.mark.parametrize(
+    "source,same_rank",
+    (
+        (
+            "digraph { subgraph cluster_a { a -> b } "
+            "subgraph cluster_b { x -> y -> z } { rank=same; b; z } }",
+            ("b", "z"),
+        ),
+        (
+            "digraph { subgraph cluster_a { a; b -> c } "
+            "subgraph cluster_b { x -> y -> z } { rank=same; b; x } }",
+            ("b", "x"),
+        ),
+    ),
+)
+def test_2760_rankset_after_cluster(source: str, same_rank: tuple[str, str]):
+    """
+    a `rank=same` set that follows a cluster sharing one of its nodes should be
+    laid out as if it came first, not crash
+    https://gitlab.com/graphviz/graphviz/-/issues/2760
+    """
+    proc = subprocess.run(
+        ["dot", "-Tplain"],
+        input=source,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+        text=True,
+    )
+    assert proc.returncode == 0, f"dot failed:\n{proc.stderr}"
+
+    # the rank set should be honored
+    y = {}
+    for line in proc.stdout.splitlines():
+        fields = line.split()
+        if fields[0] == "node":
+            y[fields[1]] = float(fields[3])
+    assert y[same_rank[0]] == y[same_rank[1]], "rank=same was not honored"
 
 
 @pytest.mark.parametrize("variant", ("2761.dot", "2761_1.dot"))
