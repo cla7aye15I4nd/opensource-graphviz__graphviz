@@ -4649,10 +4649,7 @@ def test_2516():
     ), "correct line number missing from error message"
 
 
-@pytest.mark.parametrize(
-    "testcase",
-    ("705.dot", "2521.dot", "2521_1.dot"),
-)
+@pytest.mark.parametrize("testcase", ("705.dot", "2521.dot", "2521_1.dot"))
 def test_2521(testcase: str):
     """
     `newrank=false` should reset to the default behavior
