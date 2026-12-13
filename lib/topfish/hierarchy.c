@@ -672,45 +672,41 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
     Hierarchy *hierarchy = gv_alloc(sizeof(Hierarchy));
     int cngeom_edges = ngeom_edges;
     static const int min_nvtxs = 20;
-    int nlevels = MAX(5, 10 * (int) log((float) (nvtxs / min_nvtxs)));	// just an estimate
 
-    int *nedge = gv_calloc(nlevels, sizeof(int));
+    LIST(int) nedge = {0};
 
     LIST_APPEND(&hierarchy->graphs, cpGraph(graph, nvtxs, nedges));
     LIST_APPEND(&hierarchy->geom_graphs, cpExGraph(geom_graph, nvtxs, ngeom_edges));
     LIST_APPEND(&hierarchy->nvtxs, nvtxs);
     LIST_APPEND(&hierarchy->cv2v, NULL);
-    nedge[0] = nedges;
+    LIST_APPEND(&nedge, nedges);
 
     for (cur_level = 0;
 	 LIST_GET(&hierarchy->nvtxs, (size_t)cur_level) > min_nvtxs
 	 && cur_level < 50 /*nvtxs/10 */ ; cur_level++) {
-	if (cur_level == nlevels - 1) {	// we have to allocate more space
-	    nedge = gv_recalloc(nedge, nlevels, nlevels * 2, sizeof(int));
-	    nlevels *= 2;
-	}
 
 	ngeom_edges = cngeom_edges;
 	LIST_APPEND(&hierarchy->graphs, NULL);
 	LIST_APPEND(&hierarchy->geom_graphs, NULL);
 	LIST_APPEND(&hierarchy->nvtxs, 0);
+	LIST_APPEND(&nedge, 0);
 	LIST_APPEND(&hierarchy->v2cv, NULL);
 	LIST_APPEND(&hierarchy->cv2v, NULL);
 	coarsen_match
 	    (LIST_GET(&hierarchy->graphs, (size_t)cur_level),
 	     LIST_GET(&hierarchy->geom_graphs, (size_t)cur_level),
-	     LIST_GET(&hierarchy->nvtxs, (size_t)cur_level), nedge[cur_level],
+	     LIST_GET(&hierarchy->nvtxs, (size_t)cur_level), LIST_GET(&nedge, (size_t)cur_level),
 	     ngeom_edges, LIST_AT(&hierarchy->graphs, (size_t)cur_level + 1),
 	     LIST_AT(&hierarchy->geom_graphs, (size_t)cur_level + 1),
 	     LIST_AT(&hierarchy->nvtxs, (size_t)cur_level + 1),
-	     &nedge[cur_level + 1], &cngeom_edges,
+	     LIST_AT(&nedge, (size_t)cur_level + 1), &cngeom_edges,
 	     LIST_AT(&hierarchy->v2cv, (size_t)cur_level), LIST_AT(&hierarchy->cv2v, (size_t)cur_level + 1),
 	     dist2_limit);
     }
 
     hierarchy->nlevels = cur_level + 1;
 
-    free(nedge);
+    LIST_FREE(&nedge);
     return hierarchy;
 }
 
