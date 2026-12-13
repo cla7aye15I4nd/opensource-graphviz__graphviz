@@ -39,9 +39,6 @@ enum { debug = 0 };
 #define BEZIERSUBDIVISION 20
 
   /* convert degrees to radians and vice versa */
-#ifndef M_PI
-#define M_PI            3.14159265358979323846
-#endif
 #define D2R(d)    (M_PI*(d)/180.0)
 #define R2D(r)    (180.0*(r)/M_PI)
 

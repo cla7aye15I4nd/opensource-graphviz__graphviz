@@ -61,6 +61,6 @@ endif()
 
 # Specify library version and soversion
 set_target_properties(pathplan PROPERTIES
-  VERSION 4.0.12
+  VERSION 4.0.13
   SOVERSION 4
 )
