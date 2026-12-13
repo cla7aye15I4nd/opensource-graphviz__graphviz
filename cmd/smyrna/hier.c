@@ -12,6 +12,7 @@
 
 #include "smyrnadefs.h"
 #include "hier.h"
+#include <assert.h>
 #include <math.h>
 #include <neatogen/delaunay.h>
 #include <stdbool.h>
@@ -25,13 +26,14 @@ void positionAllItems(Hierarchy * hp, focus_t * fs, reposition_t * parms)
     size_t counter = 0; // no. of active nodes
     double *x_coords = gv_calloc(LIST_GET(&hp->nvtxs, 0), sizeof(double));
     double *y_coords = gv_calloc(LIST_GET(&hp->nvtxs, 0), sizeof(double));
-    int max_level = hp->nlevels - 1;	// coarsest level
+    assert(hp->nlevels > 0);
+    const size_t max_level = hp->nlevels - 1; // coarsest level
     double width = parms->width;
     double height = parms->height;
     double distortion = parms->distortion;
 
     /* get all logical coordinates of active nodes */
-    for (int i = 0; i < LIST_GET(&hp->nvtxs, (size_t)max_level); i++) {
+    for (int i = 0; i < LIST_GET(&hp->nvtxs, max_level); i++) {
 	counter =
 	    extract_active_logical_coords(hp, i, max_level, x_coords,
 					  y_coords, counter);
@@ -47,7 +49,7 @@ void positionAllItems(Hierarchy * hp, focus_t * fs, reposition_t * parms)
     }
 
     /* Update the final physical coordinates of the active nodes */
-    for (int count = 0, i = 0; i < LIST_GET(&hp->nvtxs, (size_t)max_level); i++) {
+    for (int count = 0, i = 0; i < LIST_GET(&hp->nvtxs, max_level); i++) {
 	count =
 	    set_active_physical_coords(hp, i, max_level, x_coords,
 				       y_coords, count);
