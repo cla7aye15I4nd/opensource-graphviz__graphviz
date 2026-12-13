@@ -8757,6 +8757,126 @@ def test_2900_2():
         assert max(float(y) for y in edge.split()[1::2]) < bottom
 
 
+def test_MR_5207():
+    """
+    HTML strings as node names should be preserved in plain output, on both the
+    `node` line and the `edge` lines that refer to the node
+    https://gitlab.com/graphviz/graphviz/-/merge_requests/5207#note_4461128585
+    """
+
+    # a graph using an HTML string as a node name, at both ends of an edge
+    source = "digraph { <x&amp;y> -> b; c -> <x&amp;y> }"
+
+    # run this through Graphviz
+    output = dot("plain", source=source)
+
+    # did the name come out as an HTML string everywhere it is used?
+    assert re.search(
+        r"^node <x&amp;y> ", output, flags=re.MULTILINE
+    ), "HTML string names not preserved in -Tplain node lines"
+    assert re.search(
+        r"^edge <x&amp;y> b ", output, flags=re.MULTILINE
+    ), "HTML string names not preserved as -Tplain edge tails"
+    assert re.search(
+        r"^edge c <x&amp;y> ", output, flags=re.MULTILINE
+    ), "HTML string names not preserved as -Tplain edge heads"
+
+
+def test_MR_5207_port():
+    """
+    HTML-like port names should be preserved in plain-ext output
+    """
+
+    # a graph with HTML-like and regular tail and head ports
+    source = (
+        "digraph {"
+        '  a [shape=plain, label=<<table><tr><td port="p">x</td></tr></table>>];'
+        "  a -> b [tailport=<p>];"
+        "  c -> a [headport=<p>];"
+        '  a -> d [tailport="p"];'
+        "}"
+    )
+
+    # run this through Graphviz
+    output = dot("plain-ext", source=source)
+
+    # did each port come out in the form it was given?
+    assert re.search(
+        r"^edge a:<p> b ", output, flags=re.MULTILINE
+    ), "HTML-like tail port not preserved in -Tplain-ext"
+    assert re.search(
+        r"^edge c a:<p> ", output, flags=re.MULTILINE
+    ), "HTML-like head port not preserved in -Tplain-ext"
+    assert re.search(
+        r"^edge a:p d ", output, flags=re.MULTILINE
+    ), "regular port not written plainly in -Tplain-ext"
+
+
+def test_MR_5207_cluster():
+    """
+    edges to clusters should be written with the cluster’s name in plain output
+    """
+
+    # a graph with edges to a cluster, which fdp turns into cluster nodes
+    source = (
+        "graph {"
+        "  layout=fdp;"
+        '  subgraph "cluster x" { a }'
+        '  b -- "cluster x";'
+        '  <h&amp;i> -- "cluster x";'
+        "}"
+    )
+
+    # run this through Graphviz
+    output = dot("plain", source=source)
+
+    # the cluster node should be written as its (quoted) cluster name
+    assert re.search(
+        r'^edge b "cluster x" ', output, flags=re.MULTILINE
+    ), "-Tplain edge to a cluster not written with the cluster name"
+    assert re.search(
+        r'^edge <h&amp;i> "cluster x" ', output, flags=re.MULTILINE
+    ), "HTML string name not preserved on an edge to a cluster"
+
+
+def test_MR_5207_1():
+    """
+    HTML strings as edge labels should be written as regular strings in plain output
+    https://gitlab.com/graphviz/graphviz/-/merge_requests/5207#note_4461128602
+    """
+
+    # a graph using an HTML string as an edge label
+    source = "digraph { a -> b [label=<<b>e</b>>] }"
+
+    # run this through Graphviz
+    output = dot("plain", source=source)
+
+    # the label should come out as a regular string, as odd as that seems
+    assert re.search(
+        r'^edge a b .* "<b>e</b>" ', output, flags=re.MULTILINE
+    ), "-Tplain edge label not written as a regular string"
+
+
+def test_MR_5207_node_label():
+    """
+    HTML strings as node labels should be preserved in plain output
+    """
+
+    # a graph with one HTML and one regular node label
+    source = 'digraph { a [label=<<b>x</b>>]; b [label="p q"] }'
+
+    # run this through Graphviz
+    output = dot("plain", source=source)
+
+    # the HTML label should be kept as HTML, the other quoted
+    assert re.search(
+        r"^node a .* <<b>x</b>> ", output, flags=re.MULTILINE
+    ), "HTML node label not preserved in -Tplain"
+    assert re.search(
+        r'^node b .* "p q" ', output, flags=re.MULTILINE
+    ), "regular node label not quoted in -Tplain"
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
