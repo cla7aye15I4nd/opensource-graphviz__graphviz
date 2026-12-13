@@ -43,6 +43,9 @@ and this project adheres to
   `rank=source` or `rank=sink` subgraph that comes after the cluster. Such a
   node now leaves the cluster as it already did when the rank subgraph came
   first. #2760
+- `gvpack` no longer corrupts memory on input with clusters when run with
+  `-u`, or when a cluster has no `bb`. This caused crashes on some builds and
+  runs and not others. #2239
 
 ## [16.1.3] – 2026-12-06
 
