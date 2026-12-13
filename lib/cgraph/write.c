@@ -126,7 +126,7 @@ static bool is_escape(const char *str) {
  * and returned as buf, so it remains valid if the caller releases arg.
  */
 static char *agstrcanon_(char *arg, char *buf) {
-  char *s, *p;
+  char *p;
   char uc;
   int cnt = 0, dotcnt = 0;
   bool needs_quotes = false;
@@ -142,7 +142,7 @@ static char *agstrcanon_(char *arg, char *buf) {
     memcpy(buf, QUOTED_EMPTY, sizeof(QUOTED_EMPTY));
     return buf;
   }
-  s = arg;
+  const char *s = arg;
   p = buf;
   *p++ = '\"';
   uc = *s++;

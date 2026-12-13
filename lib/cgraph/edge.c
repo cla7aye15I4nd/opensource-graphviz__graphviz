@@ -130,12 +130,6 @@ static Agedge_t *agfindedge_by_key(Agraph_t *g, Agnode_t *t, Agnode_t *h,
   return e;
 }
 
-static Agedge_t *agfindedge_by_id(Agraph_t *g, Agnode_t *t, Agnode_t *h,
-                                  IDTYPE id) {
-  Agtag_t tag = {.objtype = AGEDGE, .id = id};
-  return agfindedge_by_key(g, t, h, tag);
-}
-
 Agsubnode_t *agsubrep(Agraph_t *g, Agnode_t *n) {
   return g == n->root ? &n->mainsub : node_set_find(g->n_id, n->base.tag.id);
 }
@@ -214,29 +208,13 @@ static bool ok_to_make_edge(Agraph_t *g, Agnode_t *t, Agnode_t *h) {
   return true;
 }
 
-Agedge_t *agidedge(Agraph_t *g, Agnode_t *t, Agnode_t *h, IDTYPE id,
-                   int cflag) {
-  Agraph_t *root;
-  Agedge_t *e;
-
-  e = agfindedge_by_id(g, t, h, id);
-  if (e == NULL && agisundirected(g))
-    e = agfindedge_by_id(g, h, t, id);
-  if (e == NULL && cflag && ok_to_make_edge(g, t, h)) {
-    root = agroot(g);
-    if (g != root && (e = agfindedge_by_id(root, t, h, id))) {
-      subedge(g, e); /* old */
-    }
-  }
-  return e;
-}
-
-Agedge_t *agedge(Agraph_t *g, Agnode_t *t, Agnode_t *h, char *name, int cflag) {
+Agedge_t *agedge(Agraph_t *g, Agnode_t *t, Agnode_t *h, char *name,
+                 int createflag) {
   Agedge_t *e;
   IDTYPE my_id;
 
   int have_id = agmapnametoid(g, AGEDGE, name, &my_id, false);
-  if (have_id || (name == NULL && (!cflag || agisstrict(g)))) {
+  if (have_id || (name == NULL && (!createflag || agisstrict(g)))) {
     /* probe for pre-existing edge */
     Agtag_t key = {0};
     if (have_id) {
@@ -250,7 +228,7 @@ Agedge_t *agedge(Agraph_t *g, Agnode_t *t, Agnode_t *h, char *name, int cflag) {
       e = agfindedge_by_key(g, h, t, key);
     if (e)
       return e;
-    if (cflag) {
+    if (createflag) {
       e = agfindedge_by_key(agroot(g), t, h, key);
       if (e == NULL && agisundirected(g))
         e = agfindedge_by_key(agroot(g), h, t, key);
@@ -261,7 +239,7 @@ Agedge_t *agedge(Agraph_t *g, Agnode_t *t, Agnode_t *h, char *name, int cflag) {
     }
   }
 
-  if (cflag && ok_to_make_edge(g, t, h) &&
+  if (createflag && ok_to_make_edge(g, t, h) &&
       agmapnametoid(g, AGEDGE, name, &my_id, true)) { /* reserve id */
     e = newedge(g, t, h, my_id);
     agregister(g, AGEDGE, e); /* register new object in external namespace */
@@ -320,17 +298,17 @@ int agdeledge(Agraph_t *g, Agedge_t *e) {
     return FAILURE;
 }
 
-Agedge_t *agsubedge(Agraph_t *g, Agedge_t *e, int cflag) {
+Agedge_t *agsubedge(Agraph_t *g, Agedge_t *e, int createflag) {
   Agnode_t *t;
   Agedge_t *rv;
 
   rv = NULL;
-  t = agsubnode(g, AGTAIL(e), cflag);
-  if (t != NULL || cflag) {
-    Agnode_t *const h = agsubnode(g, AGHEAD(e), cflag);
+  t = agsubnode(g, AGTAIL(e), createflag);
+  if (t != NULL || createflag) {
+    Agnode_t *const h = agsubnode(g, AGHEAD(e), createflag);
     if (t != NULL && h != NULL) {
       rv = agfindedge_by_key(g, t, h, AGTAG(e));
-      if (cflag && rv == NULL) {
+      if (createflag && rv == NULL) {
         installedge(g, e);
         rv = e;
       }

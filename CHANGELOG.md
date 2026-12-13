@@ -15,6 +15,7 @@ and this project adheres to
   before using the result read freed memory. #2876
 - **Breaking**: The libcdt `dtdetach` macro and `DT_DETACH` constant have been
   removed.
+- **Breaking**: The `agidedge` function has been removed.
 
 ### Fixed
 

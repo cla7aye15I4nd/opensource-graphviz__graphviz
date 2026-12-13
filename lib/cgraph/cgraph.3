@@ -76,7 +76,6 @@ int		agcountuniqedges(Agraph_t * g, Agnode_t * n, int in, int out);
 .SS "EDGES"
 .P0
 Agedge_t	*agedge(Agraph_t* g, Agnode_t *t, Agnode_t *h, char *name, int createflag);
-Agedge_t	*agidedge(Agraph_t * g, Agnode_t * t, Agnode_t * h, unsigned long id, int createflag);
 Agedge_t	*agsubedge(Agraph_t *g, Agedge_t *e, int createflag);
 Agnode_t	*aghead(Agedge_t *e), *agtail(Agedge_t *e);
 Agedge_t	*agfstedge(Agraph_t* g, Agnode_t *n);
@@ -250,8 +249,7 @@ Note that, in undirected graphs, a search tries both orderings of
 the tail and head nodes.
 If the \fBname\fP 
 is NULL, then an anonymous internal
-value is generated. \fBagidedge\fP allows a programmer
-to create an edge by giving its unique integer ID.
+value is generated.
 \fBagsubedge\fP performs a similar operation on
 an existing edge and a subgraph.
 \fBagfstin\fP, \fBagnxtin\fP, \fBagfstout\fP, and 
