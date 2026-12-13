@@ -37,10 +37,6 @@ extern "C" {
 #endif
 #define BETWEEN(a, b, c) (((a) <= (b)) && ((b) <= (c)))
 
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
-
 #ifndef SQRT2
 #define SQRT2 1.41421356237309504880
 #endif
