@@ -126,6 +126,11 @@ if(WIN32)
     add_definitions(-DGVDLL)
   endif()
 
+  if(NOT MINGW)
+    # make constants like M_PI visible
+    add_definitions(-D_USE_MATH_DEFINES)
+  endif()
+
   option(install_win_dependency_dlls "Install 3rd party dependencies" ON)
 endif()
 
