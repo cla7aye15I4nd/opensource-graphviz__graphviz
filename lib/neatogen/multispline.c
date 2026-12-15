@@ -686,7 +686,6 @@ static void tweakPath(Ppoly_t poly, size_t t, Ppolyline_t pl) {
  * Return 0 on success.
  */
 static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
-    pointf eps[2];
     pointf **cpts = NULL;		/* lists of control points */
     Ppoly_t poly;
     Ppolyline_t pl, spl;
@@ -697,8 +696,10 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 
     poly.ps = NULL;
     pl.pn = 0;
-    eps[0].x = trip->poly.ps[0].x, eps[0].y = trip->poly.ps[0].y;
-    eps[1].x = trip->poly.ps[t].x, eps[1].y = trip->poly.ps[t].y;
+    pointf eps[] = {
+	{.x = trip->poly.ps[0].x, .y = trip->poly.ps[0].y},
+	{.x = trip->poly.ps[t].x, .y = trip->poly.ps[t].y}
+    };
     if (Pshortestpath(&(trip->poly), eps, &pl) < 0) {
 	agwarningf("Could not create control points for multiple spline for edge (%s,%s)\n", agnameof(agtail(e)), agnameof(aghead(e)));
 	rv = 1;
