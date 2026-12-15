@@ -46,6 +46,9 @@ and this project adheres to
 - `gvpack` no longer corrupts memory on input with clusters when run with
   `-u`, or when a cluster has no `bb`. This caused crashes on some builds and
   runs and not others. #2239
+- `gvpack` no longer exits without output when its input provokes only
+  warnings, such as an unsupported `charset` or a font without hard-coded
+  metrics. This was a regression in Graphviz 16.1.1. #2892
 
 ## [16.1.3] – 2026-12-06
 

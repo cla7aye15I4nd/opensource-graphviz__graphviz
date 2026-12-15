@@ -7173,6 +7173,28 @@ def test_2841():
             raise
 
 
+@pytest.mark.skipif(which("gvpack") is None, reason="gvpack is not available")
+def test_2892():
+    """
+    gvpack should still produce output when its input only provokes warnings
+    https://gitlab.com/graphviz/graphviz/-/issues/2892
+    """
+
+    # a laid out graph whose unsupported charset triggers a warning
+    source = (
+        'digraph { charset=bogus; graph [bb="0,0,54,36"]; '
+        'a [pos="27,18", width=0.75, height=0.5]; }'
+    )
+
+    # run this through gvpack
+    gvpack = which("gvpack")
+    output = run(gvpack, input=source)
+
+    assert re.search(
+        r"^\s*a\s*\[", output, flags=re.MULTILINE
+    ), "node a missing from gvpack output"
+
+
 @pytest.mark.skipif(which("gvpr") is None, reason="gvpr is not available")
 def test_2849():
     """
