@@ -792,11 +792,9 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
     }
 
 finish :
-    if (cpts) {
-	for (size_t i = 0; i + 2 < pl.pn; i++)
-	    free(cpts[i]);
-	free(cpts);
-    }
+    for (size_t i = 0; cpts != NULL && i + 2 < pl.pn; i++)
+	free(cpts[i]);
+    free(cpts);
     free(poly.ps);
     return rv;
 }
