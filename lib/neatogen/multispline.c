@@ -746,8 +746,7 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 	}
     }
 
-    poly.ps = gv_calloc(pn, sizeof(pointf));
-    poly.pn = pn;
+    poly = (Ppoly_t){.ps = gv_calloc(pn, sizeof(pointf)), .pn = pn};
 
     for (int i = 0; i < mult; i++) {
 	poly.ps[0] = eps[0];
