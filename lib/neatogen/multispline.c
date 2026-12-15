@@ -697,7 +697,7 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 	{.x = trip->poly.ps[0].x, .y = trip->poly.ps[0].y},
 	{.x = trip->poly.ps[t].x, .y = trip->poly.ps[t].y}
     };
-    if (Pshortestpath(&(trip->poly), eps, &pl) < 0) {
+    if (Pshortestpath(&trip->poly, eps, &pl) < 0) {
 	agwarningf("Could not create control points for multiple spline for edge (%s,%s)\n", agnameof(agtail(e)), agnameof(aghead(e)));
 	rv = 1;
 	goto finish;
