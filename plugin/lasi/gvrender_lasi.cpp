@@ -269,12 +269,12 @@ static void lasi_begin_anchor(GVJ_t *job, char *url, char*, char*, char*)
 static void ps_set_pen_style(GVJ_t *job)
 {
     double penwidth = job->obj->penwidth;
-    char *line, **s = job->obj->rawstyle;
+    char **s = job->obj->rawstyle;
 
     gvprintdouble(job, penwidth);
     gvputs(job," setlinewidth\n");
 
-    while (s && (line = *s++)) {
+    for (const char *line; s && (line = *s++); ) {
 	if (line == std::string{"setlinewidth"})
 	    continue;
 	if (line == std::string{"invis"})
