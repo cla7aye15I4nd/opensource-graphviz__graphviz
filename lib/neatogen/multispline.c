@@ -688,7 +688,7 @@ static void tweakPath(Ppoly_t poly, size_t t, Ppolyline_t pl) {
 static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
     pointf **cpts = NULL;		/* lists of control points */
     Ppoly_t poly = {0};
-    Ppolyline_t pl = {0}, spl;
+    Ppolyline_t pl = {0};
     Ppolyline_t mmpl;
     int mult = ED_count(e);
     node_t* head = aghead(e);
@@ -720,6 +720,7 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 	}
 	assert(t >= 0);
 	tweakPath(corridor, (size_t)t, pl);
+	Ppolyline_t spl;
 	const bool failed_routing =
 	  Proutespline(medges, corridor.pn, pl, (Pvector_t[2]){0}, &spl) < 0;
 	free(medges);
@@ -764,6 +765,7 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 	    goto finish;
 	}
 
+	Ppolyline_t spl;
 	if (doPolyline) {
 	    make_polyline (mmpl, &spl);
 	}
