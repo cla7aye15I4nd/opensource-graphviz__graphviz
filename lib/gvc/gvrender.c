@@ -449,12 +449,11 @@ void gvrender_set_gradient_vals(GVJ_t *job, char *stopcolor, int angle,
 void gvrender_set_style(GVJ_t *job, char **s) {
   gvrender_engine_t *gvre = job->render.engine;
   obj_state_t *obj = job->obj;
-  char *line;
 
   obj->rawstyle = s;
   if (gvre) {
     if (s)
-      for (const char *p; (p = line = *s++);) {
+      for (const char *p, *line; (p = line = *s++);) {
         if (streq(line, "solid"))
           obj->pen = PEN_SOLID;
         else if (streq(line, "dashed"))
