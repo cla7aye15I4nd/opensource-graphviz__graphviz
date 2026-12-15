@@ -38,6 +38,7 @@
 #include <set>
 #include <stddef.h>
 #include <string>
+#include <unordered_map>
 #include <util/alloc.h>
 #include <util/exit.h>
 #include <utility>
@@ -427,7 +428,7 @@ using used_t = std::multiset<std::string>;
 /// them are cloned before any lookup, so lookups do not miss. If one ever did,
 /// the uncaught `std::out_of_range` from `.at()` would abort gvpack rather than
 /// dereference a bad pointer.
-using clusters_t = std::map<Agraph_t *, Agraph_t *>;
+using clusters_t = std::unordered_map<Agraph_t *, Agraph_t *>;
 
 /* Create a name for an object in the new graph using the
  * dictionary names and the old name. If the old name has not
