@@ -3057,18 +3057,12 @@ def test_2239():
     src = Path(__file__).parent / "2239.dot"
     assert src.exists(), "unexpectedly missing test case"
 
-    # Switch to fonts with hard-coded metrics. Without a text layout plugin, the
-    # original fonts provoke warnings, and gvpack exits on those before it
-    # reaches the cloning code.
-    source = src.read_text(encoding="utf-8")
-    source = source.replace('"sans"', '"Helvetica"')
-    source = source.replace('"monospace"', '"Courier"')
-
     # run this through gvpack, without packing
     gvpack = which("gvpack")
-    output = run(gvpack, "-u", input=source)
+    output = run(gvpack, "-u", src)
 
     # every cluster should have been cloned into the output
+    source = src.read_text(encoding="utf-8")
     cluster = re.compile(r"\bsubgraph\s+(cluster\w*)")
     assert sorted(cluster.findall(output)) == sorted(
         cluster.findall(source)
