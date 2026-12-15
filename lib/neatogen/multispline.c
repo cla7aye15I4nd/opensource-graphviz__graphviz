@@ -688,13 +688,12 @@ static void tweakPath(Ppoly_t poly, size_t t, Ppolyline_t pl) {
 static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
     pointf **cpts = NULL;		/* lists of control points */
     Ppoly_t poly = {0};
-    Ppolyline_t pl, spl;
+    Ppolyline_t pl = {0}, spl;
     Ppolyline_t mmpl;
     int mult = ED_count(e);
     node_t* head = aghead(e);
     int rv = 0;
 
-    pl.pn = 0;
     pointf eps[] = {
 	{.x = trip->poly.ps[0].x, .y = trip->poly.ps[0].y},
 	{.x = trip->poly.ps[t].x, .y = trip->poly.ps[t].y}
