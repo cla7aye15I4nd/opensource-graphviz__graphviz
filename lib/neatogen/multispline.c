@@ -689,7 +689,6 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
     pointf **cpts = NULL;		/* lists of control points */
     Ppoly_t poly = {0};
     Ppolyline_t pl = {0};
-    Ppolyline_t mmpl;
     int mult = ED_count(e);
     node_t* head = aghead(e);
     int rv = 0;
@@ -759,6 +758,7 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 	for (size_t j = 1; j + 1 < pl.pn; j++) {
 	    poly.ps[pn - j] = cpts[j - 1][i + 1];
 	}
+	Ppolyline_t mmpl;
 	if (Pshortestpath(&poly, eps, &mmpl) < 0) {
 	    agwarningf("Could not create control points for multiple spline for edge (%s,%s)\n", agnameof(agtail(e)), agnameof(aghead(e)));
 	    rv = 1;
