@@ -333,6 +333,133 @@ def test_167():
     assert ret != -signal.SIGSEGV, "Graphviz segfaulted"
 
 
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="tclsh not available")
+@pytest.mark.parametrize(
+    "change,new_nodes,new_edge",
+    (
+        (
+            "$g addnode n1; $g addnode n2; $g addedge n1 n2 label e",
+            ("n1", "n2"),
+            ("n1", "n2"),
+        ),
+        ("$g addedge nx ny label e", (), ("nx", "ny")),
+    ),
+    ids=("new nodes", "new edge"),
+)
+@pytest.mark.parametrize("command", ("render", "layout", "write"))
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/173"
+)
+def test_173(
+    change: str, new_nodes: tuple[str, ...], new_edge: tuple[str, str], command: str
+):
+    """
+    Tcldot `layout`, `render` and `write` after adding nodes and edges to an
+    already laid out graph should lay the graph out again, not read layout data
+    the new objects lack
+    https://gitlab.com/graphviz/graphviz/-/issues/173
+    """
+
+    # if this appears to be an ASan-enabled CI job, teach `tclsh` to load ASan’s
+    # supporting library because it is otherwise unaware that Tcldot depends on this
+    # being loaded first
+    env = os.environ.copy()
+    dot_exe = which("dot")
+    if is_asan_instrumented(dot_exe):
+        cc = os.environ.get("CC", "gcc")
+        libasan = run(cc, "-print-file-name=libasan.so").strip()
+        print(f"setting LD_PRELOAD={libasan}")
+        env["LD_PRELOAD"] = libasan
+
+    output_command = {
+        "render": "puts [$g render]",
+        "layout": "$g layout\nputs [$g render]",
+        "write": "$g write stdout plain",
+    }[command]
+    script = textwrap.dedent(
+        f"""\
+        package require Tcldot
+        set g [dotnew digraph rankdir LR]
+        $g addnode nx
+        $g addnode ny
+        $g render
+        {change}
+        """
+    )
+    script += f"{output_command}\n"
+    output = run("tclsh", input=script, env=env)
+
+    # the new objects should have been drawn
+    tail, head = new_edge
+    if command == "write":
+        for node in new_nodes:
+            assert re.search(
+                rf"^node {node} ", output, flags=re.MULTILINE
+            ), f"new node {node} was not written"
+        assert re.search(
+            rf"^edge {tail} {head} .* e [\d.]+ [\d.]+ ", output, flags=re.MULTILINE
+        ), "new edge was not written"
+    else:
+        for node in new_nodes:
+            assert f"-text {{{node}}}" in output, f"new node {node} was not drawn"
+        assert "-text {e}" in output, "new edge was not drawn"
+
+
+@pytest.mark.skipif(
+    is_static_build(),
+    reason="dynamic libraries are unavailable to link against in static builds",
+)
+@pytest.mark.parametrize(
+    "engine",
+    (
+        "circo",
+        "dot",
+        "fdp",
+        "neato",
+        "osage",
+        "patchwork",
+        pytest.param(
+            "sfdp",
+            marks=[
+                pytest.mark.skipif(which("sfdp") is None, reason="sfdp not available"),
+                pytest.mark.xfail(
+                    is_rocky(),
+                    strict=True,
+                    raises=subprocess.CalledProcessError,
+                    reason="libgts unavailable on Rocky Linux",
+                ),
+            ],
+        ),
+        "twopi",
+    ),
+)
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/173"
+)
+def test_173_gvc(engine: str, tmp_path: Path):
+    """
+    `gvFreeLayout` should cope with nodes and edges added since the layout
+    https://gitlab.com/graphviz/graphviz/-/issues/173
+    """
+
+    # find co-located test source
+    c_src = (Path(__file__).parent / "173.c").resolve()
+    assert c_src.exists(), "missing test case"
+
+    # run the test
+    stdout, _ = run_c(c_src, tmp_path, args=[engine], link=["cgraph", "gvc"])
+
+    # the second layout should have positioned the new node and, for engines
+    # that route edges, the new edge
+    assert re.search(
+        r"^\s*c\s*\[[^\]]*\bpos=", stdout, flags=re.MULTILINE
+    ), "new node was not laid out"
+    if engine != "patchwork":
+        assert re.search(
+            r"\ba -> c\s*\[[^\]]*\bpos=", stdout
+        ), "new edge was not laid out"
+
+
 def test_191():
     """
     a comma-separated list without quotes should cause a hard error, not a warning
