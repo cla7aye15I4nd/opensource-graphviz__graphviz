@@ -163,6 +163,11 @@ static void interclexp(graph_t *subg) {
 
       /* canonicalize edge */
       e = AGMKOUT(e);
+
+      // class2 has already concentrated this edge into an identical one
+      if (ED_edge_type(e) == IGNORED)
+        continue;
+
       /* short/flat multi edges */
       if (mergeable(prev, e)) {
         if (ND_rank(agtail(e)) == ND_rank(aghead(e)))

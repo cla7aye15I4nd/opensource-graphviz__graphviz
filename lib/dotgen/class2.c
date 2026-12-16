@@ -179,8 +179,12 @@ void class2(graph_t *g) {
         /* following is new cluster multi-edge code */
         if (mergeable(prev, e)) {
           if (ED_to_virt(prev)) {
-            merge_chain(g, e, ED_to_virt(prev), false);
-            other_edge(e);
+            if (Concentrate) {
+              ED_edge_type(e) = IGNORED;
+            } else {
+              merge_chain(g, e, ED_to_virt(prev), false);
+              other_edge(e);
+            }
           } else if (ND_rank(agtail(e)) == ND_rank(aghead(e))) {
             merge_oneway(e, prev);
             other_edge(e);

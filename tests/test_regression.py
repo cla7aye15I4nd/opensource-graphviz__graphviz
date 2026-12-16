@@ -446,6 +446,38 @@ def test_358():
         assert m is not None, f"font characteristic {1 << i} not enabled in xdot 1.7"
 
 
+@pytest.mark.parametrize(
+    "edges",
+    (
+        "some -> problem:p1; source -> problem:p2; source -> problem:p3",
+        "problem:p1 -> some; problem:p2 -> source; problem:p3 -> source",
+    ),
+)
+def test_449(edges: str):
+    """
+    `concentrate=true` should not drop edges that differ only in their port
+    https://gitlab.com/graphviz/graphviz/-/issues/449
+    """
+
+    # a record node whose fields are reached by edges sharing their other end,
+    # with that end forced to a rank far enough away to need virtual nodes
+    rank = "source" if "-> problem" in edges else "sink"
+    source = f"""digraph {{
+      concentrate=true;
+      problem [shape=record, label="<p1>p1|<p2>p2|<p3>p3"];
+      subgraph {{ rank={rank}; source }}
+      {edges}
+    }}"""
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    for edge in data["edges"]:
+        port = edge.get("headport", edge.get("tailport"))
+        assert "pos" in edge, f"edge to port {port} was not drawn"
+
+
 @pytest.mark.parametrize("attribute", ("samehead", "sametail"))
 def test_452(attribute: str):
     """
@@ -523,6 +555,90 @@ def test_517():
     assert (
         'label="<TABLE><TR><TD>(</TD><TD>B</TD><TD>)</TD></TR></TABLE>"' in dot_output
     ), "regular label missing"
+
+
+@pytest.mark.parametrize(
+    "source",
+    (
+        # the graph from the issue, where the repeated edge enters a cluster
+        """digraph {
+             concentrate=true;
+             a -> c -> d; b -> c -> d;
+             subgraph cluster_baz { d }
+           }""",
+        # a repeated edge that leaves a cluster and spans more than one rank
+        """digraph {
+             concentrate=true;
+             subgraph cluster { a }
+             a -> b -> c; a -> c; a -> c;
+           }""",
+        # a repeated edge between clusters, one of them nested
+        """digraph {
+             concentrate=true;
+             subgraph cluster_0 { subgraph cluster_1 { a } x }
+             subgraph cluster_2 { c }
+             a -> b -> c; a -> c; a -> c;
+           }""",
+    ),
+)
+def test_695(source: str):
+    """
+    `concentrate=true` should merge repeated edges that enter or leave a cluster
+    https://gitlab.com/graphviz/graphviz/-/issues/695
+    """
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    # every edge should be drawn once, however often it is repeated
+    edges = {(e["tail"], e["head"]) for e in data["edges"]}
+    drawn = [(e["tail"], e["head"]) for e in data["edges"] if "pos" in e]
+    assert sorted(drawn) == sorted(edges), "repeated edge was not concentrated"
+
+
+@pytest.mark.parametrize(
+    "source",
+    (
+        # the graph from the issue
+        """digraph G { concentrate=true ordering=out
+             h:s -> i -> j -> l
+             h:s -> { l p }
+             h:s -> m -> n -> o -> p
+           }""",
+        # two edges concentrated into `sink`, one leaving a record port
+        """digraph {
+             concentrate=true;
+             problem [shape=record, label="<p1>p1|<p2>p2|<p3>p3"];
+             { rank=same; problem; other }
+             { rank=sink; sink }
+             problem:p1 -> some; problem:p2 -> sink; other -> sink
+           }""",
+    ),
+)
+def test_732(source: str):
+    """
+    heads of concentrated edges should be clipped to the node boundary
+    https://gitlab.com/graphviz/graphviz/-/issues/732
+    """
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    nodes = {n["_gvid"]: n for n in data["objects"] if "nodes" not in n}
+    for edge in data["edges"]:
+        head = nodes[edge["head"]]
+        cx, cy = (float(v) for v in head["pos"].split(","))
+        rx = float(head["width"]) * 72 / 2
+        ry = float(head["height"]) * 72 / 2
+
+        # the arrowhead tip, from the `e,x,y` end point of each spline piece
+        for m in re.finditer(r"\be,(?P<x>[\d.]+),(?P<y>[\d.]+)", edge["pos"]):
+            x = float(m.group("x"))
+            y = float(m.group("y"))
+            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            assert d > 0.9, f"arrowhead of edge into {head['name']} is inside it"
 
 
 def test_793():
