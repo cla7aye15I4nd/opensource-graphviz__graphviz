@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <util/alloc.h>
 #include <util/debug.h>
+#include <util/exit.h>
 #include <util/itos.h>
 #include <util/streq.h>
 
@@ -66,13 +67,17 @@ dot_init_edge(edge_t * e)
     tailgroup = late_string(agtail(e), N_group, "");
     headgroup = late_string(aghead(e), N_group, "");
     ED_count(e) = ED_xpenalty(e) = 1;
-    if (tailgroup[0] && (tailgroup == headgroup)) {
-	ED_xpenalty(e) = CL_CROSS;
-	ED_weight(e) *= 100;
-    }
     if (nonconstraint_edge(e)) {
 	ED_xpenalty(e) = 0;
 	ED_weight(e) = 0;
+    } else if (tailgroup[0] && (tailgroup == headgroup)) {
+	const int group_weight_factor = 100;
+	ED_xpenalty(e) = CL_CROSS;
+	if (ED_weight(e) > INT_MAX / group_weight_factor) {
+	    agerrorf("overflow when calculating weight of edge within a group\n");
+	    graphviz_exit(EXIT_FAILURE);
+	}
+	ED_weight(e) *= group_weight_factor;
     }
 
     {

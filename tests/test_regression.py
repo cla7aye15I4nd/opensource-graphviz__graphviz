@@ -7953,7 +7953,14 @@ def test_2899(source: str):
             "digraph { a [group=g]; b [group=g]; a -> b [weight=21474837]; }",
             "overflow when calculating weight of edge within a group",
             id="group",
-            marks=pytest.mark.xfail(strict=True),
+        ),
+        pytest.param(
+            # dot does not use the weight of an edge that does not constrain
+            # ranking, so it must not reject it either
+            "digraph { a [group=g]; b [group=g];"
+            " a -> b [weight=21474837, constraint=false]; }",
+            None,
+            id="group-nonconstraint",
         ),
         pytest.param(
             # dot multiplies the weight of an edge into or out of a cluster by 10
