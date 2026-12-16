@@ -422,6 +422,10 @@ These attributes are intended to be interpreted by subsequent
 or
 .I render
 commands.
+If the graph already has a layout that covers all its nodes and edges, then
+.B layout
+does nothing. Nodes and edges added since the last layout cause the graph to be
+laid out again.
 
 .TP
 \fIgraphHandle\fR \fBwrite\fR \fIfileHandle format ?dot|neato|circo|twopi|fdp|nop?\fR
@@ -433,7 +437,8 @@ in a specific
 Possible
 .I formats
 are: "ps" "mif" "plain" "dot" "gif" "ismap"
-If the layout hasn't been already done, then it will be done as part
+If the layout hasn't been already done, or nodes or edges have been added
+since it was done, then it will be done as part
 of this operation using the same rules for selecting the layout engine
 as for the layout command.
 
@@ -465,7 +470,8 @@ is available in variable
 If a \fIcanvas\fR argument is provided then \fBrender\fR
 produces a set of commands for \fIcanvas\fR instead of $c.
 
-If the layout hasn't been already done, then it will be done as part
+If the layout hasn't been already done, or nodes or edges have been added
+since it was done, then it will be done as part
 of this operation using the same rules for selecting the layout engine
 as for the layout command.
 .nf

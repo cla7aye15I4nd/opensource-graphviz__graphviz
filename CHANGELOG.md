@@ -72,6 +72,10 @@ and this project adheres to
   add up to more than it can represent. #2898
 - `gvFreeLayout` no longer reads past the memory of nodes and edges added to a
   graph after its layout. #173
+- Tcldot’s `layout`, `render` and `write` commands lay a graph out again when
+  nodes or edges have been added since its last layout. Previously they reused
+  the old layout and read past the new objects’ memory, crashing or failing an
+  assertion. #173
 
 ## [16.1.3] – 2026-12-06
 

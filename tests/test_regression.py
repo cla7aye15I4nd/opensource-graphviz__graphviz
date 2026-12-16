@@ -348,7 +348,10 @@ def test_167():
 )
 @pytest.mark.parametrize("command", ("render", "layout", "write"))
 @pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/173"
+    is_macos(),
+    raises=AssertionError,
+    reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5227#note_4529952441",
+    strict=True,
 )
 def test_173(
     change: str, new_nodes: tuple[str, ...], new_edge: tuple[str, str], command: str

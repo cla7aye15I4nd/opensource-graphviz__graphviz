@@ -9,6 +9,7 @@
  *************************************************************************/
 
 #include "../tcl-compat.h"
+#include <stdbool.h>
 #include <tcl.h>
 #ifdef EXTERN
 // tcl.h defines `EXTERN` which interferes with the `EXTERN` in globals.h
@@ -69,6 +70,12 @@ extern size_t Tcldot_string_writer(GVJ_t *job, const char *s, size_t len);
 extern size_t Tcldot_channel_writer(GVJ_t *job, const char *s, size_t len);
 
 extern void tcldot_layout(GVC_t *gvc, Agraph_t * g, const char *engine);
+
+/// is there a layout of `g` that covers all its nodes and edges?
+///
+/// Nodes and edges added after a layout lack the records that layout attaches,
+/// so rendering them without laying out again reads past their allocations.
+bool tcldot_layout_is_current(Agraph_t *g);
 
 /// duplicate the strings pointed to by `argv` as non-const strings
 char **tcldot_argv_dup(Tcl_Size argc, const char *argv[]);

@@ -210,6 +210,23 @@ void listEdgeAttrs (Tcl_Interp * interp, Agraph_t* g)
     }
 }
 
+bool tcldot_layout_is_current(Agraph_t *g) {
+  if (!aggetrec(g, "Agraphinfo_t", 0)) {
+    return false;
+  }
+  for (Agnode_t *n = agfstnode(g); n != NULL; n = agnxtnode(g, n)) {
+    if (!aggetrec(n, "Agnodeinfo_t", 0)) {
+      return false;
+    }
+    for (Agedge_t *e = agfstout(g, n); e != NULL; e = agnxtout(g, e)) {
+      if (!aggetrec(e, "Agedgeinfo_t", 0)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 void tcldot_layout(GVC_t *gvc, Agraph_t * g, const char *engine)
 {
     gvFreeLayout(gvc, g);               /* in case previously drawn */
