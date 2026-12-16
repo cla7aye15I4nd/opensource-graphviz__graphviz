@@ -7967,7 +7967,6 @@ def test_2899(source: str):
             "digraph { subgraph cluster_x { a; } b; a -> b [weight=214748365]; }",
             "overflow when calculating weight of inter-cluster edge",
             id="cluster",
-            marks=pytest.mark.xfail(strict=True),
         ),
         pytest.param(
             # dot adds up the weights of edges between the same two nodes
