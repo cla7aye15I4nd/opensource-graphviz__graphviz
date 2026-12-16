@@ -826,6 +826,56 @@ def test_258():
     assert edge_count == 1, "incorrect number of inter-cluster edges"
 
 
+@pytest.mark.parametrize("testcase,edge_count", (("352.dot", 5), ("352_1.dot", 2)))
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/352"
+)
+def test_352(testcase: str, edge_count: int):
+    """
+    `splines=ortho` edges should end at the record fields they name
+    https://gitlab.com/graphviz/graphviz/-/issues/352
+    """
+
+    # locate our associated test case in this directory
+    input = Path(__file__).parent / testcase
+    assert input.exists(), "unexpectedly missing test case"
+
+    # process it with Graphviz
+    out = dot("json", input)
+    data = json.loads(out)
+
+    def nearest_field(node: dict, point: tuple[float, ...]) -> str:
+        """
+        the field whose text is closest to `point`, given that each field’s text
+        is the name of its port
+        """
+        texts = [op for op in node["_ldraw_"] if op["op"] == "T"]
+        closest = min(texts, key=lambda op: math.dist(op["pt"], point))
+        return closest["text"]
+
+    # each end of an edge, the tip of its arrowhead at the head, should be
+    # nearer the text of its port’s field than that of any other field
+    nodes = data["objects"]
+    edges = data["edges"]
+    assert len(edges) == edge_count, "unexpected number of edges"
+    for edge in edges:
+        tokens = edge["pos"].split()
+        start = next(p for p in tokens if not p.startswith(("e,", "s,")))
+        tip = next(p for p in tokens if p.startswith("e,"))
+        tail_end = tuple(float(v) for v in start.split(","))
+        head_end = tuple(float(v) for v in tip[2:].split(","))
+        tail, head = nodes[edge["tail"]], nodes[edge["head"]]
+        tail_port = edge["tailport"].split(":")[0]
+        head_port = edge["headport"].split(":")[0]
+        name = f"{tail['name']}:{edge['tailport']} -> {head['name']}:{edge['headport']}"
+        assert (
+            nearest_field(tail, tail_end) == tail_port
+        ), f"edge {name} misses its tail port"
+        assert (
+            nearest_field(head, head_end) == head_port
+        ), f"edge {name} misses its head port"
+
+
 def test_358():
     """
     setting xdot version to 1.7 should enable font characteristics
