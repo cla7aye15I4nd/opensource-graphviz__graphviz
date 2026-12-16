@@ -6710,6 +6710,73 @@ def test_2669():
     assert math.isclose(height, viewbox[1], abs_tol=1.0), "mismatched SVG heights"
 
 
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2674"
+)
+def test_2674():
+    """
+    `splines=ortho` edges with compass ports should end at those ports, without
+    passing through nodes
+    https://gitlab.com/graphviz/graphviz/-/issues/2674
+    """
+
+    # locate our associated test case in this directory
+    input = Path(__file__).parent / "2674.dot"
+    assert input.exists(), "unexpectedly missing test case"
+
+    # process it with Graphviz
+    out = dot("json", input)
+    data = json.loads(out)
+
+    def box(node: dict) -> tuple[float, float, float, float]:
+        """the bounding box of a node, as left, bottom, right, top"""
+        x, y = (float(v) for v in node["pos"].split(","))
+        half_width = float(node["width"]) * 72 / 2
+        half_height = float(node["height"]) * 72 / 2
+        return x - half_width, y - half_height, x + half_width, y + half_height
+
+    nodes = data["objects"]
+    boxes = {n["name"]: box(n) for n in nodes}
+    edges = data["edges"]
+    assert len(edges) == 6, "unexpected number of edges"
+    for edge in edges:
+        tail = nodes[edge["tail"]]["name"]
+        head = nodes[edge["head"]]["name"]
+        name = f"{tail} -> {head}"
+
+        # the route, ending at the tip of its arrowhead
+        tokens = edge["pos"].split()
+        tip = next(p for p in tokens if p.startswith("e,"))
+        points = [
+            tuple(float(v) for v in p.split(","))
+            for p in tokens
+            if not p.startswith(("e,", "s,"))
+        ]
+        points.append(tuple(float(v) for v in tip[2:].split(",")))
+
+        # the edge should leave the bottom middle of its tail and reach the top
+        # middle of its head
+        left, bottom, right, _ = boxes[tail]
+        assert points[0] == pytest.approx(
+            ((left + right) / 2, bottom), abs=1
+        ), f"edge {name} misses its tail port"
+        left, _, right, top = boxes[head]
+        assert points[-1] == pytest.approx(
+            ((left + right) / 2, top), abs=1
+        ), f"edge {name} misses its head port"
+
+        # no straight piece of the route should enter a node
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            for node, (left, bottom, right, top) in boxes.items():
+                inside_x = max(min(x0, x1), left + 1) < min(max(x0, x1), right - 1)
+                inside_y = max(min(y0, y1), bottom + 1) < min(max(y0, y1), top - 1)
+                if x0 == pytest.approx(x1, abs=0.01):
+                    inside_x = left + 1 < x0 < right - 1
+                if y0 == pytest.approx(y1, abs=0.01):
+                    inside_y = bottom + 1 < y0 < top - 1
+                assert not (inside_x and inside_y), f"edge {name} passes through {node}"
+
+
 def test_2682():
     """
     processing a graph with `pack` attributes should not cause a crash
