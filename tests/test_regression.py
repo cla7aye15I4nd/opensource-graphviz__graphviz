@@ -118,9 +118,6 @@ def test_56():
 
 
 @pytest.mark.parametrize("rankdir", ("LR", "TB"))
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/106"
-)
 def test_106(rankdir: str):
     """
     `splines=ortho` edges should end at the ports they name
@@ -185,9 +182,6 @@ def test_106(rankdir: str):
         ), f"edge {edge['tailport']} -> {edge['headport']} misses its head port"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/106"
-)
 def test_106_1():
     """
     `splines=ortho` edges in the reporter’s graph should end at the table rows
@@ -229,9 +223,6 @@ def test_106_1():
         ), f"edge {name} misses its head port"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/106"
-)
 def test_106_2():
     """
     `splines=ortho` edges should reach ports inside a node, which are on none of
@@ -827,9 +818,6 @@ def test_258():
 
 
 @pytest.mark.parametrize("testcase,edge_count", (("352.dot", 5), ("352_1.dot", 2)))
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/352"
-)
 def test_352(testcase: str, edge_count: int):
     """
     `splines=ortho` edges should end at the record fields they name
@@ -1419,9 +1407,6 @@ def test_1411():
     ), "error message did not identify correct location"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1415"
-)
 def test_1415():
     """
     `splines=ortho` edges should end at a compass port, even when the edges
@@ -2275,7 +2260,6 @@ def test_1845():
     dot("ps", input)
 
 
-@pytest.mark.xfail(strict=True)  # FIXME
 def test_1856():
     """
     headports and tailports should be respected
@@ -6710,9 +6694,6 @@ def test_2669():
     assert math.isclose(height, viewbox[1], abs_tol=1.0), "mismatched SVG heights"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2674"
-)
 def test_2674():
     """
     `splines=ortho` edges with compass ports should end at those ports, without
