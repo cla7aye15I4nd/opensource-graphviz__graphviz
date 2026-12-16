@@ -49,6 +49,10 @@ and this project adheres to
 - `gvpack` no longer exits without output when its input provokes only
   warnings, such as an unsupported `charset` or a font without hard-coded
   metrics. This was a regression in Graphviz 16.1.1. #2892
+- dot no longer fails with “trouble in init_rank” or overflows a heap buffer in
+  `TB_balance` when a `rank=min` or `rank=source` subgraph shares a node with a
+  `rank=max` or `rank=sink` subgraph. It now warns and places the nodes of both
+  on the first rank. #2745
 
 ## [16.1.3] – 2026-12-06
 
