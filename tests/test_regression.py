@@ -1419,6 +1419,40 @@ def test_1411():
     ), "error message did not identify correct location"
 
 
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1415"
+)
+def test_1415():
+    """
+    `splines=ortho` edges should end at a compass port, even when the edges
+    come from several nodes
+    https://gitlab.com/graphviz/graphviz/-/issues/1415
+    """
+
+    # locate our associated test case in this directory
+    input = Path(__file__).parent / "1415.dot"
+    assert input.exists(), "unexpectedly missing test case"
+
+    # process it with Graphviz
+    out = dot("json", input)
+    data = json.loads(out)
+
+    # the top of D, where its `n` port is
+    nodes = data["objects"]
+    d = next(n for n in nodes if n["name"] == "D")
+    x, y = (float(v) for v in d["pos"].split(","))
+    top = (x, y + float(d["height"]) * 72 / 2)
+
+    # the arrowhead of each edge should point at the top of D
+    edges = data["edges"]
+    assert len(edges) == 3, "unexpected number of edges"
+    for edge in edges:
+        tip = next(p for p in edge["pos"].split() if p.startswith("e,"))
+        point = tuple(float(v) for v in tip[2:].split(","))
+        tail = nodes[edge["tail"]]["name"]
+        assert point == pytest.approx(top, abs=1), f"edge {tail} -> D misses D:n"
+
+
 def test_1425():
     """
     tooltips should propagate to SVG even without an HREF
