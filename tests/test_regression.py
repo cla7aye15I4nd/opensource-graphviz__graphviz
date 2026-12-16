@@ -117,6 +117,277 @@ def test_56():
     dot("svg", input)
 
 
+@pytest.mark.parametrize("rankdir", ("LR", "TB"))
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/106"
+)
+def test_106(rankdir: str):
+    """
+    `splines=ortho` edges should end at the ports they name
+    https://gitlab.com/graphviz/graphviz/-/issues/106
+    """
+
+    # tables of three fixed-size cells, stacked across the rank direction, so
+    # that a cell’s port is a known distance from its node’s center
+    cell_size = 20
+    stacked = rankdir == "LR"
+    tail_side, head_side = ("e", "w") if stacked else ("s", "n")
+
+    def table(name: str) -> str:
+        cells = [
+            f'<TD PORT="p{i}" FIXEDSIZE="true" WIDTH="{cell_size}" '
+            f'HEIGHT="{cell_size}">{name}{i}</TD>'
+            for i in range(3)
+        ]
+        rows = (
+            "".join(f"<TR>{c}</TR>" for c in cells)
+            if stacked
+            else f'<TR>{"".join(cells)}</TR>'
+        )
+        return (
+            f'{name} [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" '
+            f'CELLPADDING="0">{rows}</TABLE>>];'
+        )
+
+    # two edges from one port to the outer ports of another node, so dot
+    # cannot line up the ends of both
+    source = f"""digraph {{
+      rankdir={rankdir}; splines=ortho; node [shape=plaintext]; edge [dir=none];
+      {table("a")}
+      {table("b")}
+      a:p1:{tail_side} -> b:p0:{head_side};
+      a:p1:{tail_side} -> b:p2:{head_side};
+    }}"""
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    def port(node: dict, name: str) -> float:
+        """the coordinate across the rank direction of a port"""
+        x, y = (float(v) for v in node["pos"].split(","))
+        index = int(name[1:])
+        if stacked:
+            return y + cell_size * (1 - index)
+        return x + cell_size * (index - 1)
+
+    nodes = data["objects"]
+    for edge in data["edges"]:
+        points = [tuple(float(v) for v in p.split(",")) for p in edge["pos"].split()]
+        tail = nodes[edge["tail"]]
+        head = nodes[edge["head"]]
+        across = 1 if stacked else 0
+        assert points[0][across] == pytest.approx(
+            port(tail, edge["tailport"].split(":")[0]), abs=1
+        ), f"edge {edge['tailport']} -> {edge['headport']} misses its tail port"
+        assert points[-1][across] == pytest.approx(
+            port(head, edge["headport"].split(":")[0]), abs=1
+        ), f"edge {edge['tailport']} -> {edge['headport']} misses its head port"
+
+
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/106"
+)
+def test_106_1():
+    """
+    `splines=ortho` edges in the reporter’s graph should end at the table rows
+    they name
+    https://gitlab.com/graphviz/graphviz/-/issues/106
+    """
+
+    # locate our associated test case in this directory
+    input = Path(__file__).parent / "106.dot"
+    assert input.exists(), "unexpectedly missing test case"
+
+    # process it with Graphviz
+    out = dot("json", input)
+    data = json.loads(out)
+
+    def nearest_row(node: dict, y: float) -> str:
+        """
+        the port of the table row whose text is closest to `y`, given that each
+        row’s text starts with the name of its port
+        """
+        texts = [op for op in node["_ldraw_"] if op["op"] == "T"]
+        closest = min(texts, key=lambda op: abs(op["pt"][1] - y))
+        return closest["text"].split()[0]
+
+    # with `rankdir=RL` and ports on the `w` and `e` sides, the last segment at
+    # each end is horizontal and its `y` is that of the port’s row
+    nodes = data["objects"]
+    for edge in data["edges"]:
+        spline = next(op for op in edge["_draw_"] if op["op"] == "b")
+        start, end = spline["points"][0], spline["points"][-1]
+        tail_port = edge["tailport"].split(":")[0]
+        head_port = edge["headport"].split(":")[0]
+        name = f"{edge['tailport']} -> {edge['headport']}"
+        assert (
+            nearest_row(nodes[edge["tail"]], start[1]) == tail_port
+        ), f"edge {name} misses its tail port"
+        assert (
+            nearest_row(nodes[edge["head"]], end[1]) == head_port
+        ), f"edge {name} misses its head port"
+
+
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/106"
+)
+def test_106_2():
+    """
+    `splines=ortho` edges should reach ports inside a node, which are on none of
+    its sides
+    https://gitlab.com/graphviz/graphviz/-/issues/106
+    """
+
+    # tables of 3 × 4 fixed-size cells, so that the middle row’s inner cells
+    # touch no side of the node and their centers are a known distance from it
+    cell_size = 20
+
+    def table(name: str) -> str:
+        rows = "".join(
+            "<TR>"
+            + "".join(
+                f'<TD PORT="p{r}{c}" FIXEDSIZE="true" WIDTH="{cell_size}" '
+                f'HEIGHT="{cell_size}">{r}{c}</TD>'
+                for c in range(4)
+            )
+            + "</TR>"
+            for r in range(3)
+        )
+        return (
+            f'{name} [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" '
+            f'CELLPADDING="0">{rows}</TABLE>>];'
+        )
+
+    # edges between inner ports of a node and two nodes below it, among which
+    # the space below the first node is split into several channels
+    source = f"""digraph {{
+      splines=ortho; node [shape=plaintext]; edge [dir=none];
+      {table("a")}
+      {table("b")}
+      {table("c")}
+      a:p11 -> b:p12;
+      a:p12 -> c:p11;
+      a:p11 -> c:p12;
+    }}"""
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    def on_cell(node: dict, name: str, point: tuple[float, ...]) -> bool:
+        """is `point` on the border of the cell with port `name`?"""
+        x, y = (float(v) for v in node["pos"].split(","))
+        row, column = int(name[1]), int(name[2])
+        dx = abs(point[0] - (x + cell_size * (column - 1.5)))
+        dy = abs(point[1] - (y + cell_size * (1 - row)))
+        half = cell_size / 2
+        return (abs(dx - half) <= 1 and dy <= half + 1) or (
+            abs(dy - half) <= 1 and dx <= half + 1
+        )
+
+    # an edge to a port that is on none of the node’s sides may enter the node
+    # from any side, but should end on the border of the port’s cell
+    nodes = data["objects"]
+    for edge in data["edges"]:
+        points = [tuple(float(v) for v in p.split(",")) for p in edge["pos"].split()]
+        tail = nodes[edge["tail"]]["name"]
+        head = nodes[edge["head"]]["name"]
+        name = f"{tail}:{edge['tailport']} -> {head}:{edge['headport']}"
+        assert on_cell(
+            nodes[edge["tail"]], edge["tailport"], points[0]
+        ), f"edge {name} misses its tail port"
+        assert on_cell(
+            nodes[edge["head"]], edge["headport"], points[-1]
+        ), f"edge {name} misses its head port"
+
+
+@pytest.mark.parametrize(
+    "graph",
+    (
+        # two edges whose ports cross, each needing a jog
+        'node [shape=record]; a [label="<p>p|<r>r"]; b [label="<p>p|<r>r"]; '
+        "a:p:s -> b:r:n; a:r:s -> b:p:n;",
+        # a port low in a tall node, whose center is far from the next node
+        "a [shape=plaintext, label=<<TABLE><TR>"
+        '<TD PORT="t" HEIGHT="80">tall</TD><TD PORT="u">u</TD>'
+        "</TR></TABLE>>]; b [shape=box]; a:u -> b:n;",
+        # a loop, whose route ignores its ports
+        "a [shape=box]; a -> a [tailport=e, headport=w];",
+    ),
+)
+def test_106_3(graph: str):
+    """
+    `splines=ortho` edges that meet ports should still keep clear of nodes and
+    of each other
+    https://gitlab.com/graphviz/graphviz/-/issues/106
+    """
+
+    # process this with dot
+    source = f"digraph {{ splines=ortho; edge [dir=none]; {graph} }}"
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    boxes = []
+    for node in data["objects"]:
+        x, y = (float(v) for v in node["pos"].split(","))
+        w = float(node["width"]) * 72 / 2
+        h = float(node["height"]) * 72 / 2
+        boxes.append((node["name"], x - w, y - h, x + w, y + h))
+
+    # the corners of each edge’s path, the points its straight pieces join
+    paths = {}
+    for edge in data["edges"]:
+        points = [tuple(float(v) for v in p.split(",")) for p in edge["pos"].split()]
+        name = f"edge {edge['_gvid']}"
+        paths[name] = points[::3]
+
+    def pieces(path: list) -> Iterator:
+        """the straight pieces of a path, as (fixed axis, fixed, low, high)"""
+        for (x0, y0), (x1, y1) in zip(path, path[1:]):
+            if x0 == pytest.approx(x1, abs=0.01):
+                yield 0, x0, min(y0, y1), max(y0, y1)
+            else:
+                assert y0 == pytest.approx(y1, abs=0.01), "piece is not straight"
+                yield 1, y0, min(x0, x1), max(x0, x1)
+
+    for name, path in paths.items():
+        # bends should be outside every node
+        for x, y in path[1:-1]:
+            for node, llx, lly, urx, ury in boxes:
+                inside = llx < x < urx and lly < y < ury
+                assert not inside, f"{name} bends at ({x}, {y}) inside {node}"
+
+        # no piece should run along the border of a node
+        for axis, fixed, low, high in pieces(path):
+            for node, llx, lly, urx, ury in boxes:
+                sides = (llx, urx) if axis == 0 else (lly, ury)
+                lo, hi = (lly, ury) if axis == 0 else (llx, urx)
+                along = any(fixed == pytest.approx(s, abs=0.01) for s in sides)
+                assert not (
+                    along and low < hi and lo < high
+                ), f"{name} runs along the border of {node}"
+
+    # no two edges should share a stretch of a line between their ends, the
+    # pieces that ortho places itself; the pieces at the ends follow their ports,
+    # so two edges whose ports swap columns cannot keep those apart
+    def inner(path: list) -> list:
+        """the pieces of a path that touch neither of its ends"""
+        return list(pieces(path[1:-1]))
+
+    names = list(paths)
+    for i, name in enumerate(names):
+        for other in names[i + 1 :]:
+            for axis, fixed, low, high in inner(paths[name]):
+                for axis2, fixed2, low2, high2 in inner(paths[other]):
+                    shared = (
+                        axis == axis2
+                        and fixed == pytest.approx(fixed2, abs=0.01)
+                        and max(low, low2) < min(high, high2)
+                    )
+                    assert not shared, f"{name} and {other} overlap"
+
+
 def test_121():
     """
     test a graph that previously caused an assertion failure in `merge_chain`
