@@ -110,6 +110,11 @@ int gvFreeLayout(GVC_t * gvc, Agraph_t * g)
     if (! agbindrec(g, "Agraphinfo_t", 0, true))
 	    return 0;
 
+    // The cleanup reads the layout records of every node and edge. Those added
+    // since the layout have none, so give them empty ones.
+    aginit(g, AGNODE, "Agnodeinfo_t", sizeof(Agnodeinfo_t), true);
+    aginit(g, AGEDGE, "Agedgeinfo_t", sizeof(Agedgeinfo_t), true);
+
     if (GD_cleanup(g)) {
 	(GD_cleanup(g))(g);
 	GD_cleanup(g) = NULL;

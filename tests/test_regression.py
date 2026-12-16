@@ -433,9 +433,6 @@ def test_173(
         "twopi",
     ),
 )
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/173"
-)
 def test_173_gvc(engine: str, tmp_path: Path):
     """
     `gvFreeLayout` should cope with nodes and edges added since the layout

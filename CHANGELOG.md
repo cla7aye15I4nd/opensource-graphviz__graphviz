@@ -70,6 +70,8 @@ and this project adheres to
   and these now fail too. #2898
 - dot no longer crashes when the `weight`s of edges between the same two nodes
   add up to more than it can represent. #2898
+- `gvFreeLayout` no longer reads past the memory of nodes and edges added to a
+  graph after its layout. #173
 
 ## [16.1.3] – 2026-12-06
 
