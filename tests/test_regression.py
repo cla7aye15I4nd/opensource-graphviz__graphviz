@@ -7907,6 +7907,44 @@ def test_2891(testcase: str):
     run(fdp, "-Tsvg", "-o", os.devnull, src)
 
 
+# Without UBSan, dot reports the overflow later and passes either way
+@pytest.mark.xfail(strict=False)
+@pytest.mark.parametrize(
+    "source",
+    (
+        pytest.param(
+            "digraph { a -> c [weight=1073741824]; b -> c [weight=1073741824]; }",
+            id="in",
+        ),
+        pytest.param(
+            "digraph { a -> b [weight=1073741824]; a -> c [weight=1073741824]; }",
+            id="out",
+        ),
+    ),
+)
+def test_2899(source: str):
+    """
+    network simplex should not overflow when summing the weights of a node’s edges
+    https://gitlab.com/graphviz/graphviz/-/issues/2899
+    """
+
+    # process this with dot
+    proc = subprocess.run(
+        ["dot", "-Tsvg", "-o", os.devnull],
+        input=source,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
+        check=False,
+    )
+
+    # The sum overflows in `TB_balance`, which only a build with UBSan notices.
+    # `x_cutval` reports the overflow later either way.
+    assert proc.returncode == 1, "dot crashed or accepted an overflowing weight sum"
+    assert (
+        "overflow when computing edge weight sum" in proc.stderr
+    ), "dot did not report the overflow"
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
