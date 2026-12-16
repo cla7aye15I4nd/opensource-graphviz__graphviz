@@ -21,7 +21,7 @@ and this project adheres to
 
 - The heads of concentrated edges are clipped to the node boundary when the
   edge leaves its tail through a port, instead of ending at the node's
-  centre. #732
+  center. #732
 - The plain output formats (`-Tplain`, `-Tplain-ext`) no longer read freed
   memory when printing a node or edge label whose text is generated, such as
   `\N` followed by other text, and needs no quoting. Such labels were printed
