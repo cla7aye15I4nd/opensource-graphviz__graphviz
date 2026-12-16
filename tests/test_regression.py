@@ -7973,14 +7973,12 @@ def test_2899(source: str):
             "digraph { a -> b [weight=1073741824]; a -> b [weight=1073741824]; }",
             None,
             id="parallel",
-            marks=pytest.mark.xfail(strict=True),
         ),
         pytest.param(
             "digraph { newrank=true;"
             " a -> b [weight=1073741824]; a -> b [weight=1073741824]; }",
             None,
             id="parallel-newrank",
-            marks=pytest.mark.xfail(strict=True),
         ),
     ),
 )

@@ -33,6 +33,7 @@
 #include <util/alloc.h>
 #include <util/gv_math.h>
 #include <util/list.h>
+#include <util/overflow.h>
 #include <util/streq.h>
 
 static void dot1_rank(graph_t *g);
@@ -731,7 +732,7 @@ static void compile_nodes(graph_t *g, graph_t *Xg) {
 
 static void merge(edge_t *e, int minlen, int weight) {
   ED_minlen(e) = MAX(ED_minlen(e), minlen);
-  ED_weight(e) += weight;
+  ED_weight(e) = sadd_saturate(ED_weight(e), weight);
 }
 
 static void strong(graph_t *g, node_t *t, node_t *h, edge_t *orig) {

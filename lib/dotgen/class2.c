@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <util/alloc.h>
 #include <util/gv_math.h>
+#include <util/overflow.h>
 
 static node_t *label_vnode(graph_t *g, edge_t *orig) {
   const pointf dimen = ED_label(orig)->dimen;
@@ -130,7 +131,7 @@ void merge_chain(graph_t *g, edge_t *e, edge_t *f, bool update_count) {
     if (update_count)
       ED_count(rep) += ED_count(e);
     ED_xpenalty(rep) += ED_xpenalty(e);
-    ED_weight(rep) += ED_weight(e);
+    ED_weight(rep) = sadd_saturate(ED_weight(rep), ED_weight(e));
     if (ND_rank(aghead(rep)) == lastrank)
       break;
     incr_width(g, aghead(rep));
