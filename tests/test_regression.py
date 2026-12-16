@@ -7907,8 +7907,6 @@ def test_2891(testcase: str):
     run(fdp, "-Tsvg", "-o", os.devnull, src)
 
 
-# Without UBSan, dot reports the overflow later and passes either way
-@pytest.mark.xfail(strict=False)
 @pytest.mark.parametrize(
     "source",
     (

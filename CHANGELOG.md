@@ -60,6 +60,8 @@ and this project adheres to
   `TB_balance` when a `rank=min` or `rank=source` subgraph shares a node with a
   `rank=max` or `rank=sink` subgraph. It now warns and places the nodes of both
   on the first rank. #2745
+- An integer overflow in network simplex, when the `weight`s of a node’s edges
+  add up to more than an `int` can hold, has been avoided. #2899
 
 ## [16.1.3] – 2026-12-06
 
