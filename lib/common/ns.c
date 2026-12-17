@@ -923,8 +923,8 @@ static void TB_balance(network_simplex_ctx_t *ctx) {
     node_t *const n = LIST_GET(&Tree_node, ii);
     if (ND_node_type(n) != NORMAL)
       continue;
-    int inweight = 0;
-    int outweight = 0;
+    int64_t inweight = 0;
+    int64_t outweight = 0;
     int low = 0;
     int high = Maxrank;
     for (size_t i = 0; (e = ND_in(n).list[i]); i++) {
