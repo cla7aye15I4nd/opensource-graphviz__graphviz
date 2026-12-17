@@ -8570,9 +8570,6 @@ def test_2898(source: str, error: Optional[str]):
         ),
     ),
 )
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2901"
-)
 def test_2901(source: str, edges: list[tuple[str, str]]):
     """
     `concentrate=true` should not crash dot when two neighbors in a rank are

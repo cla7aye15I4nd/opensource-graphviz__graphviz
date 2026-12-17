@@ -32,6 +32,10 @@ and this project adheres to
   instead of drawing each one. #695
 - `concentrate=true` no longer drops one of two edges that join the same nodes
   across more than one rank and differ only in the port at one end. #449
+- `concentrate=true` no longer crashes `dot` when two neighbors in a rank are
+  joined by more than one edge using ports, as in
+  `{rank=same; a; b} b -> a:e; a -> b:e`. Edges with ports between neighbors
+  in a rank are now drawn as they are without `concentrate=true`. #2901
 - The plain output formats (`-Tplain`, `-Tplain-ext`) no longer read freed
   memory when printing a node or edge label whose text is generated, such as
   `\N` followed by other text, and needs no quoting. Such labels were printed

@@ -1532,7 +1532,14 @@ static int make_flat_edge(graph_t *g, const spline_info_t sp, path *P,
   // The lead edge edges[0] might not have been marked earlier as adjacent, so
   // check them all.
   if (isAdjacent) {
-    return make_flat_adj_edges(g, edges, cnt, e, et);
+    // `make_flat_adj_edges` may lay these edges out in a graph of their own.
+    // Concentrating them there could merge two going opposite ways into one,
+    // leaving the other with no spline to copy back.
+    const bool concentrate = Concentrate;
+    Concentrate = false;
+    const int rc = make_flat_adj_edges(g, edges, cnt, e, et);
+    Concentrate = concentrate;
+    return rc;
   }
   if (ED_label(e)) { /* edges with labels aren't multi-edges */
     make_flat_labeled_edge(g, sp, P, e, et);
