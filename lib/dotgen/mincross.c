@@ -1391,6 +1391,7 @@ static void reorder(graph_t *g, int r, bool reverse, bool hasfixed) {
   node_t **lp, **rp, **ep = vlist + GD_rank(g)[r].n;
 
   for (nelt = GD_rank(g)[r].n - 1; nelt >= 0; nelt--) {
+    const int changed_before = changed;
     lp = vlist;
     while (lp < ep) {
       /* find leftmost node that can be compared */
@@ -1425,6 +1426,10 @@ static void reorder(graph_t *g, int r, bool reverse, bool hasfixed) {
       }
       lp = rp;
     }
+    // a pass that exchanges nothing leaves the rank as it was, so every
+    // later pass would exchange nothing too
+    if (changed == changed_before)
+      break;
     if (!hasfixed && !reverse)
       ep--;
   }
