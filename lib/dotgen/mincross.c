@@ -1385,12 +1385,12 @@ static void flat_reorder(graph_t *g) {
 }
 
 static void reorder(graph_t *g, int r, bool reverse, bool hasfixed) {
-  int changed = 0;
+  size_t changed = 0;
   node_t **vlist = GD_rank(g)[r].v;
   node_t **lp, **rp, **ep = vlist + GD_rank(g)[r].n;
 
   for (int nelt = GD_rank(g)[r].n - 1; nelt >= 0; nelt--) {
-    const int changed_before = changed;
+    const size_t changed_before = changed;
     lp = vlist;
     while (lp < ep) {
       /* find leftmost node that can be compared */
