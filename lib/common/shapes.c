@@ -16,6 +16,7 @@
 #include <assert.h>
 #include <common/render.h>
 #include <common/htmltable.h>
+#include <common/utils.h>
 #include <float.h>
 #include <limits.h>
 #include <math.h>
@@ -461,15 +462,6 @@ static graphviz_polygon_style_t style_or(graphviz_polygon_style_t a,
     .fixedshape = a.fixedshape || b.fixedshape,
     .shape = a.shape | b.shape,
   };
-}
-
-/// remove the first style in a NULL-terminated list of styles
-static void style_pop_front(char **style) {
-  assert(style != NULL);
-
-  for (size_t i = 0 ; style[i] != NULL; ++i) {
-    style[i] = style[i + 1];
-  }
 }
 
 static char **checkStyle(node_t *n, graphviz_polygon_style_t *flagp) {
