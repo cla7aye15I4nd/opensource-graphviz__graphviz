@@ -28,22 +28,22 @@
 #include <util/alloc.h>
 #include <util/list.h>
 
-static int get_temp_coords(topview *t, int level, int v, float *coord_x,
+static int get_temp_coords(topview *t, size_t level, int v, float *coord_x,
                            float *coord_y);
 
 static int color_interpolation(glCompColor srcColor, glCompColor tarColor,
-				glCompColor * color, int levelcount,
-				int level)
+				glCompColor * color, size_t levelcount,
+				size_t level)
 {
-    if (levelcount <= 0)
+    if (levelcount == 0)
 	return -1;
 
-    color->R = (level * tarColor.R - level * srcColor.R +
-	 levelcount * srcColor.R) / levelcount;
-    color->G = (level * tarColor.G - level * srcColor.G +
-	 levelcount * srcColor.G) / levelcount;
-    color->B = (level * tarColor.B - level * srcColor.B +
-	 levelcount * srcColor.B) / levelcount;
+    color->R = ((double)level * tarColor.R - (double)level * srcColor.R +
+	 (double)levelcount * srcColor.R) / (double)levelcount;
+    color->G = ((double)level * tarColor.G - (double)level * srcColor.G +
+	 (double)levelcount * srcColor.G) / (double)levelcount;
+    color->B = ((double)level * tarColor.B - (double)level * srcColor.B +
+	 (double)levelcount * srcColor.B) / (double)levelcount;
     return 0;
 }
 
@@ -89,11 +89,11 @@ static v_data *makeGraph(Agraph_t* gg, int *nedges)
 
 static void refresh_old_values(topview * t)
 {
-    int level, v;
+    int v;
     Hierarchy *hp = t->fisheyeParams.h;
-    for (level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < LIST_GET(&hp->nvtxs, (size_t)level); v++) {
-	    ex_vtx_data *gg = LIST_GET(&hp->geom_graphs, (size_t)level);
+    for (size_t level = 0; level < hp->nlevels; level++) {
+	for (v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
+	    ex_vtx_data *gg = LIST_GET(&hp->geom_graphs, level);
 	    gg[v].old_physical_x_coord = gg[v].physical_x_coord;
 	    gg[v].old_physical_y_coord = gg[v].physical_y_coord;
 	    gg[v].old_active_level = gg[v].active_level;
@@ -196,17 +196,17 @@ void prepare_topological_fisheye(Agraph_t* g,topview * t)
 static void drawtopfishnodes(topview * t)
 {
     glCompColor color;
-    int level, v;
+    int v;
     Hierarchy *hp = t->fisheyeParams.h;
-    static int max_visible_level = 0;
+    static size_t max_visible_level = 0;
     const glCompColor srcColor = view->Topview->fisheyeParams.srcColor;
     const glCompColor tarColor = view->Topview->fisheyeParams.tarColor;
 
     //drawing nodes
     glPointSize(7);
     glBegin(GL_POINTS);
-    for (level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < LIST_GET(&hp->nvtxs, (size_t)level); v++) {
+    for (size_t level = 0; level < hp->nlevels; level++) {
+	for (v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
 	    float x0, y0;
 	    if (get_temp_coords(t, level, v, &x0, &y0)) {
 
@@ -234,17 +234,17 @@ static void drawtopfishedges(topview * t)
 {
     glCompColor color;
 
-    int level, v, i, n;
+    int v, i, n;
     Hierarchy *hp = t->fisheyeParams.h;
-    static int max_visible_level = 0;
+    static size_t max_visible_level = 0;
     const glCompColor srcColor = view->Topview->fisheyeParams.srcColor;
     const glCompColor tarColor = view->Topview->fisheyeParams.tarColor;
 
     //and edges
     glBegin(GL_LINES);
-    for (level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < LIST_GET(&hp->nvtxs, (size_t)level); v++) {
-	    v_data *g = LIST_GET(&hp->graphs, (size_t)level);
+    for (size_t level = 0; level < hp->nlevels; level++) {
+	for (v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
+	    v_data *g = LIST_GET(&hp->graphs, level);
 	    float x0, y0;
 	    if (get_temp_coords(t, level, v, &x0, &y0)) {
 		for (i = 1; i < g[v].nedges; i++) {
@@ -265,7 +265,8 @@ static void drawtopfishedges(topview * t)
 			glVertex3f(x, y, 0.0f);
 		    } else
 		    {
-			int levell, nodee;
+			size_t levell;
+			int nodee;
 			find_active_ancestor_info(hp, level, n, &levell,
 						  &nodee);
 			if (get_temp_coords(t, levell, nodee, &x, &y)) {
@@ -317,10 +318,10 @@ static void get_interpolated_coords(float x0, float y0, float x1, float y1,
   *y = y0 + (y1 - y0) / (float)total_fr * (float)(fr + 1);
 }
 
-static int get_temp_coords(topview *t, int level, int v, float *coord_x,
+static int get_temp_coords(topview *t, size_t level, int v, float *coord_x,
                            float *coord_y) {
     Hierarchy *hp = t->fisheyeParams.h;
-    ex_vtx_data *gg = LIST_GET(&hp->geom_graphs, (size_t)level);
+    ex_vtx_data *gg = LIST_GET(&hp->geom_graphs, level);
 
     if (!t->fisheyeParams.animate) {
 	if (gg[v].active_level != level)
@@ -331,14 +332,12 @@ static int get_temp_coords(topview *t, int level, int v, float *coord_x,
     } else {
 
 
-	int OAL, AL;
-
 	float x0 = 0;
 	float y0 = 0;
 	float x1 = 0;
 	float y1 = 0;
-	AL = gg[v].active_level;
-	OAL = gg[v].old_active_level;
+	const size_t AL = gg[v].active_level;
+	const size_t OAL = gg[v].old_active_level;
 
 	if (OAL < level || AL < level)	//no draw
 	    return 0;

@@ -19,7 +19,7 @@ typedef struct {
     int nedges;       // degree, including self-loop
     int *edges;       // neighbors; edges[0] = self
     int size;         // no. of original nodes contained
-    int active_level; // Node displayed iff active_level == node's level
+    size_t active_level; // Node displayed iff active_level == node's level
 
     // position of node in universal coordinate system
     float x_coord;
@@ -31,13 +31,13 @@ typedef struct {
 	//previous coords and active level (for animation)
     float old_physical_x_coord;
     float old_physical_y_coord;	
-	int old_active_level;
+	size_t old_active_level;
 
 
 } ex_vtx_data;
 
 typedef struct {
-    int nlevels;
+    size_t nlevels;
     LIST(v_data *) graphs;
     LIST(ex_vtx_data *) geom_graphs;
     LIST(int) nvtxs;
@@ -63,9 +63,9 @@ Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
 void set_active_levels(Hierarchy*, int*, int, levelparms_t*);
 void find_closest_active_node(Hierarchy*, double x, double y, int*);
 
-size_t extract_active_logical_coords(Hierarchy *hierarchy, int node, int level,
+size_t extract_active_logical_coords(Hierarchy *hierarchy, int node, size_t level,
     double *x_coords, double *y_coords, size_t counter);
-int set_active_physical_coords(Hierarchy *, int node, int level,
+int set_active_physical_coords(Hierarchy *, int node, size_t level,
     double *x_coords, double *y_coords, int counter);
 
 void init_active_level(Hierarchy* hierarchy);
@@ -79,8 +79,8 @@ void rescale_layout_polar(double * x_coords, double * y_coords,
     double * x_foci, double * y_foci, int num_foci, size_t n, int interval,
     double width, double height, double distortion);
 
-void find_physical_coords(Hierarchy *, int, int, float *x, float *y);
-void find_old_physical_coords(Hierarchy *hierarchy, int level, int node,
+void find_physical_coords(Hierarchy *, size_t, int, float *x, float *y);
+void find_old_physical_coords(Hierarchy *hierarchy, size_t level, int node,
                               float *x, float *y);
 
-void find_active_ancestor_info(Hierarchy * hierarchy, int level, int node, int *levell,int *nodee);
+void find_active_ancestor_info(Hierarchy * hierarchy, size_t level, int node, size_t *levell,int *nodee);

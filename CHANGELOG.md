@@ -16,6 +16,8 @@ and this project adheres to
 - **Breaking**: The libcdt `dtdetach` macro and `DT_DETACH` constant have been
   removed.
 - **Breaking**: The `agidedge` function has been removed.
+- **Breaking**: Graphviz headers no longer define `M_PI`. If you need this
+  constant, get it from your platform’s math.h.
 
 ### Fixed
 

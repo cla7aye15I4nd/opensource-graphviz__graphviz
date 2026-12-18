@@ -17,10 +17,6 @@
 static int solve1(double *coeff, double *roots);
 static int solve2(double *coeff, double *roots);
 
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
-
 static bool aeq0(double a) {
   const double EPS = 1e-7;
   return fabs(a) < EPS;
