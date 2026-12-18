@@ -363,17 +363,17 @@ static char **checkClusterStyle(graph_t *sg, graphviz_polygon_style_t *flagp) {
     char *p;
     pp = pstyle = parse_style(style);
     while ((p = *pp)) {
-      if (strcmp(p, "filled") == 0) {
+      if (streq(p, "filled")) {
         istyle.filled = true;
         pp++;
-      } else if (strcmp(p, "radial") == 0) {
+      } else if (streq(p, "radial")) {
         istyle.filled = true;
         istyle.radial = true;
         style_pop_front(pp); // remove rounded from list passed to renderer
-      } else if (strcmp(p, "striped") == 0) {
+      } else if (streq(p, "striped")) {
         istyle.striped = true;
         style_pop_front(pp); // remove rounded from list passed to renderer
-      } else if (strcmp(p, "rounded") == 0) {
+      } else if (streq(p, "rounded")) {
         istyle.rounded = true;
         style_pop_front(pp); // remove rounded from list passed to renderer
       } else
