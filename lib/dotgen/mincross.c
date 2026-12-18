@@ -1386,7 +1386,7 @@ static void flat_reorder(graph_t *g) {
 
 static void reorder(graph_t *g, int r, bool reverse, bool hasfixed) {
   size_t changed = 0;
-  node_t **vlist = GD_rank(g)[r].v;
+  node_t **const vlist = GD_rank(g)[r].v;
   node_t **lp, **rp, **ep = vlist + GD_rank(g)[r].n;
 
   for (int nelt = GD_rank(g)[r].n - 1; nelt >= 0; nelt--) {
