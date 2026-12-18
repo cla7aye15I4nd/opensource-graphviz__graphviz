@@ -735,13 +735,13 @@ later passed to the callback function when it is invoked.
 \end{verbatim}
 
 Callbacks are removed by \verb"agpopdisc", which deletes a
-previously installed set of callbacks anywhere in the stack.
+previously installed set of callbacks on the top of the stack.
 This function returns zero for success.  (In real life, this
 function isn't used much; generally callbacks are set up and
 left alone for the lifetime of a graph.)
 
 \begin{verbatim}
-  int   agpopdisc(Agraph_t *g, Agcbdisc_t *disc);
+  int   agpopdisc(Agraph_t *g);
 \end{verbatim}
 
 The default is for callbacks to be issued synchronously, but it is 
@@ -762,9 +762,7 @@ if they are to be kept pending again.)
 {\bf N.B.}: it is a small inconsistency that Cgraph depends on the client
 to maintain the storage for the callback function structure.
 (Thus it should probably not be allocated on the dynamic stack.)
-The semantics of \verb"agpopdisc" currently identify callbacks by
-the address of this structure so it would take a bit of reworking
-to fix this.  In practice, callback functions are usually passed
+In practice, callback functions are usually passed
 in a static struct.
 
 \subsection{Disciplines}

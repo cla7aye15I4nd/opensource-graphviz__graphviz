@@ -399,7 +399,7 @@ struct Agcbstack_s {
 };
 
 CGRAPH_API void agpushdisc(Agraph_t *g, Agcbdisc_t *disc, void *state);
-CGRAPH_API int agpopdisc(Agraph_t *g, Agcbdisc_t *disc);
+CGRAPH_API int agpopdisc(Agraph_t *g);
 
 /// @}
 

@@ -140,7 +140,7 @@ int agclose(Agraph_t * g)
 	free(g);
     } else {
 	while (g->clos->cb)
-	    agpopdisc(g, g->clos->cb->f);
+	    agpopdisc(g);
 	AGDISC(g, id)->close(AGCLOS(g, id));
 	if (agstrclose(g)) return FAILURE;
 	free(g->clos);
