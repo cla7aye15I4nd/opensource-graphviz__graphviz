@@ -305,7 +305,6 @@ then
   CFLAGS="${save_CFLAGS}"
 fi
 # Workaround for native compilers
-#  HP  : http://bugs.gnome.org/db/31/3163.html
 #  DEC : Enable NaN/Inf
 
 if test "${GCC}" != "yes" ; then
