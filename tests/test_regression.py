@@ -4535,7 +4535,6 @@ def test_2325_1():
     assert len(fills) == 1, "fill color not indicated in output"
 
 
-@pytest.mark.xfail(raises=AssertionError, reason="FIXME", strict=True)
 def test_2325_2():
     """
     style parsing should stop on truncation
