@@ -222,7 +222,6 @@ EXCLUDE = (
     "lib/gvc/gvevent.c",
     "lib/gvc/gvio.h",
     "lib/gvc/gvjobs.c",
-    "lib/gvc/gvlayout.c",
     "lib/gvc/gvloadimage.c",
     "lib/gvc/gvplugin.c",
     "lib/gvc/gvplugin.h",
