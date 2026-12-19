@@ -161,7 +161,6 @@ static void xdot_fillcolor (GVJ_t *job)
 static void xdot_style (GVJ_t *job)
 {
     agxbuf xb = {0};
-    char* p, **s;
 
     /* First, check if penwidth state is correct */
     if (fabs(job->obj->penwidth - penwidth[job->obj->emit_state]) >= 0.0005) {
@@ -174,13 +173,13 @@ static void xdot_style (GVJ_t *job)
     }
 
     /* now process raw style, if any */
-    s = job->obj->rawstyle;
+    char *const *s = job->obj->rawstyle;
     if (!s) {
 	agxbfree(&xb);
 	return;
     }
 
-    while ((p = *s++)) {
+    for (const char *p; (p = *s++); ) {
 	if (streq(p, "filled") || streq(p, "bold") || streq(p, "setlinewidth")) continue;
         agxbput(&xb, p);
         xdot_str (job, "S ", agxbuse(&xb));
