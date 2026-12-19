@@ -686,20 +686,18 @@ static void tweakPath(Ppoly_t poly, size_t t, Ppolyline_t pl) {
  * Return 0 on success.
  */
 static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
-    pointf eps[2];
     pointf **cpts = NULL;		/* lists of control points */
-    Ppoly_t poly;
-    Ppolyline_t pl, spl;
-    Ppolyline_t mmpl;
+    Ppoly_t poly = {0};
+    Ppolyline_t pl = {0};
     int mult = ED_count(e);
     node_t* head = aghead(e);
     int rv = 0;
 
-    poly.ps = NULL;
-    pl.pn = 0;
-    eps[0].x = trip->poly.ps[0].x, eps[0].y = trip->poly.ps[0].y;
-    eps[1].x = trip->poly.ps[t].x, eps[1].y = trip->poly.ps[t].y;
-    if (Pshortestpath(&(trip->poly), eps, &pl) < 0) {
+    pointf eps[] = {
+	{.x = trip->poly.ps[0].x, .y = trip->poly.ps[0].y},
+	{.x = trip->poly.ps[t].x, .y = trip->poly.ps[t].y}
+    };
+    if (Pshortestpath(&trip->poly, eps, &pl) < 0) {
 	agwarningf("Could not create control points for multiple spline for edge (%s,%s)\n", agnameof(agtail(e)), agnameof(aghead(e)));
 	rv = 1;
 	goto finish;
@@ -721,6 +719,7 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 	}
 	assert(t >= 0);
 	tweakPath(corridor, (size_t)t, pl);
+	Ppolyline_t spl;
 	const bool failed_routing =
 	  Proutespline(medges, corridor.pn, pl, (Pvector_t[2]){0}, &spl) < 0;
 	free(medges);
@@ -747,8 +746,7 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 	}
     }
 
-    poly.ps = gv_calloc(pn, sizeof(pointf));
-    poly.pn = pn;
+    poly = (Ppoly_t){.ps = gv_calloc(pn, sizeof(pointf)), .pn = pn};
 
     for (int i = 0; i < mult; i++) {
 	poly.ps[0] = eps[0];
@@ -759,12 +757,14 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
 	for (size_t j = 1; j + 1 < pl.pn; j++) {
 	    poly.ps[pn - j] = cpts[j - 1][i + 1];
 	}
+	Ppolyline_t mmpl;
 	if (Pshortestpath(&poly, eps, &mmpl) < 0) {
 	    agwarningf("Could not create control points for multiple spline for edge (%s,%s)\n", agnameof(agtail(e)), agnameof(aghead(e)));
 	    rv = 1;
 	    goto finish;
 	}
 
+	Ppolyline_t spl;
 	if (doPolyline) {
 	    make_polyline (mmpl, &spl);
 	}
@@ -791,11 +791,9 @@ static int genroute(tripoly_t *trip, int t, edge_t *e, int doPolyline) {
     }
 
 finish :
-    if (cpts) {
-	for (size_t i = 0; i + 2 < pl.pn; i++)
-	    free(cpts[i]);
-	free(cpts);
-    }
+    for (size_t i = 0; cpts != NULL && i + 2 < pl.pn; i++)
+	free(cpts[i]);
+    free(cpts);
     free(poly.ps);
     return rv;
 }
