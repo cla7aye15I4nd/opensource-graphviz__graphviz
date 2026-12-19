@@ -12,6 +12,7 @@
 
 #include "../tcl-compat.h"
 #include <math.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include "tcldot.h"
 #include <gvc/gvc.h>
