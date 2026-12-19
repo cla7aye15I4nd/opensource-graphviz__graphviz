@@ -16,7 +16,10 @@
 #include "config.h"
 
 #include <dotgen/dot.h>
+#include <limits.h>
 #include <stdbool.h>
+#include <stdlib.h>
+#include <util/exit.h>
 
 bool nonconstraint_edge(edge_t *e) {
   char *constr;
@@ -31,6 +34,11 @@ bool nonconstraint_edge(edge_t *e) {
 static void interclust1(graph_t *g, node_t *t, node_t *h, edge_t *e) {
   node_t *v, *t0, *h0;
   int offset, t_len, h_len, t_rank, h_rank;
+
+  if (ED_weight(e) > INT_MAX / CL_BACK) {
+    agerrorf("overflow when calculating weight of inter-cluster edge\n");
+    graphviz_exit(EXIT_FAILURE);
+  }
 
   if (ND_clust(agtail(e)))
     t_rank = ND_rank(agtail(e)) - ND_rank(GD_leader(ND_clust(agtail(e))));

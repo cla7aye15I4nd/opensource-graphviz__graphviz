@@ -64,6 +64,12 @@ and this project adheres to
   on the first rank. #2745
 - An integer overflow in network simplex, when the `weight`s of a node’s edges
   add up to more than an `int` can hold, has been avoided. #2899
+- dot no longer crashes on an impractically large `weight` on an edge between
+  two nodes of the same `group`, or on an edge into or out of a cluster. It now
+  reports the overflow and exits. Some such graphs used to lay out by chance,
+  and these now fail too. #2898
+- dot no longer crashes when the `weight`s of edges between the same two nodes
+  add up to more than it can represent. #2898
 
 ## [16.1.3] – 2026-12-06
 

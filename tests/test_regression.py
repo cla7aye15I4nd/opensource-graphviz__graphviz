@@ -7943,6 +7943,68 @@ def test_2899(source: str):
     ), "dot did not report the overflow"
 
 
+@pytest.mark.parametrize(
+    "source,error",
+    (
+        pytest.param(
+            # dot multiplies the weight of an edge between nodes of one group by
+            # 100, and 21474837 is the smallest weight for which that exceeds
+            # `INT_MAX`
+            "digraph { a [group=g]; b [group=g]; a -> b [weight=21474837]; }",
+            "overflow when calculating weight of edge within a group",
+            id="group",
+        ),
+        pytest.param(
+            # dot does not use the weight of an edge that does not constrain
+            # ranking, so it must not reject it either
+            "digraph { a [group=g]; b [group=g];"
+            " a -> b [weight=21474837, constraint=false]; }",
+            None,
+            id="group-nonconstraint",
+        ),
+        pytest.param(
+            # dot multiplies the weight of an edge into or out of a cluster by 10
+            "digraph { subgraph cluster_x { a; } b; a -> b [weight=214748365]; }",
+            "overflow when calculating weight of inter-cluster edge",
+            id="cluster",
+        ),
+        pytest.param(
+            # dot adds up the weights of edges between the same two nodes
+            "digraph { a -> b [weight=1073741824]; a -> b [weight=1073741824]; }",
+            None,
+            id="parallel",
+        ),
+        pytest.param(
+            "digraph { newrank=true;"
+            " a -> b [weight=1073741824]; a -> b [weight=1073741824]; }",
+            None,
+            id="parallel-newrank",
+        ),
+    ),
+)
+def test_2898(source: str, error: Optional[str]):
+    """
+    dot should not crash on edge weights that overflow when it scales or adds
+    them
+    https://gitlab.com/graphviz/graphviz/-/issues/2898
+    """
+
+    # process this with dot
+    proc = subprocess.run(
+        ["dot", "-Tsvg", "-o", os.devnull],
+        input=source,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
+        check=False,
+    )
+
+    if error is None:
+        assert proc.returncode == 0, "dot failed to lay out the graph"
+    else:
+        assert proc.returncode == 1, "dot crashed or accepted an overflowing weight"
+        assert error in proc.stderr, "dot did not report the overflow"
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
