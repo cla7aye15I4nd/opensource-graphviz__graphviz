@@ -18,6 +18,7 @@ and this project adheres to
 - **Breaking**: The `agidedge` function has been removed.
 - **Breaking**: Graphviz headers no longer define `M_PI`. If you need this
   constant, get it from your platform’s math.h.
+- Autotools support for DEC OSF compilers has been removed.
 
 ### Fixed
 
