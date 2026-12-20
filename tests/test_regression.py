@@ -9161,6 +9161,35 @@ def test_mm2gv_cmplx():
     assert proc.returncode in (0, 1), "mm2gv crashed"
 
 
+@pytest.mark.parametrize("rankdir", ("TB", "BT"))
+def test_edge_label_inside_cluster(rankdir: str):
+    """the label of an edge within a cluster should not cross the cluster’s border"""
+
+    source = f"""digraph {{
+      rankdir={rankdir}
+      node [shape=box, width=2]
+      subgraph cluster_a {{
+        a -> b [label="label of an inner edge"]
+      }}
+    }}"""
+    data = json.loads(dot("json", source=source))
+
+    clusters = [o for o in data["objects"] if o["name"] == "cluster_a"]
+    assert len(clusters) == 1, "cluster 'cluster_a' not located in output"
+    left, _, right, _ = (float(x) for x in clusters[0]["bb"].split(","))
+
+    edges = data["edges"]
+    assert len(edges) == 1, "edge 'a -> b' not located in output"
+    center = float(edges[0]["lp"].split(",")[0])
+
+    texts = [op for op in edges[0]["_ldraw_"] if op["op"] == "T"]
+    assert len(texts) == 1, "text of the edge label not located in output"
+    width = texts[0]["width"]
+
+    assert center - width / 2 >= left, "label crosses the left border"
+    assert center + width / 2 <= right, "label crosses the right border"
+
+
 def test_negative_dpi():
     """can Graphviz deal with an illegal negative `dpi` value?"""
 

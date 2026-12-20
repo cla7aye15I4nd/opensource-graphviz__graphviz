@@ -76,6 +76,10 @@ and this project adheres to
   nodes or edges have been added since its last layout. Previously they reused
   the old layout and read past the new objects’ memory, crashing or failing an
   assertion. #173
+- In dot layouts, the label of an edge within a cluster no longer crosses the
+  cluster’s border. The cluster was made wide enough for the label, but routing
+  the edge then moved the label out of it. The edge may now bend to keep its
+  label inside.
 
 ## [16.1.3] – 2026-12-06
 

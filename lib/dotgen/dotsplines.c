@@ -2235,6 +2235,12 @@ static boxf maximal_bbox(graph_t *g, const spline_info_t sp, node_t *vn,
 
   if (ND_node_type(vn) == VIRTUAL && ND_label(vn)) {
     rv.UR.x -= ND_rw(vn);
+    // positioning made room for the label in its cluster, so stay inside
+    graph_t *const cl = REAL_CLUSTER(vn);
+    if (cl != NULL) {
+      const double limit = GD_bb(cl).UR.x - sp.Splinesep - ND_rw(vn);
+      rv.UR.x = fmin(rv.UR.x, fmax(limit, ND_coord(vn).x));
+    }
     if (rv.UR.x < rv.LL.x)
       rv.UR.x = ND_coord(vn).x;
   }
