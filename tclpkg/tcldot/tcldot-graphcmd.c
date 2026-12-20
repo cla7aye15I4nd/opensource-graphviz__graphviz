@@ -160,7 +160,7 @@ static int graphcmd_internal(ClientData clientData, Tcl_Interp *interp,
 
   } else if (streq("layout", argv[1])) {
     g = agroot(g);
-    if (!aggetrec(g, "Agraphinfo_t", 0))
+    if (!tcldot_layout_is_current(g))
       tcldot_layout(gvc, g, (argc > 2) ? argv[2] : NULL);
     return TCL_OK;
 
@@ -369,7 +369,7 @@ static int graphcmd_internal(ClientData clientData, Tcl_Interp *interp,
 
     /* make sure that layout is done */
     g = agroot(g);
-    if (!aggetrec(g, "Agraphinfo_t", 0) || argc > 3)
+    if (argc > 3 || !tcldot_layout_is_current(g))
       tcldot_layout(gvc, g, (argc > 3) ? argv[3] : NULL);
 
     /* render graph TK canvas commands */
@@ -501,7 +501,7 @@ static int graphcmd_internal(ClientData clientData, Tcl_Interp *interp,
     }
 
     /* make sure that layout is done  - unless canonical output */
-    if (!aggetrec(g, "Agraphinfo_t", 0) || argc > 4)
+    if (argc > 4 || !tcldot_layout_is_current(g))
       tcldot_layout(gvc, g, (argc > 4) ? argv[4] : NULL);
 
     gvc->common.viewNum = 0;
