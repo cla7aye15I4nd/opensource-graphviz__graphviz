@@ -84,6 +84,10 @@ and this project adheres to
   cluster’s border. The cluster was made wide enough for the label, but routing
   the edge then moved the label out of it. The edge may now bend to keep its
   label inside.
+- Edges between nodes of the same rank are once again aimed left to right (top
+  to bottom with `rankdir=LR`), so invisible edges order the nodes of a rank as
+  the dot guide describes. This was a regression in Graphviz 16.1.1, which kept
+  such nodes in input order. #2885
 
 ## [16.1.3] – 2026-12-06
 
