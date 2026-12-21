@@ -121,6 +121,7 @@ static int edgeidcmpf(const void *, const void *);
 static void flat_breakcycles(graph_t *g);
 static void flat_reorder(graph_t *g);
 static void flat_search(graph_t *g, node_t *v);
+static bool constraining_flat_edge(Agraph_t *g, Agedge_t *e);
 static void init_mincross(graph_t *g);
 static void merge2(graph_t *g);
 static void init_mccomp(graph_t *g, size_t c);
@@ -1042,18 +1043,15 @@ static void flat_rev(Agraph_t *g, Agedge_t *e) {
 
 static void flat_search(graph_t *g, node_t *v) {
   int i;
-  bool hascl;
   edge_t *e;
   adjmatrix_t *M = GD_rank(g)[ND_rank(v)].flat;
 
   ND_mark(v) = true;
   ND_onstack(v) = true;
-  hascl = GD_n_cluster(dot_root(g)) > 0;
   if (ND_flat_out(v).list)
     for (i = 0; (e = ND_flat_out(v).list[i]); i++) {
-      if (hascl && !(agcontains(g, agtail(e)) && agcontains(g, aghead(e))))
-        continue;
-      if (ED_weight(e) == 0)
+      // skip the edges `flat_reorder` skips, so that it sees no cycles
+      if (!constraining_flat_edge(g, e))
         continue;
       if (ND_onstack(aghead(e))) {
         matrix_set(M, (size_t)flatindex(aghead(e)),
@@ -1350,8 +1348,11 @@ static void flat_reorder(graph_t *g) {
         }
       }
     }
+    // `flat_breakcycles` has broken every cycle of constraining flat edges, so
+    // each node is a source or is reached from one
+    assert(LIST_SIZE(&temprank) == (size_t)GD_rank(g)[r].n);
 
-    if (!LIST_IS_EMPTY(&temprank)) {
+    if (LIST_SIZE(&temprank) == (size_t)GD_rank(g)[r].n) {
       if (!GD_flip(g)) {
         LIST_REVERSE(&temprank);
       }
