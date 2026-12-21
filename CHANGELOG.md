@@ -114,6 +114,9 @@ and this project adheres to
 - gvpr no longer reads freed memory when a program tries to delete `$NG`, the
   next graph to be processed. It now refuses with a warning, as it does for `$G`
   and `$T`.
+- Labels of edges between nodes on the same rank are no longer placed on the
+  wrong side of a cluster in dot. This could lead to “trouble in init_rank”
+  errors, followed by failures to route edges. #1213, #2471, #2796
 
 ## [16.1.3] – 2026-12-06
 

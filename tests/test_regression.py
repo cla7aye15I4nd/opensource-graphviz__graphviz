@@ -1172,9 +1172,6 @@ def test_925():
 
 
 @pytest.mark.parametrize("testcase", ("1213-1.dot", "1213-2.dot"))
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1213"
-)
 def test_1213(testcase: str):
     """
     clustering should not trigger “trouble in init_rank” errors
@@ -5115,9 +5112,6 @@ def test_2470():
         "2471_4.dot",
     ),
 )
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2471"
-)
 def test_2471(testcase: str):
     """
     placing the label of a flat edge on the wrong side of a cluster should not
@@ -7662,9 +7656,6 @@ def test_2784():
             raise
 
 
-@pytest.mark.xfail(
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2796", strict=True
-)
 def test_2796():
     """
     Graphviz should be able to triangulate the points in this graph

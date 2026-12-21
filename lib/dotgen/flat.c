@@ -17,6 +17,25 @@
 #include <util/alloc.h>
 #include <util/gv_math.h>
 
+/// update the clusters of `g` for a slot opened at position `pos` of rank `r`
+static void shift_clusters(graph_t *g, int r, int pos) {
+  for (int c = 1; c <= GD_n_cluster(g); c++) {
+    graph_t *const clust = GD_clust(g)[c];
+    if (r < GD_minrank(clust) || r > GD_maxrank(clust))
+      continue;
+    rank_t *const rk = &GD_rank(clust)[r];
+    if (rk->n > 0) {
+      // the root’s rank may have been reallocated, so find our start through
+      // the leader, whose order has already been updated
+      const int first = ND_order(GD_rankleader(clust)[r]);
+      rk->v = GD_rank(dot_root(g))[r].v + first;
+      if (first < pos && pos < first + rk->n)
+        rk->n++;
+    }
+    shift_clusters(clust, r, pos);
+  }
+}
+
 static node_t *make_vn_slot(graph_t *g, int r, int pos) {
   int i;
   node_t *n;
@@ -35,6 +54,7 @@ static node_t *make_vn_slot(graph_t *g, int r, int pos) {
   ND_order(n) = pos;
   ND_rank(n) = r;
   v[++GD_rank(g)[r].n] = NULL;
+  shift_clusters(g, r, pos);
   return v[pos];
 }
 
@@ -105,13 +125,189 @@ static void setbounds(node_t *v, int *bounds, int lpos, int rpos) {
   }
 }
 
+/// a range `[first, end)` of positions in a rank
+typedef struct {
+  int first;
+  int end;
+} span_t;
+
+static bool span_contains(span_t span, int pos) {
+  return span.first <= pos && pos < span.end;
+}
+
+/// the positions a cluster occupies on a rank it has nodes on
+///
+/// Crossing minimization puts the nodes of a cluster next to each other within
+/// a rank, and `shift_clusters` accounts for labels inserted since, so one span
+/// per rank is enough. Positions on different ranks are not comparable, so each
+/// rank has its own span.
+static span_t cluster_span(graph_t *clust, int r) {
+  const rank_t *const rk = &GD_rank(clust)[r];
+  const int first = ND_order(rk->v[0]);
+  return (span_t){.first = first, .end = first + rk->n};
+}
+
+/// does this cluster have nodes on both rank `r - 1` and rank `r`?
+static bool on_both_ranks(graph_t *clust, int r) {
+  return GD_minrank(clust) < r && r <= GD_maxrank(clust) &&
+         GD_rank(clust)[r - 1].n > 0 && GD_rank(clust)[r].n > 0;
+}
+
+/// extend a cluster’s span on a rank by the labels that depend on it
+///
+/// A label left of a cluster whose left end point is in the cluster, or right
+/// of it with its right end point in the cluster, has to stay within the
+/// cluster’s bounding box. Labels with only their other end point in the
+/// cluster can be in between.
+///
+/// @param rk Rank of the root graph containing the labels
+/// @param label_span Span of the cluster on this rank
+/// @param edge_span Span of the cluster on the rank below, which has the end
+///   points of the labels’ edges
+/// @return `label_span`, extended
+static span_t with_labels(const rank_t *rk, span_t label_span,
+                          span_t edge_span) {
+  int left, right;
+  for (int i = label_span.first - 1; i >= 0 && ND_alg(rk->v[i]) != NULL; i--) {
+    label_ends(rk->v[i], &left, &right);
+    if (span_contains(edge_span, left)) {
+      label_span.first = i;
+    } else if (!span_contains(edge_span, right)) {
+      break;
+    }
+  }
+  for (int i = label_span.end; i < rk->n && ND_alg(rk->v[i]) != NULL; i++) {
+    label_ends(rk->v[i], &left, &right);
+    if (span_contains(edge_span, right)) {
+      label_span.end = i + 1;
+    } else if (!span_contains(edge_span, left)) {
+      break;
+    }
+  }
+  return label_span;
+}
+
+/// narrow a range of label slots to those consistent with clusters
+///
+/// `make_LR_constraints` keeps a label between the end points of its edge, and
+/// `contain_clustnodes` and `keepout_othernodes` keep every cluster in one
+/// piece across ranks. If the label’s slot puts it on the other side of a
+/// cluster than its end points are, these cannot both be met. Only clusters on
+/// both ranks relate the label to the end points.
+///
+/// @param g Graph whose clusters to consider
+/// @param edge_rank Rank of the edge; the label goes on the rank above
+/// @param lpos Order of the edge’s left end point
+/// @param rpos Order of the edge’s right end point
+/// @param lo [in,out] First allowed slot
+/// @param hi [in,out] Last allowed slot
+static void cluster_limits(graph_t *g, int edge_rank, int lpos, int rpos,
+                           int *lo, int *hi) {
+  for (int c = 1; c <= GD_n_cluster(g); c++) {
+    graph_t *const clust = GD_clust(g)[c];
+    if (!on_both_ranks(clust, edge_rank))
+      continue;
+    const span_t edge_span = cluster_span(clust, edge_rank);
+    const span_t extended =
+        with_labels(&GD_rank(dot_root(g))[edge_rank - 1],
+                    cluster_span(clust, edge_rank - 1), edge_span);
+
+    if (edge_span.end <= lpos) { // cluster is left of the edge
+      *lo = imax(*lo, extended.end);
+    } else if (span_contains(edge_span, lpos)) {
+      *lo = imax(*lo, extended.first);
+    }
+    if (edge_span.first > rpos) { // cluster is right of the edge
+      *hi = imin(*hi, extended.first);
+    } else if (span_contains(edge_span, rpos)) {
+      *hi = imin(*hi, extended.end);
+    }
+
+    cluster_limits(clust, edge_rank, lpos, rpos, lo, hi);
+  }
+}
+
+/// move a label slot out from between a cluster and the labels depending on it
+///
+/// `keepout_othernodes` keeps the nearest node unrelated to a cluster out of
+/// its bounding box, and with it anything further away.
+///
+/// @param g Graph whose clusters to consider
+/// @param edge_rank Rank of the edge; the label goes on the rank above
+/// @param lpos Order of the edge’s left end point
+/// @param rpos Order of the edge’s right end point
+/// @param pos Proposed slot
+/// @return Slot to use
+static int skip_dependent_labels(graph_t *g, int edge_rank, int lpos, int rpos,
+                                 int pos) {
+  for (int c = 1; c <= GD_n_cluster(g); c++) {
+    graph_t *const clust = GD_clust(g)[c];
+    if (!on_both_ranks(clust, edge_rank))
+      continue;
+    // inner clusters first, as an outer one’s labels are a superset of theirs
+    pos = skip_dependent_labels(clust, edge_rank, lpos, rpos, pos);
+
+    const span_t edge_span = cluster_span(clust, edge_rank);
+    if (span_contains(edge_span, lpos) || span_contains(edge_span, rpos))
+      continue;
+    const span_t label_span = cluster_span(clust, edge_rank - 1);
+    const span_t extended = with_labels(&GD_rank(dot_root(g))[edge_rank - 1],
+                                        label_span, edge_span);
+    // Slot `i` is the gap before the node at position `i`. So the slot at
+    // `label_span.first` is between the cluster and the labels left of it, but
+    // the one at `extended.first` is already left of those labels.
+    if (extended.first < pos && pos <= label_span.first) {
+      pos = extended.first;
+    } else if (label_span.end <= pos && pos < extended.end) {
+      pos = extended.end;
+    }
+  }
+  return pos;
+}
+
+/// narrow a range of label slots to those consistent with existing labels
+///
+/// Labels of edges that do not overlap have to be in the order of their edges.
+/// Otherwise `checkLabelOrder` reorders them later, without regard to clusters.
+///
+/// @param g Root graph
+/// @param edge_rank Rank of the edge; the label goes on the rank above
+/// @param lpos Order of the edge’s left end point
+/// @param rpos Order of the edge’s right end point
+/// @param lo [in,out] First allowed slot
+/// @param hi [in,out] Last allowed slot
+static void label_limits(graph_t *g, int edge_rank, int lpos, int rpos, int *lo,
+                         int *hi) {
+  const rank_t *const rk = &GD_rank(g)[edge_rank - 1];
+  for (int i = 0; i < rk->n; i++) {
+    if (ND_alg(rk->v[i]) == NULL)
+      continue;
+    int left, right;
+    label_ends(rk->v[i], &left, &right);
+    if (right <= lpos) {
+      *lo = imax(*lo, i + 1);
+    } else if (left >= rpos) {
+      *hi = imin(*hi, i);
+    }
+  }
+}
+
+/// choose where to put the label of a flat edge on the rank above the edge
+///
+/// This takes the middle of the slots allowed by the nodes on that rank, then
+/// moves it as little as possible to suit clusters and existing labels.
+///
+/// @param g Root graph
+/// @param e Edge to place the label of
+/// @return Position to insert the label at, from 0 to the size of the rank
 static int flat_limits(graph_t *g, edge_t *e) {
   int lnode, rnode, bounds[4], lpos, rpos, pos;
 
-  const int r = ND_rank(agtail(e)) - 1;
-  node_t **const rank = GD_rank(g)[r].v;
+  const int edge_rank = ND_rank(agtail(e));
+  const int label_rank = edge_rank - 1;
+  node_t **const rank = GD_rank(g)[label_rank].v;
   lnode = 0;
-  rnode = GD_rank(g)[r].n - 1;
+  rnode = GD_rank(g)[label_rank].n - 1;
   bounds[HLB] = bounds[SLB] = lnode - 1;
   bounds[HRB] = bounds[SRB] = rnode + 1;
   findlr(agtail(e), aghead(e), &lpos, &rpos);
@@ -128,7 +324,18 @@ static int flat_limits(graph_t *g, edge_t *e) {
     pos = (bounds[HLB] + bounds[HRB] + 1) / 2;
   else
     pos = (bounds[SLB] + bounds[SRB] + 1) / 2;
-  return pos;
+
+  // If limits conflict, no slot meets them all. Prefer clusters over labels,
+  // and the position from above over clusters that conflict with each other.
+  int lo = 0;
+  int hi = GD_rank(g)[label_rank].n;
+  cluster_limits(g, edge_rank, lpos, rpos, &lo, &hi);
+  if (lo <= hi)
+    pos = imax(lo, imin(pos, hi));
+  label_limits(g, edge_rank, lpos, rpos, &lo, &hi);
+  if (lo <= hi)
+    pos = imax(lo, imin(pos, hi));
+  return skip_dependent_labels(g, edge_rank, lpos, rpos, pos);
 }
 
 /* Create virtual node representing edge label between
