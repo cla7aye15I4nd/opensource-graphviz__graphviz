@@ -1130,8 +1130,8 @@ static double endTrack(segment *seg, maze *mp, bool use_port, pointf pt) {
 /// edges do not coincide.
 static double jogAt(segment *seg, maze *mp, const cell *tc, const cell *hc) {
   const channel *chp = chanSearch(seg->isVert ? mp->vchans : mp->hchans, seg);
-  const double f =
-      OPTIONAL_VALUE(seg->track_no) / ((double)LIST_SIZE(&chp->seg_list) + 1);
+  const size_t n_segs = LIST_SIZE(&chp->seg_list);
+  const double f = OPTIONAL_VALUE(seg->track_no) / ((double)n_segs + 1);
   // the gap runs from the near side of the lower, or left, cell to the near
   // side of the other
   if (seg->isVert) {
