@@ -28,6 +28,7 @@
 #include <util/alloc.h>
 #include <util/gv_math.h>
 #include <util/list.h>
+#include <util/unreachable.h>
 
 #ifdef ORTHO
 #include <ortho/ortho.h>
@@ -1318,6 +1319,23 @@ static void makeBottomFlatEnd(graph_t *g, const spline_info_t sp, path *P,
     endp->boxes[endp->boxn++] = b;
 }
 
+/// find the virtual node `flat_node` created for the label of flat edge `e`
+///
+/// Following `ED_to_virt(e)` does not work here. When `e` was merged into a
+/// flat edge going the other way before `flat_node` ran, `ED_to_virt(e)` leads
+/// to that edge, not to the label node. The match is on the label because `e`
+/// may be a copy made by `makefwdedge`, which shares the original’s label.
+static node_t *flat_label_node(edge_t *e) {
+  graph_t *const g = dot_root(agtail(e));
+  const rank_t *const rank = &GD_rank(g)[ND_rank(agtail(e)) - 1];
+  for (int i = 0; i < rank->n; i++) {
+    node_t *const n = rank->v[i];
+    if (ND_alg(n) != NULL && ND_label(n) == ED_label(e))
+      return n;
+  }
+  UNREACHABLE();
+}
+
 static void make_flat_labeled_edge(graph_t *g, const spline_info_t sp, path *P,
                                    edge_t *e, int et) {
   node_t *tn, *hn, *ln;
@@ -1326,15 +1344,12 @@ static void make_flat_labeled_edge(graph_t *g, const spline_info_t sp, path *P,
   pathend_t tend, hend;
   boxf lb;
   int i;
-  edge_t *f;
   pointf points[7];
 
   tn = agtail(e);
   hn = aghead(e);
 
-  for (f = ED_to_virt(e); ED_to_virt(f); f = ED_to_virt(f))
-    ;
-  ln = agtail(f);
+  ln = flat_label_node(e);
   ED_label(e)->pos = ND_coord(ln);
   ED_label(e)->set = true;
 

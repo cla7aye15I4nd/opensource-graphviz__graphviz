@@ -4631,8 +4631,7 @@ def test_2355():
     dot("svg", source=graph.getvalue())
 
 
-@pytest.mark.parametrize("testcase", ("2368.dot", "2368_1.dot"))
-@pytest.mark.xfail(strict=True)  # FIXME
+@pytest.mark.parametrize("testcase", ("2368.dot", "2368_1.dot", "2368_2.dot"))
 def test_2368(testcase: str):
     """
     routesplines should not corrupt its `prev` and `next` indices
