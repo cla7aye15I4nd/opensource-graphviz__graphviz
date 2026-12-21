@@ -21,6 +21,10 @@ and this project adheres to
 
 ### Fixed
 
+- `splines=ortho` edges other than loops now end at the ports they name,
+  instead of at a side of the node and a position chosen by the router. In dot,
+  edges that share an end through `samehead` or `sametail` now meet there.
+  #106, #352, #1415, #1856, #2674
 - The heads of concentrated edges are clipped to the node boundary when the
   edge leaves its tail through a port, instead of ending at the node's
   center. #732

@@ -69,6 +69,16 @@ static cell *cellOf(snode *p, snode *q) {
 
 static pointf midPt(const cell *cp) { return mid_pointf(cp->bb.LL, cp->bb.UR); }
 
+/// where edge `e` aims at its tail: the tail port, or else the node's center
+static pointf tailPoint(Agedge_t *e) {
+  return add_pointf(ND_coord(agtail(e)), ED_tail_port(e).p);
+}
+
+/// where edge `e` aims at its head: the head port, or else the node's center
+static pointf headPoint(Agedge_t *e) {
+  return add_pointf(ND_coord(aghead(e)), ED_head_port(e).p);
+}
+
 /* sidePt:
  * Given a cell and an snode on one of its sides, return the
  * midpoint of the side.
@@ -417,15 +427,64 @@ static void addLoop(sgraph *sg, cell *cp, snode *dp, snode *sp) {
   sg->nnodes += 2;
 }
 
+/// how well a side of a node cell suits an edge end with a port, from worst to
+/// best
+enum {
+  PORT_FIT_NONE, ///< the end has no port, or the port names other sides
+  PORT_FIT_SIDE, ///< on a side the port names, or it names none
+  PORT_FIT_SPAN, ///< as for `PORT_FIT_SIDE`, and spanning the port
+};
+
+/// how well side `sn` of node cell `cp` suits an edge end at port `prt`, at
+/// `pt`
+static int portFit(const snode *sn, const cell *cp, const port *prt,
+                   pointf pt) {
+  if (!prt->defined) {
+    return PORT_FIT_NONE;
+  }
+  // `cells[0]` is the cell left of, or below, `sn`, and `mkMazeGraph` sets
+  // both for each side of a node cell
+  const bool after = sn->cells[0] == cp;
+  const cell *other = after ? sn->cells[1] : sn->cells[0];
+  assert(other != NULL);
+  int side;
+  double lo, hi, v;
+  if (sn->isVert) {
+    side = after ? RIGHT : LEFT;
+    lo = fmax(cp->bb.LL.y, other->bb.LL.y);
+    hi = fmin(cp->bb.UR.y, other->bb.UR.y);
+    v = pt.y;
+  } else {
+    side = after ? TOP : BOTTOM;
+    lo = fmax(cp->bb.LL.x, other->bb.LL.x);
+    hi = fmin(cp->bb.UR.x, other->bb.UR.x);
+    v = pt.x;
+  }
+  if (prt->side != 0 && !(prt->side & side)) {
+    return PORT_FIT_NONE;
+  }
+  return lo <= v && v <= hi ? PORT_FIT_SPAN : PORT_FIT_SIDE;
+}
+
 /* addNodeEdges:
  * Add temporary node to sgraph corresponding to cell cp, represented
- * by np.
+ * by np. If the edge end has a port at pt, only the sides of cp that
+ * best suit the port are linked to np, so that the route leaves the
+ * node through the port's side, next to pt. At least one side always
+ * qualifies, so np is never cut off.
  */
-static void addNodeEdges(sgraph *sg, cell *cp, snode *np) {
+static void addNodeEdges(sgraph *sg, cell *cp, snode *np, const port *prt,
+                         pointf pt) {
+  int best = PORT_FIT_NONE;
+  for (size_t i = 0; i < cp->nsides; i++) {
+    best = imax(best, portFit(cp->sides[i], cp, prt, pt));
+  }
   for (size_t i = 0; i < cp->nsides; i++) {
     snode *onp = cp->sides[i];
 
-    createSEdge(sg, np, onp, 0); /* FIX weight */
+    if (portFit(onp, cp, prt, pt) == best) {
+      createSEdge(sg, np, onp, 0); /* FIX weight */
+    }
   }
   sg->nnodes++;
 #ifdef DEBUG
@@ -1039,48 +1098,127 @@ static double htrack(segment *seg, maze *m) {
   return round(lo + f * (hi - lo));
 }
 
+/// the track assigned to segment `seg`
+static double track(segment *seg, maze *mp) {
+  return seg->isVert ? vtrack(seg, mp) : htrack(seg, mp);
+}
+
+/// the track of an end segment `seg` of an edge that ends at `pt`
+///
+/// If `use_port` and `pt` lies inside the segment's channel, this is the
+/// coordinate of `pt`, so that the edge meets its port there. Otherwise it is
+/// the track assigned to the segment.
+static double endTrack(segment *seg, maze *mp, bool use_port, pointf pt) {
+  if (use_port) {
+    const channel *chp = chanSearch(seg->isVert ? mp->vchans : mp->hchans, seg);
+    const boxf bb = chp->cp->bb;
+    if (seg->isVert && bb.LL.x <= pt.x && pt.x <= bb.UR.x) {
+      return pt.x;
+    }
+    if (!seg->isVert && bb.LL.y <= pt.y && pt.y <= bb.UR.y) {
+      return pt.y;
+    }
+  }
+  return track(seg, mp);
+}
+
+/// where the only segment `seg` of an edge between node cells `tc` and `hc`
+/// jogs from the track at one end to the track at the other
+///
+/// This is in the gap between the two cells, at the same fraction of the gap as
+/// the segment's track is of its channel, so that the jogs of neighboring
+/// edges do not coincide.
+static double jogAt(segment *seg, maze *mp, const cell *tc, const cell *hc) {
+  const channel *chp = chanSearch(seg->isVert ? mp->vchans : mp->hchans, seg);
+  const double f =
+      OPTIONAL_VALUE(seg->track_no) / ((double)LIST_SIZE(&chp->seg_list) + 1);
+  // the gap runs from the near side of the lower, or left, cell to the near
+  // side of the other
+  if (seg->isVert) {
+    const double lo = fmin(tc->bb.UR.y, hc->bb.UR.y);
+    const double hi = fmax(tc->bb.LL.y, hc->bb.LL.y);
+    return lo + f * (hi - lo);
+  }
+  const double lo = fmin(tc->bb.UR.x, hc->bb.UR.x);
+  const double hi = fmax(tc->bb.LL.x, hc->bb.LL.x);
+  return lo + f * (hi - lo);
+}
+
+/// move `p` to coordinate `v` across segment `seg`
+static void setAcross(pointf *p, const segment *seg, double v) {
+  if (seg->isVert) {
+    p->x = v;
+  } else {
+    p->y = v;
+  }
+}
+
+/// move `p` to coordinate `v` along segment `seg`
+static void setAlong(pointf *p, const segment *seg, double v) {
+  if (seg->isVert) {
+    p->y = v;
+  } else {
+    p->x = v;
+  }
+}
+
+typedef LIST(pointf) points_t;
+
+/// add a corner of a path of straight Bézier pieces
+static void appendCorner(points_t *ispline, pointf p) {
+  for (int i = 0; i < 3; i++) {
+    LIST_APPEND(ispline, p);
+  }
+}
+
 static void attachOrthoEdges(maze *mp, size_t n_edges, route *route_list,
                              splineInfo *sinfo, epair_t es[]) {
-  LIST(pointf) ispline = {0};
+  points_t ispline = {0};
 
   for (size_t irte = 0; irte < n_edges; irte++) {
     Agedge_t *const e = es[irte].e;
-    const pointf p1 = add_pointf(ND_coord(agtail(e)), ED_tail_port(e).p);
-    const pointf q1 = add_pointf(ND_coord(aghead(e)), ED_head_port(e).p);
+    const pointf p1 = tailPoint(e);
+    const pointf q1 = headPoint(e);
+    // loops are routed without regard to their ports
+    const bool loop = agtail(e) == aghead(e);
+    const bool tail_port = ED_tail_port(e).defined && !loop;
+    const bool head_port = ED_head_port(e).defined && !loop;
 
     route rte = route_list[irte];
-    size_t npts = 1 + 3 * rte.n;
-    LIST_RESERVE(&ispline, npts);
-
     segment *seg = rte.segs;
     if (seg == NULL) {
       continue;
     }
-    pointf p;
-    if (seg->isVert) {
-      p = (pointf){.x = vtrack(seg, mp), .y = p1.y};
-    } else {
-      p = (pointf){.x = p1.x, .y = htrack(seg, mp)};
-    }
+    // room for each corner, and for a jog's two
+    LIST_RESERVE(&ispline, 1 + 3 * (rte.n + 2));
+
+    const double first = endTrack(seg, mp, tail_port, p1);
+    pointf p = p1;
+    setAcross(&p, seg, first);
     LIST_APPEND(&ispline, p);
     LIST_APPEND(&ispline, p);
 
     for (size_t i = 1; i < rte.n; i++) {
       seg = rte.segs + i;
-      if (seg->isVert)
-        p.x = vtrack(seg, mp);
-      else
-        p.y = htrack(seg, mp);
-      LIST_APPEND(&ispline, p);
-      LIST_APPEND(&ispline, p);
-      LIST_APPEND(&ispline, p);
+      const bool is_last = i + 1 == rte.n;
+      setAcross(&p, seg,
+                is_last ? endTrack(seg, mp, head_port, q1) : track(seg, mp));
+      appendCorner(&ispline, p);
     }
 
-    if (seg->isVert) {
-      p = (pointf){.x = vtrack(seg, mp), .y = q1.y};
-    } else {
-      p = (pointf){.x = q1.x, .y = htrack(seg, mp)};
+    // a single segment between two ends that do not line up needs a jog to
+    // get from one to the other
+    if (rte.n == 1) {
+      const double last = endTrack(seg, mp, head_port, q1);
+      if (last != first) {
+        setAlong(&p, seg, jogAt(seg, mp, CELL(agtail(e)), CELL(aghead(e))));
+        appendCorner(&ispline, p);
+        setAcross(&p, seg, last);
+        appendCorner(&ispline, p);
+      }
     }
+
+    setAlong(&p, seg, seg->isVert ? q1.y : q1.x);
     LIST_APPEND(&ispline, p);
     LIST_APPEND(&ispline, p);
     if (Verbose > 1)
@@ -1123,6 +1261,7 @@ static bool swap_ends_p(edge_t *e) {
 
 /* orthoEdges:
  * For edges without position information, construct an orthogonal routing.
+ * Edges that are not loops end at their ports, if they have any.
  * If useLbls is true, use edge label info when available to guide routing,
  * and set label pos for those edges for which this info is not available.
  *
@@ -1229,8 +1368,8 @@ int orthoEdges(Agraph_t *g, bool useLbls) {
     if (start == dest)
       addLoop(sg, start, dn, sn);
     else {
-      addNodeEdges(sg, dest, dn);
-      addNodeEdges(sg, start, sn);
+      addNodeEdges(sg, dest, dn, &ED_head_port(e), headPoint(e));
+      addNodeEdges(sg, start, sn, &ED_tail_port(e), tailPoint(e));
     }
     if (shortPath(pq, sg, dn, sn)) {
       PQfree(pq);
