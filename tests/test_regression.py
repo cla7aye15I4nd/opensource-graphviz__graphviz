@@ -8353,6 +8353,46 @@ def test_2880():
             raise
 
 
+@pytest.mark.parametrize(
+    "source,order",
+    (
+        ("digraph { {rank=same; a; b} b -> a; }", ("b", "a")),
+        (
+            "digraph { {rank=same; c; b; a} a -> b -> c [style=invis]; }",
+            ("a", "b", "c"),
+        ),
+        ("digraph { subgraph cluster_x { {rank=same; a; b} b -> a; } }", ("b", "a")),
+        ("digraph { rankdir=LR; {rank=same; a; b} b -> a; }", ("b", "a")),
+        # the first example from #2531
+        (
+            "digraph { {rank=same; A4; B4} A2 -> A4; B4:e -> A4:w [dir=back]; }",
+            ("B4", "A4"),
+        ),
+    ),
+)
+@pytest.mark.xfail(strict=True)  # FIXME
+def test_2885(source: str, order: tuple[str, ...]):
+    """
+    edges between nodes of one rank should be aimed left to right, or top to
+    bottom with `rankdir=LR`
+    https://gitlab.com/graphviz/graphviz/-/issues/2885
+    """
+
+    output = run("dot", "-Tplain", input=source)
+
+    # position of each node along its rank; `-Tplain` measures y upwards, so top
+    # to bottom is decreasing y
+    position: dict[str, float] = {}
+    for line in output.splitlines():
+        fields = line.split()
+        if fields[0] == "node":
+            x, y = float(fields[2]), float(fields[3])
+            position[fields[1]] = -y if "rankdir=LR" in source else x
+
+    actual = tuple(sorted(order, key=lambda n: position[n]))
+    assert actual == order, f"nodes are out of order in:\n{output}"
+
+
 @pytest.mark.skipif(which("neato") is None, reason="neato not available")
 @pytest.mark.parametrize(
     "source,nodes",
