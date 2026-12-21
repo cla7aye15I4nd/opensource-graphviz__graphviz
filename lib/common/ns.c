@@ -935,8 +935,6 @@ static void TB_balance(network_simplex_ctx_t *ctx) {
       outweight += ED_weight(e);
       high = MIN(high, ND_rank(aghead(e)) - ED_minlen(e));
     }
-    if (low < 0)
-      low = 0; /* vnodes can have ranks < 0 */
     if (adj) {
       if (inweight == outweight)
         ND_rank(n) = adj == 1 ? low : high;
