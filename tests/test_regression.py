@@ -5110,20 +5110,8 @@ def test_2470():
         "2471_2.dot",
         "2471_3.dot",
         "2471_4.dot",
-        pytest.param(
-            "2471_5.dot",
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2471",
-            ),
-        ),
-        pytest.param(
-            "2471_6.dot",
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="https://gitlab.com/graphviz/graphviz/-/issues/2471",
-            ),
-        ),
+        "2471_5.dot",
+        "2471_6.dot",
     ),
 )
 def test_2471(testcase: str):
@@ -5141,9 +5129,6 @@ def test_2471(testcase: str):
     dot("png", input)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2471"
-)
 def test_concentrate_cluster_extent():
     """
     `concentrate=true` should cope with an edge within a cluster being merged with

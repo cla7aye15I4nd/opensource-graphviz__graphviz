@@ -16,6 +16,7 @@
 
 #include <dotgen/dot.h>
 #include <stdbool.h>
+#include <util/gv_math.h>
 
 #define UP 0
 #define DOWN 1
@@ -70,11 +71,38 @@ static bool bothupcandidates(node_t *u, node_t *v) {
   return false;
 }
 
+/// update the clusters of `g` for merging nodes on rank `r`
+///
+/// A cluster containing any of the merged nodes contains the resulting node.
+///
+/// @param g Graph whose clusters to update
+/// @param r Rank being merged
+/// @param lpos Position of the node being merged into
+/// @param rpos Position of the last node being merged
+static void shrink_clusters(graph_t *g, int r, int lpos, int rpos) {
+  for (int c = 1; c <= GD_n_cluster(g); c++) {
+    graph_t *const clust = GD_clust(g)[c];
+    if (r < GD_minrank(clust) || r > GD_maxrank(clust))
+      continue;
+    rank_t *const rk = &GD_rank(clust)[r];
+    if (rk->n > 0) {
+      const int first = ND_order(rk->v[0]);
+      const int last = first + rk->n - 1;
+      const int new_first = first - imax(0, imin(first, rpos) - lpos);
+      const int new_last = last - imax(0, imin(last, rpos) - lpos);
+      rk->v = GD_rank(dot_root(g))[r].v + new_first;
+      rk->n = new_last - new_first + 1;
+    }
+    shrink_clusters(clust, r, lpos, rpos);
+  }
+}
+
 static void mergevirtual(graph_t *g, int r, int lpos, int rpos, int dir) {
   int k;
   node_t *left;
   edge_t *e, *f, *e0;
 
+  shrink_clusters(g, r, lpos, rpos);
   left = GD_rank(g)[r].v[lpos];
   /* merge all right nodes into the leftmost one */
   for (int i = lpos + 1; i <= rpos; i++) {
@@ -121,82 +149,12 @@ static void mergevirtual(graph_t *g, int r, int lpos, int rpos, int dir) {
   GD_rank(g)[r].v[k] = NULL;
 }
 
-static void infuse(graph_t *g, node_t *n) {
-  node_t *lead;
-
-  lead = GD_rankleader(g)[ND_rank(n)];
-  if (lead == NULL || ND_order(lead) > ND_order(n))
-    GD_rankleader(g)[ND_rank(n)] = n;
-}
-
-static int rebuild_vlists(graph_t *g) {
-  int c, i, r, maxi;
-  node_t *n, *lead;
-  edge_t *rep;
-
-  for (r = GD_minrank(g); r <= GD_maxrank(g); r++)
-    GD_rankleader(g)[r] = NULL;
-  dot_scan_ranks(g);
-  for (n = agfstnode(g); n; n = agnxtnode(g, n)) {
-    infuse(g, n);
-    for (edge_t *e = agfstout(g, n); e; e = agnxtout(g, e)) {
-      for (rep = e; ED_to_virt(rep); rep = ED_to_virt(rep))
-        ;
-      while (rep != NULL && ND_rank(aghead(rep)) < ND_rank(aghead(e))) {
-        infuse(g, aghead(rep));
-        rep = ND_out(aghead(rep)).list[0];
-      }
-    }
-  }
-
-  for (r = GD_minrank(g); r <= GD_maxrank(g); r++) {
-    lead = GD_rankleader(g)[r];
-    if (lead == NULL) {
-      agerrorf("rebuild_vlists: lead is null for rank %d\n", r);
-      return -1;
-    } else if (GD_rank(dot_root(g))[r].v[ND_order(lead)] != lead) {
-      agerrorf("rebuild_vlists: rank lead %s not in order %d of rank %d\n",
-               agnameof(lead), ND_order(lead), r);
-      return -1;
-    }
-    GD_rank(g)[r].v = GD_rank(dot_root(g))[r].v + ND_order(GD_rankleader(g)[r]);
-    maxi = -1;
-    for (i = 0; i < GD_rank(g)[r].n; i++) {
-      if ((n = GD_rank(g)[r].v[i]) == NULL)
-        break;
-      if (ND_node_type(n) == NORMAL) {
-        if (agcontains(g, n))
-          maxi = i;
-        else
-          break;
-      } else {
-        edge_t *e;
-        for (e = ND_in(n).list[0]; e && ED_to_orig(e); e = ED_to_orig(e))
-          ;
-        if (e && agcontains(g, agtail(e)) && agcontains(g, aghead(e)))
-          maxi = i;
-      }
-    }
-    if (maxi == -1)
-      agwarningf("degenerate concentrated rank %s,%d\n", agnameof(g), r);
-    GD_rank(g)[r].n = maxi + 1;
-  }
-
-  for (c = 1; c <= GD_n_cluster(g); c++) {
-    int ret = rebuild_vlists(GD_clust(g)[c]);
-    if (ret != 0) {
-      return ret;
-    }
-  }
-  return 0;
-}
-
-int dot_concentrate(graph_t *g) {
-  int c, r, leftpos, rightpos;
+void dot_concentrate(graph_t *g) {
+  int r, leftpos, rightpos;
   node_t *left, *right;
 
   if (GD_maxrank(g) - GD_minrank(g) <= 1)
-    return 0;
+    return;
   /* this is the downward looking pass. r is a candidate rank. */
   for (r = 1; GD_rank(g)[r + 1].n; r++) {
     for (leftpos = 0; leftpos < GD_rank(g)[r].n; leftpos++) {
@@ -228,11 +186,5 @@ int dot_concentrate(graph_t *g) {
     }
     r--;
   }
-  for (c = 1; c <= GD_n_cluster(g); c++) {
-    if (rebuild_vlists(GD_clust(g)[c]) != 0) {
-      agerr(AGPREV, "concentrate=true may not work correctly.\n");
-      return -1;
-    }
-  }
-  return 0;
+  rec_save_vlists(g);
 }

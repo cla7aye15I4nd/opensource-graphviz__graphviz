@@ -534,8 +534,11 @@ int flat_edges(graph_t *g) {
     }
   }
   if (reset) {
+    // This only exchanges labels with each other, so the extents of clusters,
+    // which `make_vn_slot` has kept up to date, still hold. Do not recompute
+    // them with `rec_reset_vlists`. It does not recognize the nodes that
+    // `dot_concentrate` merged as belonging to a cluster.
     checkLabelOrder(g);
-    rec_reset_vlists(g);
   }
   return reset;
 }

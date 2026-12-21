@@ -117,6 +117,11 @@ and this project adheres to
 - Labels of edges between nodes on the same rank are no longer placed on the
   wrong side of a cluster in dot. This could lead to “trouble in init_rank”
   errors, followed by failures to route edges. #1213, #2471, #2796
+- `concentrate=true` no longer miscalculates the extent of clusters in dot, when
+  an edge within a cluster is merged with one leaving it or points against the
+  rank direction. This could lead to “rebuild_vlists: lead is null” or “trouble
+  in init_rank” errors and no output. Some graphs that did not fail are now laid
+  out differently. #2471
 
 ## [16.1.3] – 2026-12-06
 

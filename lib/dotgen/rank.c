@@ -264,7 +264,7 @@ static void node_induce(graph_t *par, graph_t *g) {
   }
 }
 
-void dot_scan_ranks(graph_t *g) {
+static void dot_scan_ranks(graph_t *g) {
   node_t *n, *leader = NULL;
   GD_minrank(g) = INT_MAX;
   GD_maxrank(g) = -1;
