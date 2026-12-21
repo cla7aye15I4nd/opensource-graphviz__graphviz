@@ -1210,7 +1210,7 @@ static void attachOrthoEdges(maze *mp, size_t n_edges, route *route_list,
     // get from one to the other
     if (rte.n == 1) {
       const double last = endTrack(seg, mp, head_port, q1);
-      if (last != first) {
+      if (!is_exactly_equal(last, first)) {
         setAlong(&p, seg, jogAt(seg, mp, CELL(agtail(e)), CELL(aghead(e))));
         appendCorner(&ispline, p);
         setAcross(&p, seg, last);
