@@ -1317,14 +1317,8 @@ def test_1328():
     input = Path(__file__).parent / "1328.dot"
     assert input.exists(), "unexpectedly missing test case"
 
-    proc = subprocess.run(
-        ["dot", "-Tsvg", "-o", os.devnull, input],
-        stderr=subprocess.PIPE,
-        check=False,
-        text=True,
-    )
-
-    assert proc.returncode == 0, "multiple rank constraints caused a failure"
+    # processing this graph should not crash
+    dot("svg", input)
 
 
 def test_1332():
