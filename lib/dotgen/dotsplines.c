@@ -1437,6 +1437,44 @@ static void make_flat_labeled_edge(graph_t *g, const spline_info_t sp, path *P,
     free(ps);
 }
 
+/// keep the boxes at the two ends of flat edges apart
+///
+/// The path of each edge goes up (or down) from the left node, across, and back
+/// to the right node. The boxes at the two nodes are widened towards each
+/// other, by up to `cnt * stepx` each. If they met, the outline of the path
+/// would cross itself.
+///
+/// @param stepx Preferred distance to widen the boxes by for each edge
+/// @param cnt Number of edges
+/// @param P Path with the end points of the edges
+/// @param tend Boxes at the left node, shrunk if they overlap those of `hend`
+/// @param hend Boxes at the right node, shrunk if they overlap those of `tend`
+/// @return `stepx`, or a smaller distance that leaves some space between the
+///   widest boxes
+static double separate_ends(double stepx, unsigned cnt, const path *P,
+                            pathend_t *tend, pathend_t *hend) {
+  const double left = tend->boxes[tend->boxn - 1].UR.x;
+  const double right = hend->boxes[hend->boxn - 1].LL.x;
+  double gap = right - left;
+
+  // The boxes can overlap even before widening them, if `nodesep` is small.
+  // Then split the space, but keep each end point in its own box.
+  const double space = P->end.p.x - P->start.p.x;
+  if (gap <= 0 && space > 0) {
+    gap = fmin(1, space / 2);
+    const double middle =
+        fmax(P->start.p.x + gap, fmin(P->end.p.x - gap, (left + right) / 2));
+    for (int i = 0; i < tend->boxn; ++i)
+      tend->boxes[i].UR.x = fmin(tend->boxes[i].UR.x, middle - gap / 2);
+    for (int i = 0; i < hend->boxn; ++i)
+      hend->boxes[i].LL.x = fmax(hend->boxes[i].LL.x, middle + gap / 2);
+  }
+
+  if (gap > 0 && 2 * cnt * stepx >= gap)
+    return gap / (2 * cnt + 1);
+  return stepx;
+}
+
 static void make_flat_bottom_edges(graph_t *g, const spline_info_t sp, path *P,
                                    edge_t **edges, unsigned cnt, edge_t *e,
                                    bool use_splines) {
@@ -1461,6 +1499,7 @@ static void make_flat_bottom_edges(graph_t *g, const spline_info_t sp, path *P,
 
   makeBottomFlatEnd(g, sp, P, tn, e, &tend, true);
   makeBottomFlatEnd(g, sp, P, hn, e, &hend, false);
+  stepx = separate_ends(stepx, cnt, P, &tend, &hend);
 
   for (unsigned i = 0; i < cnt; i++) {
     boxf b;
@@ -1595,6 +1634,7 @@ static int make_flat_edge(graph_t *g, const spline_info_t sp, path *P,
 
   makeFlatEnd(g, sp, P, tn, e, &tend, true);
   makeFlatEnd(g, sp, P, hn, e, &hend, false);
+  stepx = separate_ends(stepx, cnt, P, &tend, &hend);
 
   for (unsigned i = 0; i < cnt; i++) {
     boxf b;

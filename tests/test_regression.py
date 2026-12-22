@@ -1472,9 +1472,6 @@ def test_1425_1():
     assert re.search(r"\btable tip\b", svg) is not None, "tooltip not propagated to SVG"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1435"
-)
 def test_1435():
     """
     triangulation paths should be findable on this graph
@@ -1494,9 +1491,6 @@ def test_1435():
 @pytest.mark.parametrize("nodesep", (0, 0.1, 0.25))
 @pytest.mark.parametrize("count", (1, 3))
 @pytest.mark.parametrize("ports", (("", ""), (":s", ":s")))
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2907"
-)
 def test_2907(ports: tuple[str, str], count: int, nodesep: float):
     """
     edges between nodes of the same rank should not be lost if there is little
@@ -1525,9 +1519,6 @@ def test_2907(ports: tuple[str, str], count: int, nodesep: float):
     ], "drawn edges differ from those in the graph"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2907"
-)
 def test_2907_1():
     """
     an edge between nodes of the same rank should go around the nodes between them
