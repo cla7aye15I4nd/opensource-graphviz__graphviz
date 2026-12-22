@@ -197,23 +197,12 @@ void agpushdisc(Agraph_t *g, Agcbdisc_t *cbd, void *state) {
   g->clos->cb = stack_ent;
 }
 
-int agpopdisc(Agraph_t *g, Agcbdisc_t *cbd) {
-  Agcbstack_t *stack_ent;
-
-  stack_ent = g->clos->cb;
+int agpopdisc(Agraph_t *g) {
+  Agcbstack_t *const stack_ent = g->clos->cb;
   if (stack_ent) {
-    if (stack_ent->f == cbd)
-      g->clos->cb = stack_ent->prev;
-    else {
-      while (stack_ent && stack_ent->prev->f != cbd)
-        stack_ent = stack_ent->prev;
-      if (stack_ent && stack_ent->prev)
-        stack_ent->prev = stack_ent->prev->prev;
-    }
-    if (stack_ent) {
-      free(stack_ent);
-      return SUCCESS;
-    }
+    g->clos->cb = stack_ent->prev;
+    free(stack_ent);
+    return SUCCESS;
   }
   return FAILURE;
 }

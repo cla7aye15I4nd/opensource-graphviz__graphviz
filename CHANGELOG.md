@@ -18,6 +18,8 @@ and this project adheres to
 - **Breaking**: The `agidedge` function has been removed.
 - **Breaking**: Graphviz headers no longer define `M_PI`. If you need this
   constant, get it from your platform’s math.h.
+- **Breaking**: The `agpopdisc` no longer takes a discipline parameter. It now
+  unconditionally pops the last pushed discipline. #2893
 
 ### Fixed
 
