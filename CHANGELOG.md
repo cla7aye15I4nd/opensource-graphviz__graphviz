@@ -99,6 +99,9 @@ and this project adheres to
   drops an edge when a labeled edge joins two nodes of a rank that already have
   an edge going the other way, and another node sits between them, as in
   `{rank=same; a; c; b} a -> b; a -> c; b -> a [label=y]`. #2368
+- dot no longer crashes, or draws an edge through nodes of the rank above it, when
+  a graph with edge labels has an edge between two nodes of its second rank, as
+  can happen with `rank=sink` or `pack`. #2757, #2900
 
 ## [16.1.3] – 2026-12-06
 

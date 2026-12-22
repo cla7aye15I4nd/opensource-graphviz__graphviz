@@ -8655,10 +8655,6 @@ def test_2901(source: str, edges: list[tuple[str, str]]):
         ),
     ),
 )
-@pytest.mark.xfail(
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2900",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2900(source: str, above: str, tail: str, head: str):
     """
     an edge along rank 1 of a graph with edge labels should not cause an
@@ -8687,10 +8683,6 @@ def test_2900(source: str, above: str, tail: str, head: str):
 
 
 @pytest.mark.parametrize("testcase", ("2757.dot", "2900.dot"))
-@pytest.mark.xfail(
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2900",
-    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
-)
 def test_2900_1(testcase: str):
     """
     these graphs should not crash for the reason described in `test_2900`
@@ -8706,9 +8698,6 @@ def test_2900_1(testcase: str):
     dot("svg", input)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2900"
-)
 def test_2900_2():
     """
     edges along rank 1 should stay below the nodes of rank 0, even if there is a

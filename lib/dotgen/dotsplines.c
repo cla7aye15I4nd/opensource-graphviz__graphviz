@@ -1578,7 +1578,10 @@ static int make_flat_edge(graph_t *g, const spline_info_t sp, path *P,
   const int r = ND_rank(tn);
   if (r > 0) {
     rank_t *prevr;
-    if (GD_has_labels(g->root) & EDGE_LABEL)
+    // With edge labels, the rank above is usually only for labels, so use the
+    // one above that. Rank 0 is always for nodes though. Do not go above it, as
+    // there is no rank -1, or it is only for labels and can be empty.
+    if ((GD_has_labels(g->root) & EDGE_LABEL) && r > 1)
       prevr = GD_rank(g) + (r - 2);
     else
       prevr = GD_rank(g) + (r - 1);
