@@ -102,6 +102,9 @@ and this project adheres to
 - dot no longer crashes, or draws an edge through nodes of the rank above it, when
   a graph with edge labels has an edge between two nodes of its second rank, as
   can happen with `rank=sink` or `pack`. #2757, #2900
+- gvpr no longer reads freed memory when a program deletes the graph `$O` refers
+  to, or a graph that contains it. `$O` is now unset when this happens, and goes
+  back to its default of `$T` if the program then traverses the input graph.
 
 ## [16.1.3] – 2026-12-06
 

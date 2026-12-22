@@ -1161,7 +1161,7 @@ static Extype_t getval(Expr_t *pgm, Exnode_t *node, Exid_t *sym, Exref_t *ref,
         error(ERROR_WARNING, "cannot delete target graph $T");
         v.integer = 1;
       } else if (objp == state->curobj) {
-        if (!(v.integer = deleteObj(gp, objp)))
+        if (!(v.integer = deleteObj(state, gp, objp)))
           state->curobj = NULL;
       } else {
         // Drop this from the list of managed open graphs. If it was not open,
@@ -1169,7 +1169,7 @@ static Extype_t getval(Expr_t *pgm, Exnode_t *node, Exid_t *sym, Exref_t *ref,
         if (AGTYPE(objp) == AGRAPH) {
           LIST_REMOVE(&state->open_graphs, (Agraph_t *)objp);
         }
-        v.integer = deleteObj(gp, objp);
+        v.integer = deleteObj(state, gp, objp);
       }
       break;
     case F_lock:
@@ -1179,7 +1179,7 @@ static Extype_t getval(Expr_t *pgm, Exnode_t *node, Exid_t *sym, Exref_t *ref,
         v.integer = -1;
       } else {
         const int op = args[1].integer > 0 ? 1 : args[1].integer < 0 ? -1 : 0;
-        v.integer = lockGraph(gp, op);
+        v.integer = lockGraph(state, gp, op);
       }
       break;
     case F_nnodes:

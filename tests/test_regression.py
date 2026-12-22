@@ -9517,7 +9517,6 @@ def test_lock_graph():
     assert output == "0\n1\n", "locking a graph using a large integer did not work"
 
 
-@pytest.mark.xfail(strict=True, reason="`$O` is left pointing at a closed graph")
 @pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
 @pytest.mark.parametrize(
     "statements",
@@ -9545,7 +9544,6 @@ def test_gvpr_delete_outgraph(statements: str):
     assert output == "1\n", "`$O` still set after its graph was closed"
 
 
-@pytest.mark.xfail(strict=True, reason="`$O` is left pointing at a closed graph")
 @pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
 def test_gvpr_delete_outgraph_traverse():
     """
