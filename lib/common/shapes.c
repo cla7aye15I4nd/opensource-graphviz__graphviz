@@ -16,6 +16,7 @@
 #include <assert.h>
 #include <common/render.h>
 #include <common/htmltable.h>
+#include <common/utils.h>
 #include <float.h>
 #include <limits.h>
 #include <math.h>
@@ -472,7 +473,6 @@ static char **checkStyle(node_t *n, graphviz_polygon_style_t *flagp) {
     style = late_nnstring(n, N_style, "");
     if (style[0]) {
 	char **pp;
-	char **qp;
 	char *p;
 	pp = pstyle = parse_style(style);
 	while ((p = *pp)) {
@@ -481,43 +481,23 @@ static char **checkStyle(node_t *n, graphviz_polygon_style_t *flagp) {
 		pp++;
 	    } else if (streq(p, "rounded")) {
 		istyle.rounded = true;
-		qp = pp;	/* remove rounded from list passed to renderer */
-		do {
-		    qp++;
-		    *(qp - 1) = *qp;
-		} while (*qp);
+		style_pop_front(pp); // remove rounded from list passed to renderer
 	    } else if (streq(p, "diagonals")) {
 		istyle.diagonals = true;
-		qp = pp;	/* remove diagonals from list passed to renderer */
-		do {
-		    qp++;
-		    *(qp - 1) = *qp;
-		} while (*qp);
+		style_pop_front(pp); // remove diagonals from list passed to renderer
 	    } else if (streq(p, "invis")) {
 		istyle.invisible = true;
 		pp++;
 	    } else if (streq(p, "radial")) {
 		istyle.radial = true;
 		istyle.filled = true;
-		qp = pp;	/* remove radial from list passed to renderer */
-		do {
-		    qp++;
-		    *(qp - 1) = *qp;
-		} while (*qp);
+		style_pop_front(pp); // remove radial from list passed to renderer
 	    } else if (streq(p, "striped") && isBox(n)) {
 		istyle.striped = true;
-		qp = pp;	/* remove striped from list passed to renderer */
-		do {
-		    qp++;
-		    *(qp - 1) = *qp;
-		} while (*qp);
+		style_pop_front(pp); // remove striped from list passed to renderer
 	    } else if (streq(p, "wedged") && isEllipse(n)) {
 		istyle.wedged = true;
-		qp = pp;	/* remove wedged from list passed to renderer */
-		do {
-		    qp++;
-		    *(qp - 1) = *qp;
-		} while (*qp);
+		style_pop_front(pp); // remove wedged from list passed to renderer
 	    } else
 		pp++;
 	}

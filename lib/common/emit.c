@@ -21,6 +21,7 @@
 #include <common/geomprocs.h>
 #include <common/htmltable.h>
 #include <common/render.h>
+#include <common/utils.h>
 #include <float.h>
 #include <gvc/gvc.h>
 #include <limits.h>
@@ -359,35 +360,22 @@ static char **checkClusterStyle(graph_t *sg, graphviz_polygon_style_t *flagp) {
 
   if ((style = agget(sg, "style")) != 0 && style[0]) {
     char **pp;
-    char **qp;
     char *p;
     pp = pstyle = parse_style(style);
     while ((p = *pp)) {
-      if (strcmp(p, "filled") == 0) {
+      if (streq(p, "filled")) {
         istyle.filled = true;
         pp++;
-      } else if (strcmp(p, "radial") == 0) {
+      } else if (streq(p, "radial")) {
         istyle.filled = true;
         istyle.radial = true;
-        qp = pp; /* remove rounded from list passed to renderer */
-        do {
-          qp++;
-          *(qp - 1) = *qp;
-        } while (*qp);
-      } else if (strcmp(p, "striped") == 0) {
+        style_pop_front(pp); // remove rounded from list passed to renderer
+      } else if (streq(p, "striped")) {
         istyle.striped = true;
-        qp = pp; /* remove rounded from list passed to renderer */
-        do {
-          qp++;
-          *(qp - 1) = *qp;
-        } while (*qp);
-      } else if (strcmp(p, "rounded") == 0) {
+        style_pop_front(pp); // remove rounded from list passed to renderer
+      } else if (streq(p, "rounded")) {
         istyle.rounded = true;
-        qp = pp; /* remove rounded from list passed to renderer */
-        do {
-          qp++;
-          *(qp - 1) = *qp;
-        } while (*qp);
+        style_pop_front(pp); // remove rounded from list passed to renderer
       } else
         pp++;
     }

@@ -14,6 +14,7 @@
 
 #include "config.h"
 
+#include <assert.h>
 #include <common/geom.h>
 #include <common/types.h>
 #include <common/usershape.h>
@@ -136,6 +137,19 @@ UTILS_API double elapsed_sec(void);
 /* from psusershape.c */
 UTILS_API void cat_libfile(GVJ_t *job, const char **arglib,
                            const char **stdlib);
+
+/// remove the first style in a NULL-terminated list of styles
+///
+/// E.g. {"foo", "bar", NULL} → {"bar", NULL}
+///
+/// @param style List of styles to manipulate
+static inline void style_pop_front(char **style) {
+  assert(style != NULL);
+
+  for (size_t i = 0; style[i] != NULL; ++i) {
+    style[i] = style[i + 1];
+  }
+}
 
 #undef UTILS_API
 
