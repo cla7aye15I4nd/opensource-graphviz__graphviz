@@ -111,6 +111,9 @@ and this project adheres to
   back to its default of `$T` if the program then traverses the input graph.
 - `neato -n3` no longer leaves a gap between the arrowheads of an edge and its
   nodes. #2845
+- gvpr no longer reads freed memory when a program tries to delete `$NG`, the
+  next graph to be processed. It now refuses with a warning, as it does for `$G`
+  and `$T`.
 
 ## [16.1.3] – 2026-12-06
 

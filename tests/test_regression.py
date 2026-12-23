@@ -9705,9 +9705,6 @@ def test_edgepaint_error_message():
     ), "edgepaint does not know its own name"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="gvpr deletes the next graph, then reads freed memory"
-)
 @pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
 @pytest.mark.parametrize(
     "statements",
