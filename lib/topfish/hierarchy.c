@@ -132,10 +132,10 @@ static double ddist(ex_vtx_data * geom_graph, int v, int u)
     return hypot(x_v - x_u, y_v - y_u);
 }
 
-static int 
+static size_t
 maxmatch(v_data * graph,	/* array of vtx data for graph */
 	ex_vtx_data * geom_graph,	/* array of vtx data for graph */
-	int nvtxs,	/* number of vertices in graph */
+	size_t nvtxs,	/* number of vertices in graph */
 	int *mflag,	/* flag indicating vtx selected or not */
 	bool dist2_limit
     )
@@ -153,8 +153,8 @@ maxmatch(v_data * graph,	/* array of vtx data for graph */
     int *iptr, *jptr;		/* loops through integer arrays */
     int vtx;			/* vertex to process next */
     int neighbor;		/* neighbor of a vertex */
-    int nmerged = 0;		/* number of edges in matching */
-    int i, j;			/* loop counters */
+    size_t nmerged = 0;		/* number of edges in matching */
+    int j;			/* loop counter */
     float max_norm_edge_weight;
     double inv_size;
     double *matchability = gv_calloc(nvtxs, sizeof(double));
@@ -168,15 +168,15 @@ maxmatch(v_data * graph,	/* array of vtx data for graph */
     double avg_edge_len = 0, avg_deg_2 = 0;
     int nedges = 0;
 
-    for (i = 0; i < nvtxs; i++) {
+    for (size_t i = 0; i < nvtxs; i++) {
 	avg_deg_2 += graph[i].nedges;
 	for (j = 1; j < graph[i].nedges; j++) {
-	    avg_edge_len += ddist(geom_graph, i, graph[i].edges[j]);
+	    avg_edge_len += ddist(geom_graph, (int)i, graph[i].edges[j]);
 	    nedges++;
 	}
     }
     avg_edge_len /= nedges;
-    avg_deg_2 /= nvtxs;
+    avg_deg_2 /= (double)nvtxs;
     avg_deg_2 *= avg_deg_2;
 
     // the normalized edge weight of edge <v,u> is defined as:
@@ -184,7 +184,7 @@ maxmatch(v_data * graph,	/* array of vtx data for graph */
     // Now we compute the maximal normalized weight
     if (graph[0].ewgts != NULL) {
 	max_norm_edge_weight = -1;
-	for (i = 0; i < nvtxs; i++) {
+	for (size_t i = 0; i < nvtxs; i++) {
 	    inv_size = sqrt(1.0 / geom_graph[i].size);
 	    for (j = 1; j < graph[i].nedges; j++) {
 		if (graph[i].ewgts[j] * inv_size /
@@ -204,8 +204,8 @@ maxmatch(v_data * graph,	/* array of vtx data for graph */
     /* Now determine the order of the vertices. */
     iptr = order = gv_calloc(nvtxs, sizeof(int));
     jptr = mflag;
-    for (i = 0; i < nvtxs; i++) {
-	*(iptr++) = i;
+    for (size_t i = 0; i < nvtxs; i++) {
+	*(iptr++) = (int)i;
 	*(jptr++) = -1;
     }
 
@@ -214,7 +214,7 @@ maxmatch(v_data * graph,	/* array of vtx data for graph */
 #ifdef DEBUG
     srand(0);
 #endif
-    for (i = 0; i < nvtxs; i++) {
+    for (size_t i = 0; i < nvtxs; i++) {
 	vtx = order[i];
 	matchability[vtx] = graph[vtx].nedges;	// we less want to match high degree nodes
 	matchability[vtx] += geom_graph[vtx].size;	// we less want to match large sized nodes
@@ -232,15 +232,15 @@ maxmatch(v_data * graph,	/* array of vtx data for graph */
     free(matchability);
 
     // Start determining the matched pairs
-    for (i = 0; i < nvtxs; i++) {
+    for (size_t i = 0; i < nvtxs; i++) {
 	vtx_vec[i] = 0;
     }
-    for (i = 0; i < nvtxs; i++) {
+    for (size_t i = 0; i < nvtxs; i++) {
 	weighted_vtx_vec[i] = 0;
     }
 
     // relative weights of the different criteria
-    for (i = 0; i < nvtxs; i++) {
+    for (size_t i = 0; i < nvtxs; i++) {
 	vtx = order[i];
 	if (mflag[vtx] >= 0) {	/*  already matched. */
 	    continue;
@@ -313,24 +313,24 @@ maxmatch(v_data * graph,	/* array of vtx data for graph */
 
 /* Construct mapping from original graph nodes to coarsened graph nodes */
 static void makev2cv(int *mflag, /* flag indicating vtx selected or not */
-		     int nvtxs,	/* number of vtxs in original graph */
+		     size_t nvtxs,	/* number of vtxs in original graph */
 		     int *v2cv,	/* mapping from vtxs to coarsened vtxs */
 		     int *cv2v	/* mapping from coarsened vtxs to vtxs */
     )
 {
-    int i, j;			/* loop counters */
+    int j;			/* loop counter */
 
     j = 0;
-    for (i = 0; i < nvtxs; i++) {
+    for (size_t i = 0; i < nvtxs; i++) {
 	if (mflag[i] < 0) {	// unmatched node
 	    v2cv[i] = j;
-	    cv2v[2 * j] = i;
+	    cv2v[2 * j] = (int)i;
 	    cv2v[2 * j + 1] = -1;
 	    j++;
-	} else if (mflag[i] > i) {	// matched node
+	} else if (mflag[i] > (int)i) {	// matched node
 	    v2cv[i] = j;
 	    v2cv[mflag[i]] = j;
-	    cv2v[2 * j] = i;
+	    cv2v[2 * j] = (int)i;
 	    cv2v[2 * j + 1] = mflag[i];
 	    j++;
 	}
@@ -340,14 +340,14 @@ static void makev2cv(int *mflag, /* flag indicating vtx selected or not */
 static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 			     int nedges,	/* number of edges in graph */
 			     v_data ** cgp,	/* coarsened version of graph */
-			     int cnvtxs,	/* number of vtxs in coarsened graph */
+			     size_t cnvtxs,	/* number of vtxs in coarsened graph */
 			     int *v2cv,	/* mapping from vtxs to coarsened vtxs */
 			     int *cv2v	/* mapping from coarsened vtxs to vtxs */
     )
 // This function takes the information about matched pairs
 // and use it to contract these pairs and build a coarse graph
 {
-    int j, cv, v, neighbor, cv_nedges;
+    int j, v, neighbor, cv_nedges;
     int cnedges = 0;		/* number of edges in coarsened graph */
     v_data *cgraph;		/* coarsened version of graph */
     int *index = gv_calloc(cnvtxs, sizeof(int));
@@ -364,7 +364,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 
     if (graph[0].ewgts != NULL) {
 	// use edge weights
-	for (cv = 0; cv < cnvtxs; cv++) {
+	for (size_t cv = 0; cv < cnvtxs; cv++) {
 
 	    intra_weight = 0;
 
@@ -375,7 +375,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 	    v = cv2v[2 * cv];
 	    for (j = 1; j < graph[v].nedges; j++) {
 		neighbor = v2cv[graph[v].edges[j]];
-		if (neighbor == cv) {
+		if (neighbor == (int)cv) {
 		    intra_weight = 2 * graph[v].ewgts[j];	// count both directions of the intra-edge
 		    continue;
 		}
@@ -394,7 +394,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 	    if ((v = cv2v[2 * cv + 1]) != -1) {
 		for (j = 1; j < graph[v].nedges; j++) {
 		    neighbor = v2cv[graph[v].edges[j]];
-		    if (neighbor == cv)
+		    if (neighbor == (int)cv)
 			continue;
 		    if (index[neighbor] == 0) {	// new neighbor
 			index[neighbor] = cv_nedges;
@@ -409,7 +409,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 		cgraph[cv].ewgts[0] += graph[v].ewgts[0] + intra_weight;
 	    }
 	    cgraph[cv].nedges = cv_nedges;
-	    cgraph[cv].edges[0] = cv;
+	    cgraph[cv].edges[0] = (int)cv;
 	    edges += cv_nedges;
 	    eweights += cv_nedges;
 	    cnedges += cv_nedges;
@@ -420,7 +420,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
     } else {			// fine graph is unweighted
 	int internal_weight = 0;
 
-	for (cv = 0; cv < cnvtxs; cv++) {
+	for (size_t cv = 0; cv < cnvtxs; cv++) {
 
 	    cgraph[cv].edges = edges;
 	    cgraph[cv].ewgts = eweights;
@@ -429,7 +429,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 	    v = cv2v[2 * cv];
 	    for (j = 1; j < graph[v].nedges; j++) {
 		neighbor = v2cv[graph[v].edges[j]];
-		if (neighbor == cv) {
+		if (neighbor == (int)cv) {
 		    internal_weight = 2;
 		    continue;
 		}
@@ -446,7 +446,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 	    if ((v = cv2v[2 * cv + 1]) != -1) {
 		for (j = 1; j < graph[v].nedges; j++) {
 		    neighbor = v2cv[graph[v].edges[j]];
-		    if (neighbor == cv)
+		    if (neighbor == (int)cv)
 			continue;
 		    if (index[neighbor] == 0) {	// new neighbor
 			index[neighbor] = cv_nedges;
@@ -465,7 +465,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 	    }
 
 	    cgraph[cv].nedges = cv_nedges;
-	    cgraph[cv].edges[0] = cv;
+	    cgraph[cv].edges[0] = (int)cv;
 	    edges += cv_nedges;
 	    eweights += cv_nedges;
 	    cnedges += cv_nedges;
@@ -474,7 +474,7 @@ static int make_coarse_graph(v_data * graph,	/* array of vtx data for graph */
 		index[cgraph[cv].edges[j]] = 0;
 	}
     }
-    cnedges -= cnvtxs;
+    cnedges -= (int)cnvtxs;
     cnedges /= 2;
     free(index);
     *cgp = cgraph;
@@ -486,7 +486,7 @@ make_coarse_ex_graph (
     ex_vtx_data * graph, /* array of vtx data for graph */
     int nedges,	/* number of edges in graph */
     ex_vtx_data ** cgp,	/* coarsened version of graph */
-    int cnvtxs,	/* number of vtxs in coarsened graph */
+    size_t cnvtxs,	/* number of vtxs in coarsened graph */
     int *v2cv,	/* mapping from vtxs to coarsened vtxs */
     int *cv2v	/* mapping from coarsened vtxs to vtxs */
 )
@@ -495,7 +495,7 @@ make_coarse_ex_graph (
 {
     int cnedges;		/* number of edges in coarsened graph */
     ex_vtx_data *cgraph;	/* coarsened version of graph */
-    int j, cv, v, neighbor, cv_nedges;
+    int j, v, neighbor, cv_nedges;
     int *index = gv_calloc(cnvtxs, sizeof(int));
     int *edges;
 
@@ -506,7 +506,7 @@ make_coarse_ex_graph (
     cgraph = gv_calloc(cnvtxs, sizeof(ex_vtx_data));
     edges = gv_calloc(2 * cnedges + cnvtxs, sizeof(int));
 
-    for (cv = 0; cv < cnvtxs; cv++) {
+    for (size_t cv = 0; cv < cnvtxs; cv++) {
 
 	cgraph[cv].edges = edges;
 
@@ -514,7 +514,7 @@ make_coarse_ex_graph (
 	v = cv2v[2 * cv];
 	for (j = 1; j < graph[v].nedges; j++) {
 	    neighbor = v2cv[graph[v].edges[j]];
-	    if (neighbor == cv) {
+	    if (neighbor == (int)cv) {
 		continue;
 	    }
 	    if (index[neighbor] == 0) {	// new neighbor
@@ -529,7 +529,7 @@ make_coarse_ex_graph (
 	if ((v = cv2v[2 * cv + 1]) != -1) {
 	    for (j = 1; j < graph[v].nedges; j++) {
 		neighbor = v2cv[graph[v].edges[j]];
-		if (neighbor == cv)
+		if (neighbor == (int)cv)
 		    continue;
 		if (index[neighbor] == 0) {	// new neighbor
 		    index[neighbor] = cv_nedges;
@@ -549,7 +549,7 @@ make_coarse_ex_graph (
 	    cgraph[cv].size += graph[v].size;
 	}
 	cgraph[cv].nedges = cv_nedges;
-	cgraph[cv].edges[0] = cv;
+	cgraph[cv].edges[0] = (int)cv;
 	edges += cv_nedges;
 
 	for (j = 1; j < cgraph[cv].nedges; j++)
@@ -564,12 +564,12 @@ static void
 coarsen_match (
     v_data * graph,	/* graph to be matched */
     ex_vtx_data* geom_graph, /* another graph (with coords) on the same nodes */
-    int nvtxs,	/* number of vertices in graph */
+    size_t nvtxs,	/* number of vertices in graph */
     int nedges,	/* number of edges in graph */
     int geom_nedges,	/* number of edges in geom_graph */
     v_data ** cgraph,	/* coarsened version of graph */
     ex_vtx_data ** cgeom_graph,	/* coarsened version of geom_graph */
-    int *cnp,	/* number of vtxs in coarsened graph */
+    size_t *cnp,	/* number of vtxs in coarsened graph */
     int *cnedges,	/* number of edges in coarsened graph */
     int *cgeom_nedges,	/* number of edges in coarsened geom_graph */
     int **v2cvp,	/* reference from vertices to coarse vertices */
@@ -584,16 +584,15 @@ coarsen_match (
  */
 {
     int *mflag;			/* flag indicating vtx matched or not */
-    int nmerged;		/* number of edges contracted */
     int *v2cv;			/* reference from vertices to coarse vertices */
     int *cv2v;			/* reference from vertices to coarse vertices */
-    int cnvtxs;
+    size_t cnvtxs;
 
     /* Allocate and initialize space. */
     mflag = gv_calloc(nvtxs, sizeof(int));
 
     /* Find a maximal matching in the graphs */
-    nmerged = maxmatch(graph, geom_graph, nvtxs, mflag, dist2_limit);
+    const size_t nmerged = maxmatch(graph, geom_graph, nvtxs, mflag, dist2_limit);
 
     /* Now construct coarser graph by contracting along matching edges. */
     /* Pairs of values in mflag array indicate matched vertices. */
@@ -612,10 +611,10 @@ coarsen_match (
 			     cnvtxs, v2cv, cv2v);
 }
 
-static v_data *cpGraph(v_data * graph, int n, int nedges)
+static v_data *cpGraph(v_data * graph, size_t n, int nedges)
 {
     float *ewgts = NULL;
-    int i, j;
+    int j;
 
     if (graph == NULL || n == 0) {
 	return NULL;
@@ -626,7 +625,7 @@ static v_data *cpGraph(v_data * graph, int n, int nedges)
 	ewgts = gv_calloc(2 * nedges + n, sizeof(float));
     }
 
-    for (i = 0; i < n; i++) {
+    for (size_t i = 0; i < n; i++) {
 	cpGraph[i] = graph[i];
 	cpGraph[i].edges = edges;
 	cpGraph[i].ewgts = ewgts;
@@ -644,9 +643,9 @@ static v_data *cpGraph(v_data * graph, int n, int nedges)
     return cpGraph;
 }
 
-static ex_vtx_data *cpExGraph(ex_vtx_data * graph, int n, int nedges)
+static ex_vtx_data *cpExGraph(ex_vtx_data * graph, size_t n, int nedges)
 {
-    int i, j;
+    int j;
 
     if (graph == NULL || n == 0) {
 	return NULL;
@@ -654,7 +653,7 @@ static ex_vtx_data *cpExGraph(ex_vtx_data * graph, int n, int nedges)
     ex_vtx_data *cpGraph = gv_calloc(n, sizeof(ex_vtx_data));
     int *edges = gv_calloc(2 * nedges + n, sizeof(int));
 
-    for (i = 0; i < n; i++) {
+    for (size_t i = 0; i < n; i++) {
 	cpGraph[i] = graph[i];
 	cpGraph[i].edges = edges;
 	for (j = 0; j < graph[i].nedges; j++) {
@@ -665,7 +664,7 @@ static ex_vtx_data *cpExGraph(ex_vtx_data * graph, int n, int nedges)
     return cpGraph;
 }
 
-Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
+Hierarchy *create_hierarchy(v_data *graph, size_t nvtxs, int nedges,
                             ex_vtx_data *geom_graph, int ngeom_edges,
                             bool dist2_limit) {
     size_t cur_level;
@@ -737,14 +736,14 @@ set_active_levels(Hierarchy * hierarchy, int *foci_nodes, int num_foci,
     const size_t min_level = 0;
 
     ex_vtx_data *graph = LIST_GET(&hierarchy->geom_graphs, min_level); // finest graph
-    int n = LIST_GET(&hierarchy->nvtxs, min_level);
+    size_t n = LIST_GET(&hierarchy->nvtxs, min_level);
 
     // compute distances from foci nodes
     int *nodes = gv_calloc(n, sizeof(int));
     double *distances = gv_calloc(n, sizeof(double));
-    for (int i = 0; i < n; i++) {
-	nodes[i] = i;
-	distances[i] = dist_from_foci(graph, i, foci_nodes, num_foci);
+    for (size_t i = 0; i < n; i++) {
+	nodes[i] = (int)i;
+	distances[i] = dist_from_foci(graph, (int)i, foci_nodes, num_foci);
     }
 
     // sort nodes according to their distance from foci
@@ -757,9 +756,9 @@ set_active_levels(Hierarchy * hierarchy, int *foci_nodes, int num_foci,
     size_t level = min_level;
     int group_size = parms->num_fine_nodes * num_foci;
     int thresh = group_size;
-    for (int i = 0; i < n; i++) {
+    for (size_t i = 0; i < n; i++) {
 	const int vtx = nodes[i];
-	if (i > thresh && level < hierarchy->nlevels - 1) {
+	if ((int)i > thresh && level < hierarchy->nlevels - 1) {
 	    level++;
 	    group_size = (int) (group_size * parms->coarsening_rate);
 	    thresh += group_size;
@@ -779,7 +778,7 @@ set_active_levels(Hierarchy * hierarchy, int *foci_nodes, int num_foci,
 	graph = LIST_GET(&hierarchy->geom_graphs, level - 1);
 	const int *const cv2v = LIST_GET(&hierarchy->cv2v, level);
 	n = LIST_GET(&hierarchy->nvtxs, level);
-	for (int i = 0; i < n; i++) {
+	for (size_t i = 0; i < n; i++) {
 	    const int v = cv2v[2 * i];
 	    const int u = cv2v[2 * i + 1];
 	    if (u >= 0) {	// cv is decomposed from 2 fine nodes
@@ -810,7 +809,7 @@ set_active_levels(Hierarchy * hierarchy, int *foci_nodes, int num_foci,
 	graph = LIST_GET(&hierarchy->geom_graphs, level - 1);
 	const int *const cv2v = LIST_GET(&hierarchy->cv2v, level);
 	n = LIST_GET(&hierarchy->nvtxs, level);
-	for (int i = 0; i < n; i++) {
+	for (size_t i = 0; i < n; i++) {
 	    if (cgraph[i].active_level < level) {
 		continue;
 	    }
@@ -895,14 +894,14 @@ void
 find_closest_active_node(Hierarchy * hierarchy, double x, double y,
 			 int *closest_fine_node)
 {
-    int i, closest_node;
+    int closest_node;
     const size_t top_level = hierarchy->nlevels - 1;
     double min_dist = 1e20;
 
     size_t closest_node_level;
-    for (i = 0; i < LIST_GET(&hierarchy->nvtxs, top_level); i++) 
+    for (size_t i = 0; i < LIST_GET(&hierarchy->nvtxs, top_level); i++) 
 	{
-		min_dist = findClosestActiveNode(hierarchy, i, top_level, x, y,min_dist, &closest_node, &closest_node_level);
+		min_dist = findClosestActiveNode(hierarchy, (int)i, top_level, x, y,min_dist, &closest_node, &closest_node_level);
     }
     *closest_fine_node =find_leftmost_descendant(hierarchy, closest_node,closest_node_level);
 }
@@ -1073,7 +1072,7 @@ void init_active_level(Hierarchy* hierarchy)
     ex_vtx_data* graph;
     for (size_t i = 0; i < hierarchy->nlevels; i++) {
         graph = LIST_GET(&hierarchy->geom_graphs, i);
-        for (int j = 0; j < LIST_GET(&hierarchy->nvtxs, i); j++) {
+        for (size_t j = 0; j < LIST_GET(&hierarchy->nvtxs, i); j++) {
             graph->active_level = 0;
 	    graph++;
         }
