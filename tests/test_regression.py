@@ -8535,6 +8535,63 @@ def test_2898(source: str, error: Optional[str]):
         assert error in proc.stderr, "dot did not report the overflow"
 
 
+@pytest.mark.parametrize(
+    "source,edges",
+    (
+        (
+            "digraph { concentrate=true; {rank=same; a; b} b -> a:e; a -> b:e; }",
+            [("a", "b"), ("b", "a")],
+        ),
+        (
+            "digraph { concentrate=true; {rank=same; a; b} b -> a:n; a -> b:n; }",
+            [("a", "b"), ("b", "a")],
+        ),
+        (
+            "digraph { concentrate=true; {rank=same; a; b} b:s -> a; a:s -> b; }",
+            [("a", "b"), ("b", "a")],
+        ),
+        (
+            "digraph { rankdir=LR; concentrate=true; {rank=same; a; b} "
+            "b -> a:e; a -> b:e; }",
+            [("a", "b"), ("b", "a")],
+        ),
+        (
+            "graph { concentrate=true; {rank=same; a; b} b -- a:e; a -- b:e; }",
+            [("a", "b"), ("b", "a")],
+        ),
+        (
+            "digraph { concentrate=true; {rank=same; a; b} a:e -> b:e; a:e -> b:e; }",
+            [("a", "b"), ("a", "b")],
+        ),
+        (
+            "digraph { concentrate=true; {rank=same; a; b} "
+            "a -> b:e; a -> b:e; a -> b; }",
+            [("a", "b"), ("a", "b"), ("a", "b")],
+        ),
+    ),
+)
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2901"
+)
+def test_2901(source: str, edges: list[tuple[str, str]]):
+    """
+    `concentrate=true` should not crash dot when two neighbors in a rank are
+    joined by more than one edge using ports
+    https://gitlab.com/graphviz/graphviz/-/issues/2901
+    """
+
+    # process this with dot
+    out = dot("json", source=source)
+    data = json.loads(out)
+
+    # every edge should be drawn
+    name = {o["_gvid"]: o["name"] for o in data["objects"] if "nodes" not in o}
+    drawn = sorted(
+        (name[e["tail"]], name[e["head"]]) for e in data["edges"] if "pos" in e
+    )
+    assert drawn == edges, "an edge was not drawn"
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
