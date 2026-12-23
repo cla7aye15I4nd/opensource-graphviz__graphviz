@@ -7350,19 +7350,11 @@ def test_2760_rankset_after_cluster(source: str, same_rank: tuple[str, str]):
     laid out as if it came first, not crash
     https://gitlab.com/graphviz/graphviz/-/issues/2760
     """
-    proc = subprocess.run(
-        ["dot", "-Tplain"],
-        input=source,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-        text=True,
-    )
-    assert proc.returncode == 0, f"dot failed:\n{proc.stderr}"
+    stdout = dot("plain", source=source)
 
     # the rank set should be honored
     y = {}
-    for line in proc.stdout.splitlines():
+    for line in stdout.splitlines():
         fields = line.split()
         if fields[0] == "node":
             y[fields[1]] = float(fields[3])
@@ -8407,7 +8399,7 @@ def test_2885(source: str, order: tuple[str, ...]):
     https://gitlab.com/graphviz/graphviz/-/issues/2885
     """
 
-    output = run("dot", "-Tplain", input=source)
+    output = dot("plain", source=source)
 
     # position of each node along its rank; `-Tplain` measures y upwards, so top
     # to bottom is decreasing y
