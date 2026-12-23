@@ -8622,6 +8622,116 @@ def test_2901(source: str, edges: list[tuple[str, str]]):
     assert drawn == edges, "an edge was not drawn"
 
 
+@pytest.mark.parametrize(
+    "source, above, tail, head",
+    (
+        (
+            "digraph { x -> x [label=l]; {rank=sink; a; b; c; a -> b; a -> c} }",
+            "x",
+            "a",
+            "b",
+        ),
+        (
+            "digraph { pack=0; {rank=same; c; a; d; b} d -> b [label=f]; a -> c; "
+            "d -> c; x -> a; z }",
+            "x",
+            "d",
+            "c",
+        ),
+        (
+            "digraph { pack=0; x; {rank=same; a; b; c} t -> a [label=L]; t -> b; "
+            "a -> b; b -> c; a -> c }",
+            "t",
+            "a",
+            "c",
+        ),
+        # this one has an empty rank -1
+        (
+            "digraph { pack=0; z; subgraph cluster_a { a } a -> b [label=x]; "
+            "a -> b [label=y]; {rank=same; b; c; d} b -> c; c -> d; b -> d }",
+            "a",
+            "b",
+            "d",
+        ),
+    ),
+)
+@pytest.mark.xfail(
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2900",
+    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+)
+def test_2900(source: str, above: str, tail: str, head: str):
+    """
+    an edge along rank 1 of a graph with edge labels should not cause an
+    out-of-bounds read
+    https://gitlab.com/graphviz/graphviz/-/issues/2900
+    """
+    plain = run("dot", "-Tplain", input=source)
+
+    drawn = re.findall(r"^edge (\w+) (\w+) ", plain, flags=re.MULTILINE)
+    assert sorted(drawn) == sorted(re.findall(r"(\w+) -> (\w+)", source))
+
+    # The problem needs an edge below the first rank, with a node between its ends.
+    # Check this is still what we are testing.
+    nodes = {
+        name: (float(x), float(y))
+        for name, x, y in re.findall(
+            r"^node (\w+) (\S+) (\S+) ", plain, flags=re.MULTILINE
+        )
+    }
+    left, right = sorted((nodes[tail], nodes[head]))
+    assert left[1] == right[1], "edge is not along a rank"
+    assert nodes[above][1] > left[1], "edge is on the first rank"
+    assert any(
+        y == left[1] and left[0] < x < right[0] for x, y in nodes.values()
+    ), "edge is between adjacent nodes"
+
+
+@pytest.mark.parametrize("testcase", ("2757.dot", "2900.dot"))
+@pytest.mark.xfail(
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2900",
+    strict=which("dot") is not None and is_asan_instrumented(which("dot")),
+)
+def test_2900_1(testcase: str):
+    """
+    these graphs should not crash for the reason described in `test_2900`
+    https://gitlab.com/graphviz/graphviz/-/issues/2757
+    https://gitlab.com/graphviz/graphviz/-/issues/2900
+    """
+
+    # locate our associated test case in this directory
+    input = Path(__file__).parent / testcase
+    assert input.exists(), "unexpectedly missing test case"
+
+    # run it through Graphviz
+    dot("svg", input)
+
+
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2900"
+)
+def test_2900_2():
+    """
+    edges along rank 1 should stay below the nodes of rank 0, even if there is a
+    rank -1 for labels
+    https://gitlab.com/graphviz/graphviz/-/issues/2900
+    """
+    source = (
+        "digraph { pack=0; z; {rank=same; a; b; c} a -> b -> c; a -> c [label=L]; "
+        "{rank=same; d; e; f} a -> d; b -> e; c -> f; d -> e -> f; "
+        "d -> f; d -> f; d -> f; d -> f }"
+    )
+    plain = run("dot", "-Tplain", input=source)
+
+    b = re.search(r"^node b \S+ (\S+) \S+ (\S+) ", plain, flags=re.MULTILINE)
+    assert b is not None, "node b was not drawn"
+    bottom = float(b.group(1)) - float(b.group(2)) / 2
+
+    edges = re.findall(r"^edge d f \d+ ((?:[\d.-]+ )+)", plain, flags=re.MULTILINE)
+    assert len(edges) == 4, "an edge was not drawn"
+    for edge in edges:
+        assert max(float(y) for y in edge.split()[1::2]) < bottom
+
+
 def test_698066():
     """
     Graphviz should not crash when processing this graph
