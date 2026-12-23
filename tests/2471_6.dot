@@ -1,0 +1,39 @@
+digraph G {
+  concentrate=true;
+  subgraph cluster_0 {
+    subgraph cluster_1 {
+      n9;
+      n11;
+    }
+    subgraph cluster_2 {
+      n0;
+      n7;
+      n12;
+    }
+    n6;
+    n4;
+  }
+  subgraph cluster_3 {
+    n5;
+    n8;
+  }
+  subgraph cluster_4 {
+    n2;
+    n10;
+  }
+  n9 -> n10;
+  n8 -> n10 [label="xxxxxx", minlen=0];
+  n10 -> n12 [label="xxxxxx"];
+  n4 -> n11;
+  n4 -> n6;
+  n0 -> n8;
+  n8 -> n2;
+  n6 -> n1;
+  n1 -> n4;
+  n1 -> n3;
+  n6 -> n7;
+  n6 -> n10;
+  n5 -> n4;
+  n0 -> n9;
+  n10 -> n5;
+}
