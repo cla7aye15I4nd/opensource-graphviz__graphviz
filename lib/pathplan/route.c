@@ -246,9 +246,6 @@ static int splinefits(Pedge_t *edges, size_t edgen, Ppoint_t pa, Pvector_t va,
           return -1;
         }
       }
-#if defined(DEBUG) && DEBUG >= 1
-      fprintf(stderr, "success: %f %f\n", a, a);
-#endif
       return 1;
     }
     // is `a` 0, accounting for the precision with which it was computed (on the
@@ -260,9 +257,6 @@ static int splinefits(Pedge_t *edges, size_t edgen, Ppoint_t pa, Pvector_t va,
             return -1;
           }
         }
-#if defined(DEBUG) && DEBUG >= 1
-        fprintf(stderr, "forced straight line: %f %f\n", a, a);
-#endif
         return 1;
       }
       break;
@@ -272,9 +266,6 @@ static int splinefits(Pedge_t *edges, size_t edgen, Ppoint_t pa, Pvector_t va,
     else
       a = 0;
   }
-#if defined(DEBUG) && DEBUG >= 1
-  fprintf(stderr, "failure\n");
-#endif
   return 0;
 }
 
