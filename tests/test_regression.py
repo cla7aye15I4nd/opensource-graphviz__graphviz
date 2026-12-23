@@ -9299,6 +9299,76 @@ def test_gvpr_printf(statement: str, expected: str):
     assert result == expected, "incorrect GVPR printf behavior"
 
 
+# reading out of bounds is only sure to fail with ASan
+gvpr_non_refstr = pytest.mark.xfail(
+    strict=which("gvpr") is not None and is_asan_instrumented(which("gvpr")),
+    reason="https://gitlab.com/graphviz/graphviz/-/merge_requests/5207#note_4506181381",
+)
+
+
+@pytest.mark.parametrize(
+    "start,string,canonical,is_html",
+    (
+        # strings of the current graph
+        ("N {", "$.label", "<b>", 1),
+        ("N {", "$.comment", '"x y"', 0),
+        ("N {", 'html($G, "c")', "<c>", 1),
+        # strings that are not stored in a graph
+        pytest.param("BEGIN {", '"a b"', '"a b"', 0, marks=gvpr_non_refstr),
+        pytest.param("END {", '"a b"', '"a b"', 0, marks=gvpr_non_refstr),
+        pytest.param("N {", '"a b"', '"a b"', 0, marks=gvpr_non_refstr),
+        pytest.param("N {", '"b"', "b", 0, marks=gvpr_non_refstr),
+        pytest.param("N {", '$.comment + "z"', '"x yz"', 0, marks=gvpr_non_refstr),
+        pytest.param("N { string s = $.label;", "s", "b", 0, marks=gvpr_non_refstr),
+        # a graph that was closed should no longer be consulted
+        pytest.param(
+            'N { graph_t g = graph("h", "D"); delete(NULL, g);',
+            '"a b"',
+            '"a b"',
+            0,
+            marks=gvpr_non_refstr,
+        ),
+        # HTML-like strings of other graphs that are open
+        ("N {", 'html(graph("h", "D"), "c")', "<c>", 1),
+        ("N {", 'html(cloneG($G, "h"), "c")', "<c>", 1),
+        ("N {", 'html(clone(NULL, $G), "c")', "<c>", 1),
+        ("N {", 'html(copy(NULL, $G), "c")', "<c>", 1),
+        ("N {", 'html(readG("2257.dot"), "c")', "<c>", 1),
+        ("N {", 'html(freadG(openF("2257.dot", "r")), "c")', "<c>", 1),
+        (
+            'N { graph_t g = graph("h", "D"); lock(g, 1); delete(NULL, g);',
+            'html(g, "c")',
+            "<c>",
+            1,
+        ),
+        ("BEG_G { if ($NG != NULL)", 'html($NG, "c")', "<c>", 1),
+        (
+            "BEGIN { graph_t g; } "
+            "BEG_G { if ($NG != NULL) { g = $G; lock(g, 1); } else",
+            'html(g, "c")',
+            "<c>",
+            1,
+        ),
+    ),
+)
+@pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
+def test_gvpr_canon_ishtml(start: str, string: str, canonical: str, is_html: int):
+    """
+    the GVPR functions `canon` and `ishtml` should work on any string
+    https://gitlab.com/graphviz/graphviz/-/merge_requests/5207#note_4506181381
+    """
+
+    program = f'{start} printf("%s %d\\n", canon({string}), ishtml({string})); }}'
+
+    # a graph with an HTML-like label, followed by one without nodes to be `$NG`
+    source = 'digraph { a [label=<b>, comment="x y"]; }\ndigraph { }\n'
+
+    # `readG` and `freadG` read a graph from this directory; any graph will do
+    output = run(which("gvpr"), program, cwd=Path(__file__).parent, input=source)
+
+    assert output == f"{canonical} {is_html}\n", "wrong result"
+
+
 usage_info = """\
 Usage: dot [-Vv?] [-(GNEA)name=val] [-(KTlso)<val>] <dot files>
 (additional options for neato)    [-x] [-n<v>]
