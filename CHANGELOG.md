@@ -20,6 +20,7 @@ and this project adheres to
   constant, get it from your platform’s math.h.
 - **Breaking**: The `agpopdisc` no longer takes a discipline parameter. It now
   unconditionally pops the last pushed discipline. #2893
+- Autotools support for DEC OSF compilers has been removed.
 
 ### Fixed
 

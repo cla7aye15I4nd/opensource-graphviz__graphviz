@@ -304,15 +304,8 @@ then
     [save_CFLAGS="${save_CFLAGS} -Wlogical-op"],[],[-Werror])
   CFLAGS="${save_CFLAGS}"
 fi
-# Workaround for native compilers
-#  HP  : http://bugs.gnome.org/db/31/3163.html
-#  DEC : Enable NaN/Inf
-
 if test "${GCC}" != "yes" ; then
     case "${build}" in
-        *-dec-osf* )
-            CFLAGS="${CFLAGS} -ieee"
-            ;;
 	*-apple-darwin* )
 	    CFLAGS="${CFLAGS} -fno-common"
 	    LDFLAGS="${LDFLAGS} -Wl,-headerpad_max_install_names"
@@ -322,9 +315,6 @@ if test "${GCC}" != "yes" ; then
     esac
 else
     case "${build}" in
-    *-dec-osf* )
-      CFLAGS="${CFLAGS} -mieee -Wall"
-      ;;
     *alpha*-*-linux* )
       CFLAGS="${CFLAGS} -mieee -Wall"
       ;;
