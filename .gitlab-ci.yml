@@ -560,7 +560,7 @@ ubuntu-26.04-cmake-ASan-build-and-test-including-ctest:
         - export LSAN_OPTIONS=suppressions=$(pwd)/suppressions.txt
         - ci/linux-test-including-ctest-job-script.sh
     # enable test coverage visualization in MR diff view
-    coverage: '/  lines\.{6}: \d+\.\d+%/'
+    coverage: '/  lines\.+: [1-9]\d*\.\d+%/'
     artifacts:
         paths:
             - coverage/**
