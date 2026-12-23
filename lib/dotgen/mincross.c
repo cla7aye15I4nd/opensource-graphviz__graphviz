@@ -1385,14 +1385,13 @@ static void flat_reorder(graph_t *g) {
 }
 
 static void reorder(graph_t *g, int r, bool reverse, bool hasfixed) {
-  int changed = 0, nelt;
-  node_t **vlist = GD_rank(g)[r].v;
-  node_t **lp, **rp, **ep = vlist + GD_rank(g)[r].n;
+  size_t changed = 0;
+  node_t **const vlist = GD_rank(g)[r].v;
+  node_t **ep = vlist + GD_rank(g)[r].n;
 
-  for (nelt = GD_rank(g)[r].n - 1; nelt >= 0; nelt--) {
-    const int changed_before = changed;
-    lp = vlist;
-    while (lp < ep) {
+  for (int nelt = GD_rank(g)[r].n - 1; nelt >= 0; nelt--) {
+    const size_t changed_before = changed;
+    for (node_t **lp = vlist, **rp; lp < ep; lp = rp) {
       /* find leftmost node that can be compared */
       while (lp < ep && ND_mval(*lp) < 0)
         lp++;
@@ -1423,7 +1422,6 @@ static void reorder(graph_t *g, int r, bool reverse, bool hasfixed) {
           changed++;
         }
       }
-      lp = rp;
     }
     // a pass that exchanges nothing leaves the rank as it was, so every
     // later pass would exchange nothing too
