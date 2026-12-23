@@ -4535,6 +4535,32 @@ def test_2325_1():
     assert len(fills) == 1, "fill color not indicated in output"
 
 
+def test_2325_2():
+    """
+    style parsing should stop on truncation
+    https://gitlab.com/graphviz/graphviz/-/issues/2325
+    """
+
+    # how many style truncation warnings do we get when exceeding 63 styles?
+    source = f'graph {{ a[style="{", ".join(["filled"] * 64)}"]; }}'
+    warnings = run(
+        "dot", "-Tsvg", "-o", os.devnull, input=source, stderr=subprocess.STDOUT
+    )
+    baseline = warnings.count("truncating style")
+
+    # increasing the number of styles should not increase the number of truncation
+    # warnings
+    for i in (65, 66, 67, 128, 1000):
+        source = f'graph {{ a[style="{", ".join(["filled"] * i)}"]; }}'
+        warnings = run(
+            "dot", "-Tsvg", "-o", os.devnull, input=source, stderr=subprocess.STDOUT
+        )
+        truncations = warnings.count("truncating style")
+        assert (
+            baseline == truncations
+        ), "increasing styles increased truncation warnings"
+
+
 @pytest.mark.skipif(shutil.which("groff") is None, reason="groff not available")
 def test_2341():
     """
