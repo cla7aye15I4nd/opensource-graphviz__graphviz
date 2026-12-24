@@ -472,10 +472,9 @@ static char **checkStyle(node_t *n, graphviz_polygon_style_t *flagp) {
 
     style = late_nnstring(n, N_style, "");
     if (style[0]) {
-	char **pp;
 	char *p;
-	pp = pstyle = parse_style(style);
-	while ((p = *pp)) {
+	pstyle = parse_style(style);
+	for (char **pp = pstyle; (p = *pp);) {
 	    if (streq(p, "filled")) {
 		istyle.filled = true;
 		pp++;
