@@ -1894,8 +1894,8 @@ def test_1617(device: str):
     # we should see the DPI propagated to the image
     default = 72
     dpi = img.info.get("dpi", (default, default))
-    assert math.isclose(dpi[0], 300, abs_tol=1), "DPI not propagated to output"
-    assert math.isclose(dpi[1], 300, abs_tol=1), "DPI not propagated to output"
+    assert dpi[0] == pytest.approx(300, abs=1), "DPI not propagated to output"
+    assert dpi[1] == pytest.approx(300, abs=1), "DPI not propagated to output"
 
 
 @pytest.mark.parametrize("long,short", (("--help", "-?"), ("--version", "-V")))
@@ -3228,13 +3228,13 @@ def test_2159():
     widths = [cell["width"] for cell in bottom_row]
 
     # these should approximately sum to the width of the top row
-    assert math.isclose(
-        sum(widths), top_row["width"], abs_tol=10
+    assert sum(widths) == pytest.approx(
+        top_row["width"], abs=10
     ), "bottom row not expanded to fill the space"
 
     # the width of each cell should be approximately equal
     for width in widths[1:]:
-        assert math.isclose(width, widths[0], abs_tol=5), "cells not evenly expanded"
+        assert width == pytest.approx(widths[0], abs=5), "cells not evenly expanded"
 
 
 def test_2168():
@@ -6712,16 +6712,16 @@ def test_2669():
 
     # confirm the width and height roughly match the `viewBox`
     width, height, viewbox = parse(svg1)
-    assert math.isclose(width, viewbox[0], abs_tol=1.0), "mismatched SVG widths"
-    assert math.isclose(height, viewbox[1], abs_tol=1.0), "mismatched SVG heights"
+    assert width == pytest.approx(viewbox[0], abs=1.0), "mismatched SVG widths"
+    assert height == pytest.approx(viewbox[1], abs=1.0), "mismatched SVG heights"
 
     # run this with a modified DPI
     svg2 = run("dot", "-Tsvg", "-Gdpi=60", input)
 
     # confirm the width and height roughly match the `viewBox`
     width, height, viewbox = parse(svg2)
-    assert math.isclose(width, viewbox[0], abs_tol=1.0), "mismatched SVG widths"
-    assert math.isclose(height, viewbox[1], abs_tol=1.0), "mismatched SVG heights"
+    assert width == pytest.approx(viewbox[0], abs=1.0), "mismatched SVG widths"
+    assert height == pytest.approx(viewbox[1], abs=1.0), "mismatched SVG heights"
 
 
 def test_2674():
