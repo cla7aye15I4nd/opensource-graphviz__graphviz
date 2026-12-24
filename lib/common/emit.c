@@ -1755,7 +1755,6 @@ static void emit_node(GVJ_t *job, node_t *n) {
   char *s;
   char *style;
   char **styles = NULL;
-  char **sp;
   char *p;
 
   if (ND_shape(n)                            /* node has a shape */
@@ -1773,8 +1772,7 @@ static void emit_node(GVJ_t *job, node_t *n) {
     style = late_string(n, N_style, "");
     if (style[0]) {
       styles = parse_style(style);
-      sp = styles;
-      while ((p = *sp++)) {
+      for (char **sp = styles; (p = *sp++);) {
         if (streq(p, "invis"))
           return;
       }
