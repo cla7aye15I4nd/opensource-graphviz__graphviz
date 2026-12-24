@@ -2311,7 +2311,6 @@ static void emit_edge_graphics(GVJ_t *job, edge_t *e, char **styles) {
   splines offspl, tmpspl;
   pointf pf0, pf1, pf2 = {0, 0}, pf3, *offlist, *tmplist;
   double arrowsize, numc2, penwidth = job->obj->penwidth;
-  char *p;
   bool tapered = false;
   agxbuf buf = {0};
 
@@ -2323,7 +2322,7 @@ static void emit_edge_graphics(GVJ_t *job, edge_t *e, char **styles) {
 
     if (styles) {
       char **sp = styles;
-      while ((p = *sp++)) {
+      for (char *p; (p = *sp++);) {
         if (streq(p, "tapered")) {
           tapered = true;
           break;
@@ -2333,7 +2332,7 @@ static void emit_edge_graphics(GVJ_t *job, edge_t *e, char **styles) {
 
     /* need to know how many colors separated by ':' */
     size_t numc = 0;
-    for (p = color; *p; p++) {
+    for (char *p = color; *p; p++) {
       if (*p == ':')
         numc++;
       else if (*p == ';')
