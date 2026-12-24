@@ -2985,7 +2985,6 @@ static void emit_edge(GVJ_t *job, edge_t *e) {
   char *s;
   char *style;
   char **styles = NULL;
-  char *p;
 
   if (edge_in_box(e, job->clip) && edge_in_layer(job, e)) {
 
@@ -3010,7 +3009,7 @@ static void emit_edge(GVJ_t *job, edge_t *e) {
      */
     if (style[0]) {
       styles = parse_style(style);
-      for (char **sp = styles; (p = *sp++);) {
+      for (char **sp = styles, *p; (p = *sp++);) {
         if (streq(p, "invis"))
           return;
       }
