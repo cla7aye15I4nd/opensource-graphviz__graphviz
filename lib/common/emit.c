@@ -359,9 +359,8 @@ static char **checkClusterStyle(graph_t *sg, graphviz_polygon_style_t *flagp) {
   graphviz_polygon_style_t istyle = {0};
 
   if ((style = agget(sg, "style")) != 0 && style[0]) {
-    char *p;
     pstyle = parse_style(style);
-    for (char **pp = pstyle; (p = *pp);) {
+    for (char **pp = pstyle, *p; (p = *pp);) {
       if (streq(p, "filled")) {
         istyle.filled = true;
         pp++;
