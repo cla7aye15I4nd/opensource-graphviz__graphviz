@@ -54,6 +54,13 @@ static void findlr(node_t *u, node_t *v, int *lp, int *rp) {
   *rp = r;
 }
 
+/// get the orders of the left and right end points of a label’s edge
+static void label_ends(node_t *label, int *left, int *right) {
+  assert(ND_out(label).size == 2);
+  findlr(aghead(ND_out(label).list[0]), aghead(ND_out(label).list[1]), left,
+         right);
+}
+
 static void setbounds(node_t *v, int *bounds, int lpos, int rpos) {
   int i, l, r, ord;
   edge_t *f;
@@ -61,8 +68,7 @@ static void setbounds(node_t *v, int *bounds, int lpos, int rpos) {
   if (ND_node_type(v) == VIRTUAL) {
     ord = ND_order(v);
     if (ND_in(v).size == 0) { /* flat */
-      assert(ND_out(v).size == 2);
-      findlr(aghead(ND_out(v).list[0]), aghead(ND_out(v).list[1]), &l, &r);
+      label_ends(v, &l, &r);
       /* the other flat edge could be to the left or right */
       if (r <= lpos)
         bounds[SLB] = bounds[HLB] = ord;
