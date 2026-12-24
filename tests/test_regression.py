@@ -5105,18 +5105,28 @@ def test_2470():
     dot("ps", input)
 
 
-@pytest.mark.xfail(
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2471",
-    strict=True,
+@pytest.mark.parametrize(
+    "testcase",
+    (
+        "2471.dot",
+        "2471_1.dot",
+        "2471_2.dot",
+        "2471_3.dot",
+        "2471_4.dot",
+    ),
 )
-def test_2471():
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2471"
+)
+def test_2471(testcase: str):
     """
-    another “trouble in init_rank variant”
+    placing the label of a flat edge on the wrong side of a cluster should not
+    cause a “trouble in init_rank” error
     https://gitlab.com/graphviz/graphviz/-/issues/2471
     """
 
     # locate our associated test case in this directory
-    input = Path(__file__).parent / "2471.dot"
+    input = Path(__file__).parent / testcase
     assert input.exists(), "unexpectedly missing test case"
 
     # run it through Graphviz
