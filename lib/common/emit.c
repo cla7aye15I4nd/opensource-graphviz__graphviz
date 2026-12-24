@@ -1754,7 +1754,6 @@ static void emit_node(GVJ_t *job, node_t *n) {
   GVC_t *gvc = job->gvc;
   char *s;
   char *style;
-  char *p;
 
   if (ND_shape(n)                            /* node has a shape */
       && node_in_layer(job, agraphof(n), n)  /* and is in layer */
@@ -1771,7 +1770,7 @@ static void emit_node(GVJ_t *job, node_t *n) {
     style = late_string(n, N_style, "");
     if (style[0]) {
       char **const styles = parse_style(style);
-      for (char **sp = styles; (p = *sp++);) {
+      for (char **sp = styles, *p; (p = *sp++);) {
         if (streq(p, "invis"))
           return;
       }
