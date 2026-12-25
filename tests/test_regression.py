@@ -9986,3 +9986,61 @@ def test_xdot_slash_span():
 
     # our text should have arrived intact
     assert r"foo\\\\bar" in output, "length of 'T …' clause in xdot incorrect"
+
+
+@pytest.mark.parametrize(
+    "style,dasharray", (("dashed", "5,2"), ("dotted", "1,5")), ids=("dashed", "dotted")
+)
+def test_html_table_border_style(style: str, dasharray: str):
+    """
+    the `style` of an HTML-like table should apply to its border
+    """
+
+    source = (
+        "digraph { a [shape=none "
+        f'label=<<table style="{style}"><tr><td>x</td></tr></table>>] }}'
+    )
+
+    svg = dot("svg", source=source)
+
+    assert f'stroke-dasharray="{dasharray}"' in svg, "table border style was lost"
+
+
+@pytest.mark.parametrize("style", ("setlinewidth", "setlinewidth()"))
+def test_setlinewidth_without_argument(style: str):
+    """
+    `setlinewidth` without an argument should be taken as a width of 0
+    """
+
+    svg = dot("svg", source=f'graph {{ a [style="{style}"] }}')
+
+    assert 'stroke-width="0"' in svg, "missing width was not treated as 0"
+
+
+def test_background_style_reset():
+    """
+    a style set in a `_background` drawing should not affect nodes and edges
+    """
+
+    # draw a thick dashed line in the background
+    background = "S 6 -dashed S 15 -setlinewidth(3) L 2 0 0 20 20 "
+    svg = dot("svg", source=f'graph {{ _background="{background}"; a -- b }}')
+
+    assert svg.count("<polyline") == 1, "background was not drawn"
+    assert svg.count("<ellipse") == 2, "nodes were not drawn"
+    assert svg.count("<path") == 1, "edge was not drawn"
+
+    # only the background line should be dashed and thick
+    assert svg.count('stroke-dasharray="5,2"') == 1, "background dashes leaked"
+    assert svg.count('stroke-width="3"') == 1, "background line width leaked"
+
+
+def test_style_leading_parentheses():
+    """
+    text in parentheses before any style name should be ignored
+    """
+
+    svg = dot("svg", source='graph { a [style="(invis)dashed"] }')
+
+    assert "<ellipse" in svg, "'(invis)' was taken as a style name"
+    assert 'stroke-dasharray="5,2"' in svg, "style after '(invis)' was lost"
