@@ -120,7 +120,7 @@ char		*agstrdup_html(Agraph_t *, char *);
 int		aghtmlstr(char *);
 char		*agstrbind(Agraph_t * g, char *);
 int		strfree(Agraph_t *, char *);
-char		*agstrcanon(char *, char *);
+int		agstrcanon(const char *, bool, int (*)(char, void *), void *);
 .P1
 .SS "GENERIC OBJECTS"
 .P0
@@ -333,13 +333,10 @@ an HTML-like string, use \fBagstrdup_html\fP. The \fBaghtmlstr\fP
 function can be used to query if a string is an ordinary string or
 an HTML-like string.
 .PP
-\fBagstrcanon\fP returns a pointer to a version of the input string
-canonicalized for output for later re-parsing. This includes quoting
-special characters and keywords. The application passes in a buffer as the
-second argument, of at least \fB2*strlen(s)+3\fP bytes. The canonical version is
-always written to this buffer, and the returned pointer is the buffer.
-The input string must have been created using
-\fBagstrdup\fP or \fBagstrdup_html\fP.
+\fBagstrcanon\fP canonicalizes an input string for output and later re-parsing.
+This includes quoting special characters and keywords. The application passes in
+whether the input string in HTML-like or a regular string. The canonical version
+is written out through the application-provided callback.
 .SH "RECORDS"
 Uninterpreted records may be attached to graphs, subgraphs, nodes,
 and edges for efficient operations on values such as marks, weights,

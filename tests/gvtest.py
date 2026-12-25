@@ -249,6 +249,8 @@ def dot(
         "gv",
         "json",
         "pic",
+        "plain",
+        "plain-ext",
         "svg",
         "svg_inline",
         "xdot",

@@ -12,7 +12,6 @@
 
 #include "config.h"
 
-#include <cgraph/agstrcanon.h>
 #include <common/render.h>
 #include <gvc/gvc.h>
 #include <stdarg.h>
@@ -94,35 +93,30 @@ static offsets_t setYInvert(graph_t *g) {
     return rv;
 }
 
-/* canon:
- * Canonicalize a string which may not have been allocated using agstrdup.
- *
- * @param buffer Scratch space to use during canonicalization. This must be at
- *   least `agstrcanon_bytes(s)` bytes.
- */
-static char *canon(graph_t *g, char *s, char *buffer) {
-    char* ns = agstrdup (g, s);
-    char *const cs = agstrcanon(ns, buffer);
-    agstrfree(g, ns, false);
-    return cs;
+/// context for `canon_put`
+typedef struct {
+  int (*putstr)(void *chan, const char *str);
+  FILE *f;
+} canon_ctxt_t;
+
+/// callback for use with `agstrcanon`
+static int canon_put(char c, void *context) {
+  canon_ctxt_t *const ctxt = context;
+  (void)agputc(ctxt->putstr, c, ctxt->f);
+  return 0;
 }
 
 static void writenodeandport(int (*putstr)(void *chan, const char *str),
                              FILE *f, node_t *node, char *portname) {
-    char *name;
     char *const value =
       IS_CLUST_NODE(node) ? strchr(agnameof(node), ':') + 1 : agnameof(node);
-    char *const buffer = agstrcanon_buffer(value);
-    if (IS_CLUST_NODE(node)) {
-	name = canon(agraphof(node), value, buffer);
-    } else
-	name = agstrcanon(value, buffer);
-    printstring(putstr, f, " ", name); /* slimey i know */
-    free(buffer);
+    const bool is_html = !IS_CLUST_NODE(node) && aghtmlstr(value);
+    agputc(putstr, ' ', f);
+    canon_ctxt_t ctxt = {.putstr = putstr, .f = f};
+    (void)agstrcanon(value, is_html, canon_put, &ctxt);
     if (portname && *portname) {
-	char *const buffer2 = agstrcanon_buffer(portname);
-	printstring(putstr, f, ":", agstrcanon(portname, buffer2));
-	free(buffer2);
+	agputc(putstr, ':', f);
+	(void)agstrcanon(portname, aghtmlstr(portname), canon_put, &ctxt);
     }
 }
 
@@ -132,7 +126,6 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
     edge_t *e;
     bezier bz;
     pointf pt;
-    char *lbl;
     char* fillcolor;
 
     int (*putstr)(void *chan, const char *str) = g->clos->disc.io->putstr;
@@ -145,22 +138,16 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
     for (n = agfstnode(g); n; n = agnxtnode(g, n)) {
 	if (IS_CLUST_NODE(n))
 	    continue;
-	char *const node_buffer = agstrcanon_buffer(agnameof(n));
-	printstring(putstr, f, "node ", agstrcanon(agnameof(n), node_buffer));
-	free(node_buffer);
+	canon_ctxt_t ctxt = {.putstr = putstr, .f = f};
+	agputs(putstr, "node ", f);
+	(void)agstrcanon(agnameof(n), aghtmlstr(agnameof(n)), canon_put, &ctxt);
 	printpoint(putstr, f, ND_coord(n), offsets.Y);
 	// if HTML, get original text
 	char *const value = ND_label(n)->html ? agxget(n, N_label) : ND_label(n)->text;
-	char *const buffer = agstrcanon_buffer(value);
-	if (ND_label(n)->html) {
-	    lbl = agstrcanon(value, buffer);
-	} else {
-	    lbl = canon(agraphof(n), value, buffer);
-	}
         printdouble(putstr, f, " ", ND_width(n));
         printdouble(putstr, f, " ", ND_height(n));
-        printstring(putstr, f, " ", lbl);
-        free(buffer);
+        agputc(putstr, ' ', f);
+        (void)agstrcanon(value, ND_label(n)->html, canon_put, &ctxt);
 	printstring(putstr, f, " ", late_nnstring(n, N_style, "solid"));
 	printstring(putstr, f, " ", ND_shape(n)->name);
 	printstring(putstr, f, " ", late_nnstring(n, N_color, DEFAULT_COLOR));
@@ -198,10 +185,9 @@ void write_plain(GVJ_t *job, graph_t *g, void *f, bool extend) {
 		}
 	    }
 	    if (ED_label(e)) {
-		char *const buffer = agstrcanon_buffer(ED_label(e)->text);
-		printstring(putstr, f, " ", canon(agraphof(agtail(e)), ED_label(e)->text,
-		                                  buffer));
-		free(buffer);
+		agputc(putstr, ' ', f);
+		(void)agstrcanon(ED_label(e)->text, false, canon_put,
+		                  &(canon_ctxt_t){.putstr = putstr, .f = f});
 		printpoint(putstr, f, ED_label(e)->pos, offsets.Y);
 	    }
 	    printstring(putstr, f, " ", late_nnstring(e, E_style, "solid"));

@@ -9,10 +9,6 @@ and this project adheres to
 
 ### Changed
 
-- `agstrcanon` always writes its result into the caller’s buffer and returns
-  that buffer. Previously it returned its input when no quoting was needed, and
-  a string literal for an empty input, so a caller that released the input
-  before using the result read freed memory. #2876
 - **Breaking**: The libcdt `dtdetach` macro and `DT_DETACH` constant have been
   removed.
 - **Breaking**: The `agidedge` function has been removed.
@@ -21,6 +17,14 @@ and this project adheres to
 - **Breaking**: The `agpopdisc` no longer takes a discipline parameter. It now
   unconditionally pops the last pushed discipline. #2893
 - Autotools support for DEC OSF compilers has been removed.
+- `agstrcanon2`, an `agstrcanon` alternative that takes a callback, has been
+  added to the API.
+- **Breaking**: The `agstrcanon` function’s type signature has changed, removing
+  the requirement for callers to know the input string has been
+  `agstrdup*`-allocated and know the number of output bytes required. Previously
+  it returned its input when no quoting was needed, and a string literal for an
+  empty input, so a caller that released the input before using the result read
+  freed memory. #2876
 
 ### Fixed
 
