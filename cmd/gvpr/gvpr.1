@@ -909,6 +909,9 @@ to the target graph. After traversal and any \fBEND_G\fP actions,
 if it refers to a non\(hyempty graph, that graph is printed onto the output stream.
 It is only valid in \fBN\fP, \fBE\fP and \fBEND_G\fP clauses.
 The output graph may be set by the user.
+If this graph, or a graph that contains it, is closed, \fB$O\fP becomes \fBNULL\fP
+and nothing is printed, unless the program sets \fB$O\fP again or a later traversal
+resets it to the target graph.
 .TP
 \fB$T\fP : \fBgraph_t\fP
 denotes the current target graph. It is a subgraph of \fB$G\fP

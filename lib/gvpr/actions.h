@@ -16,6 +16,7 @@ extern "C" {
 
 #include "cgraph.h"
 #include <expr/expr.h>
+#include <gvpr/gprstate.h>
 #include <stdio.h>
 
     extern Agobj_t *cloneO(Agraph_t * g, Agobj_t * obj);
@@ -25,7 +26,7 @@ extern "C" {
     extern int indexOf(char *s1, char *s2);
     extern long rindexOf(char *s1, char *s2);
     extern size_t match(char *str, char *pat);
-    extern int lockGraph(Agraph_t * g, int);
+    extern int lockGraph(Gpr_t *state, Agraph_t *g, int);
     extern Agraph_t *compOf(Agraph_t * g, Agnode_t * n);
     extern Agedge_t *isEdge(Agraph_t* g, Agnode_t * t, Agnode_t * h, char *key);
     extern Agnode_t *addNode(Agraph_t * g, Agnode_t * n, int doAdd);
@@ -43,7 +44,7 @@ extern "C" {
     extern char *toHtml(Agraph_t*, char *);
     extern char *toLower(Expr_t *pgm, char *src);
     extern char *toUpper(Expr_t *pgm, char *src);
-    extern int deleteObj(Agraph_t * g, Agobj_t * obj);
+    extern int deleteObj(Gpr_t *state, Agraph_t *g, Agobj_t *obj);
     extern char *colorx(Expr_t *ex, const char *incolor, char *fmt);
 
 #ifdef __cplusplus

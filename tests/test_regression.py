@@ -9673,6 +9673,72 @@ def test_lock_graph():
     assert output == "0\n1\n", "locking a graph using a large integer did not work"
 
 
+@pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
+@pytest.mark.parametrize(
+    "statements",
+    (
+        # `$O` is a root graph
+        '$O = graph("h", "D"); delete(NULL, $O);',
+        # `$O` is a subgraph
+        '$O = subg($G, "s"); delete($G, $O);',
+        # `$O` is a subgraph of the deleted graph
+        'graph_t h = graph("h", "D"); $O = subg(subg(h, "s"), "t"); delete(NULL, h);',
+        # the deletion happens when the graph is unlocked
+        '$O = graph("h", "D"); lock($O, 1); delete(NULL, $O); lock($O, 0);',
+    ),
+)
+def test_gvpr_delete_outgraph(statements: str):
+    """
+    closing the graph `$O` refers to should unset `$O`, instead of leaving gvpr to
+    read freed memory when it comes to write the output graph
+
+    Args:
+        statements: GVPR statements that set `$O` and then close its graph.
+    """
+    program = f'BEG_G {{ {statements} printf("%d\\n", $O == NULL); }}'
+    output = run(which("gvpr"), program, input="digraph { a -> b; }")
+    assert output == "1\n", "`$O` still set after its graph was closed"
+
+
+@pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
+def test_gvpr_delete_outgraph_traverse():
+    """
+    `$O` should go back to its default of `$T` if the graph it refers to is closed
+    before the input graph is traversed
+    """
+    program = """
+      BEG_G { $O = graph("h", "D"); delete(NULL, $O); }
+      N { subnode($T, $); }
+    """
+    output = run(which("gvpr"), program, input="digraph { kept; }")
+    assert re.search(r"\bgvpr_result\b", output), "target graph was not written"
+    assert re.search(r"\bkept\b", output), "target graph is missing its node"
+
+
+@pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
+@pytest.mark.parametrize(
+    "statements",
+    (
+        # another graph is deleted
+        '$O = graph("h", "D"); delete(NULL, graph("i", "D"));',
+        # a subgraph of `$O` is deleted
+        '$O = graph("h", "D"); delete($O, subg($O, "s"));',
+        # the deletion is refused because the graph is locked
+        '$O = graph("h", "D"); lock($O, 1); delete(NULL, $O);',
+    ),
+)
+def test_gvpr_keep_outgraph(statements: str):
+    """
+    `$O` should still be written if a deletion leaves its graph open
+
+    Args:
+        statements: GVPR statements that set `$O` and delete something else.
+    """
+    program = f'BEG_G {{ {statements} node($O, "kept"); }}'
+    output = run(which("gvpr"), program, input="digraph { a -> b; }")
+    assert re.search(r"\bkept\b", output), "output graph was not written"
+
+
 def test_duplicate_font_family():
     """
     SVG output should not contain duplicate `font-family` items

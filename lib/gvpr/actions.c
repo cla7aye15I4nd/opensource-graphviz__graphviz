@@ -437,6 +437,23 @@ Agedge_t *addEdge(Agraph_t *gp, Agedge_t *ep, int doAdd) {
   return agsubedge(gp, ep, doAdd);
 }
 
+/// close a graph on behalf of the user’s program
+///
+/// If `$O` is this graph or is within it, `$O` is unset so it does not dangle.
+///
+/// @param state GVPR state
+/// @param g Graph to close
+/// @return 0 on success, non-zero on failure
+static int closeGraph(Gpr_t *state, Agraph_t *g) {
+  for (Agraph_t *o = state->outgraph; o != NULL; o = agparent(o)) {
+    if (o == g) {
+      state->outgraph = NULL;
+      break;
+    }
+  }
+  return agclose(g);
+}
+
 /* Set lock so that graph g will not be deleted.
  * g must be a root graph.
  * If v > 0, set lock
@@ -445,7 +462,7 @@ Agedge_t *addEdge(Agraph_t *gp, Agedge_t *ep, int doAdd) {
  * Always return previous lock state.
  * Return -1 on error.
  */
-int lockGraph(Agraph_t *g, int v) {
+int lockGraph(Gpr_t *state, Agraph_t *g, int v) {
   gdata *data;
 
   if (g != agroot(g)) {
@@ -458,7 +475,7 @@ int lockGraph(Agraph_t *g, int v) {
     data->lock.locked = true;
   else if (v == 0 && oldv) {
     if (data->lock.zombie)
-      agclose(g);
+      closeGraph(state, g);
     else
       data->lock = (gvlock_t){0};
   }
@@ -472,19 +489,19 @@ int lockGraph(Agraph_t *g, int v) {
  * If obj is a (sub)graph, close it. The g parameter is unused.
  * Return 0 on success, non-zero on failure.
  */
-int deleteObj(Agraph_t *g, Agobj_t *obj) {
+int deleteObj(Gpr_t *state, Agraph_t *g, Agobj_t *obj) {
   gdata *data;
   if (AGTYPE(obj) == AGRAPH) {
     g = (Agraph_t *)obj;
     if (g != agroot(g))
-      return agclose(g);
+      return closeGraph(state, g);
     data = gData(g);
     if (data->lock.locked) {
       error(ERROR_WARNING, "Cannot delete locked graph %s", agnameof(g));
       data->lock.zombie = true;
       return -1;
     } else
-      return agclose(g);
+      return closeGraph(state, g);
   }
 
   /* node or edge */
