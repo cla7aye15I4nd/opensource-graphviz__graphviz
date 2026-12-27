@@ -7888,6 +7888,34 @@ def test_2892():
     ), "node a missing from gvpack output"
 
 
+@pytest.mark.xfail(
+    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2845"
+)
+def test_2845():
+    """
+    `neato -n3` should keep the arrowheads touching the nodes
+    https://gitlab.com/graphviz/graphviz/-/issues/2845
+    """
+
+    source = (
+        "digraph { a -> b; a -> c [dir=forward]; a -> d [dir=back]; "
+        "a -> e [dir=both]; a -> f [dir=none]; }"
+    )
+    positioned = dot("dot", source=source)
+
+    def arrow_tips(mode: str) -> list[tuple[float, float]]:
+        output = run("neato", mode, "-Tdot", input=positioned)
+        tips = re.findall(r"\b[se],(-?[\d.]+),(-?[\d.]+)", output)
+        return [(float(x), float(y)) for x, y in tips]
+
+    expected = arrow_tips("-n2")
+    actual = arrow_tips("-n3")
+    assert len(expected) == 5, "unexpected number of arrowheads"
+    assert len(actual) == len(expected), "incorrect number of arrowheads"
+    for e, a in zip(expected, actual):
+        assert a == pytest.approx(e, abs=1), "arrowhead does not reach its node"
+
+
 @pytest.mark.skipif(which("gvpr") is None, reason="gvpr is not available")
 def test_2849():
     """
