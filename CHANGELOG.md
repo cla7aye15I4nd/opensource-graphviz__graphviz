@@ -109,6 +109,8 @@ and this project adheres to
 - gvpr no longer reads freed memory when a program deletes the graph `$O` refers
   to, or a graph that contains it. `$O` is now unset when this happens, and goes
   back to its default of `$T` if the program then traverses the input graph.
+- `neato -n3` no longer leaves a gap between the arrowheads of an edge and its
+  nodes. #2845
 
 ## [16.1.3] – 2026-12-06
 

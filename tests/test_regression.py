@@ -7888,9 +7888,6 @@ def test_2892():
     ), "node a missing from gvpack output"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2845"
-)
 def test_2845():
     """
     `neato -n3` should keep the arrowheads touching the nodes
