@@ -1,6 +1,8 @@
 # Digest from https://hub.docker.com/_/fedora/tags?name=44
 FROM fedora:44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e
 
+ARG DNF5_FORCE_INTERACTIVE=0
+
 COPY requirements.txt ./requirements.txt
 
 # Development tools

@@ -146,12 +146,6 @@ int Pshortestpath(Ppoly_t *polyp, Ppoint_t eps[2], Ppolyline_t *output) {
     }
   }
 
-#if defined(DEBUG) && DEBUG >= 1
-  fprintf(stderr, "points\n%" PRISIZE_T "\n", pnll);
-  for (size_t pnli = 0; pnli < pnll; pnli++)
-    fprintf(stderr, "%f %f\n", pnls[pnli].pp->x, pnls[pnli].pp->y);
-#endif
-
   /* generate list of triangles */
   if (triangulate(&tris, pnlps, pnll)) {
     LIST_FREE(&tris);
@@ -160,14 +154,6 @@ int Pshortestpath(Ppoly_t *polyp, Ppoint_t eps[2], Ppolyline_t *output) {
     free(pnls);
     return -2;
   }
-
-#if defined(DEBUG) && DEBUG >= 2
-  fprintf(stderr, "triangles\n%" PRISIZE_T "\n", LIST_SIZE(&tris));
-  for (trii = 0; trii < LIST_SIZE(&tris); trii++)
-    for (ei = 0; ei < 3; ei++)
-      fprintf(stderr, "%f %f\n", LIST_GET(&tris, trii).e[ei].pnl0p->pp->x,
-              LIST_GET(&tris, trii).e[ei].pnl0p->pp->y);
-#endif
 
   /* connect all pairs of triangles that share an edge */
   for (trii = 0; trii < LIST_SIZE(&tris); trii++)
@@ -291,13 +277,6 @@ int Pshortestpath(Ppoly_t *polyp, Ppoint_t eps[2], Ppolyline_t *output) {
         break;
       }
   }
-
-#if defined(DEBUG) && DEBUG >= 1
-  fprintf(stderr, "polypath");
-  for (pnlp = &epnls[1]; pnlp; pnlp = pnlp->link)
-    fprintf(stderr, " %f %f", pnlp->pp->x, pnlp->pp->y);
-  fprintf(stderr, "\n");
-#endif
 
   LIST_FREE(&tris);
   free(dq.pnlps);

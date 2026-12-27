@@ -40,7 +40,7 @@ typedef struct {
     size_t nlevels;
     LIST(v_data *) graphs;
     LIST(ex_vtx_data *) geom_graphs;
-    LIST(int) nvtxs;
+    LIST(size_t) nvtxs;
     /* Node i on level k is mapped to coarse node v2cv[k][i] on level k+1
      */
     LIST(int *) v2cv;
@@ -56,7 +56,7 @@ typedef struct {
     double coarsening_rate; /* 2.5 */
 } levelparms_t;
 
-Hierarchy *create_hierarchy(v_data *graph, int nvtxs, int nedges,
+Hierarchy *create_hierarchy(v_data *graph, size_t nvtxs, int nedges,
                             ex_vtx_data *geom_graph, int ngeom_edges,
                             bool dist2_limit);
 	

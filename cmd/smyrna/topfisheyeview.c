@@ -89,10 +89,9 @@ static v_data *makeGraph(Agraph_t* gg, int *nedges)
 
 static void refresh_old_values(topview * t)
 {
-    int v;
     Hierarchy *hp = t->fisheyeParams.h;
     for (size_t level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
+	for (size_t v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
 	    ex_vtx_data *gg = LIST_GET(&hp->geom_graphs, level);
 	    gg[v].old_physical_x_coord = gg[v].physical_x_coord;
 	    gg[v].old_physical_y_coord = gg[v].physical_y_coord;
@@ -196,7 +195,6 @@ void prepare_topological_fisheye(Agraph_t* g,topview * t)
 static void drawtopfishnodes(topview * t)
 {
     glCompColor color;
-    int v;
     Hierarchy *hp = t->fisheyeParams.h;
     static size_t max_visible_level = 0;
     const glCompColor srcColor = view->Topview->fisheyeParams.srcColor;
@@ -206,9 +204,9 @@ static void drawtopfishnodes(topview * t)
     glPointSize(7);
     glBegin(GL_POINTS);
     for (size_t level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
+	for (size_t v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
 	    float x0, y0;
-	    if (get_temp_coords(t, level, v, &x0, &y0)) {
+	    if (get_temp_coords(t, level, (int)v, &x0, &y0)) {
 
 		if (!(-x0 / view->zoom > view->clipX1 && -x0 / view->zoom < view->clipX2 &&
 		      -y0 / view->zoom > view->clipY1 && -y0 / view->zoom < view->clipY2))
@@ -234,7 +232,7 @@ static void drawtopfishedges(topview * t)
 {
     glCompColor color;
 
-    int v, i, n;
+    int i, n;
     Hierarchy *hp = t->fisheyeParams.h;
     static size_t max_visible_level = 0;
     const glCompColor srcColor = view->Topview->fisheyeParams.srcColor;
@@ -243,10 +241,10 @@ static void drawtopfishedges(topview * t)
     //and edges
     glBegin(GL_LINES);
     for (size_t level = 0; level < hp->nlevels; level++) {
-	for (v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
+	for (size_t v = 0; v < LIST_GET(&hp->nvtxs, level); v++) {
 	    v_data *g = LIST_GET(&hp->graphs, level);
 	    float x0, y0;
-	    if (get_temp_coords(t, level, v, &x0, &y0)) {
+	    if (get_temp_coords(t, level, (int)v, &x0, &y0)) {
 		for (i = 1; i < g[v].nedges; i++) {
 		    float x, y;
 		    n = g[v].edges[i];
