@@ -655,7 +655,7 @@ static int spline_edges_(graph_t *g, expand_t *pmargin, int edgetype) {
 	    if (useEdges && ED_spl(e)) {
 		addEdgeLabels(e);
 		if (Nop == 3 && ED_spl(e)->size > 0) {
-		    // use first bezier, start point and end point will lost
+		    // use first bezier
 		    if (ED_spl(e)->size > 1) {
 			agwarningf("edge %s -> %s : set more than one spline. First used, other dropped.\n", agnameof(n), agnameof(head));
 		    }
@@ -663,6 +663,12 @@ static int spline_edges_(graph_t *g, expand_t *pmargin, int edgetype) {
 		    size_t sz = bez->size;
 		    bez->size = 0;
 		    pointf *pb = bez->list;
+		    // the bezier stops at the base of its arrowheads, so extend it
+		    // to their tips for the new arrowheads to reach the nodes
+		    if (bez->sflag)
+			pb[0] = bez->sp;
+		    if (bez->eflag)
+			pb[sz - 1] = bez->ep;
 		    bez->list = NULL;
 		    gv_free_splines(e);
 		    clip_and_install(e, head, pb, sz, &sinfo);
