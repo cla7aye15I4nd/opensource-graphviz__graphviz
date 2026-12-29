@@ -8774,6 +8774,44 @@ def test_2900_2():
         assert max(float(y) for y in edge.split()[1::2]) < bottom
 
 
+# pytest takes the first of the `xfail` marks below that applies, starting from the
+# bottom: the one for Rocky there, and this one elsewhere
+@pytest.mark.xfail(
+    raises=AssertionError,
+    strict=False,  # the runs of a graph can agree, by chance or on some platforms
+    reason="https://gitlab.com/graphviz/graphviz/-/issues/2920",
+)
+@pytest.mark.skipif(which("sfdp") is None, reason="sfdp not available")
+@pytest.mark.xfail(
+    is_rocky(),
+    strict=True,
+    raises=subprocess.CalledProcessError,
+    reason="libgts unavailable on Rocky Linux",
+)
+@pytest.mark.parametrize(
+    "option, graph",
+    (
+        ("overlap=prism", "b106.gv"),
+        ("smoothing=triangle", "b81.gv"),
+        ("smoothing=triangle", "sl_box_dbl.gv"),
+    ),
+)
+def test_2920(option: str, graph: str):
+    """
+    a layout made with a Delaunay triangulation, which prism uses to remove
+    overlaps and sfdp’s `smoothing=triangle` to smooth, should be the same in
+    every run
+    https://gitlab.com/graphviz/graphviz/-/issues/2920
+    """
+
+    # locate our associated test case in this directory
+    input = Path(__file__).parent / "graphs" / graph
+    assert input.exists(), "unexpectedly missing test case"
+
+    layouts = {run("dot", "-Ksfdp", f"-G{option}", "-Tplain", input) for _ in range(10)}
+    assert len(layouts) == 1, "the layout differs from run to run"
+
+
 def test_MR_5207():
     """
     HTML strings as node names should be preserved in plain output, on both the
