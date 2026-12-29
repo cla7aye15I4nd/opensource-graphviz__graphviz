@@ -9706,6 +9706,67 @@ def test_edgepaint_error_message():
 
 
 @pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
+@pytest.mark.parametrize(
+    "statements",
+    (
+        "delete(NULL, $NG);",
+        # the deletion would happen when the graph is unlocked
+        "lock($NG, 1); delete(NULL, $NG); lock($NG, 0);",
+        # the deletion would happen when the graph is unlocked as `$G`
+        "lock($NG, 1); delete(NULL, $NG);",
+    ),
+)
+def test_gvpr_delete_next_graph(statements: str):
+    """
+    gvpr should refuse to delete `$NG`, because it goes on to process that graph
+
+    Args:
+        statements: GVPR statements that try to delete `$NG`.
+    """
+    # The last case leaves `$NG` locked. `lock($G, 0)` unlocks that graph once it
+    # is `$G`, which is when its deferred deletion would happen, and lets gvpr
+    # close it afterwards. In the other cases, `$G` is not locked and this does
+    # nothing.
+    program = f"""
+      BEG_G {{
+        lock($G, 0);
+        if ($NG != NULL) {{ {statements} }}
+      }}
+      N {{ printf("%s %s\\n", $G.name, $.name); }}
+    """
+
+    graphs = "digraph x { a }\ndigraph y { b }\ndigraph z { c }\n"
+
+    p = subprocess.run(
+        [which("gvpr"), program],
+        input=graphs,
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+
+    assert p.returncode == 0, f"gvpr failed:\n{p.stderr}"
+    assert p.stdout == "x a\ny b\nz c\n", "not all graphs were processed"
+    # `x` and `y` have a next graph, `z` does not
+    assert (
+        p.stderr.count("cannot delete next graph $NG") == 2
+    ), f"gvpr should warn once for each graph that has a next graph:\n{p.stderr}"
+
+
+@pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
+def test_gvpr_delete_from_next_graph():
+    """
+    gvpr should allow a node of `$NG` to be deleted
+    """
+    program = """
+      BEG_G { if ($NG != NULL) { delete($NG, node($NG, "b")); } }
+      N { printf("%s %s\\n", $G.name, $.name); }
+    """
+    output = run(which("gvpr"), program, input="digraph x { a }\ndigraph y { b; c }\n")
+    assert output == "x a\ny c\n", "node of the next graph was not deleted"
+
+
+@pytest.mark.skipif(which("gvpr") is None, reason="gvpr not available")
 def test_lock_graph():
     """GVPR’s `lock` should not misinterpret numbers >INT_MAX"""
 
