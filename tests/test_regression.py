@@ -2880,9 +2880,6 @@ def test_1931():
     assert "line 5\nline 6" in xdot
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1939"
-)
 def test_1939():
     """
     clustering should not cause “trouble in init_rank” errors
@@ -2918,9 +2915,6 @@ def check_clusters_apart(output: str):
         ), f"{a['name']} and {b['name']} overlap"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1939"
-)
 @pytest.mark.parametrize("nested", (False, True))
 @pytest.mark.parametrize("repeat", (2, 10, 32))
 def test_1939_1(repeat: int, nested: bool):
@@ -2950,9 +2944,6 @@ def test_1939_1(repeat: int, nested: bool):
     check_clusters_apart(dot("json", source=source))
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1939"
-)
 @pytest.mark.parametrize("attribute", ("", "newrank=true;", "remincross=false;"))
 @pytest.mark.parametrize(
     "body",

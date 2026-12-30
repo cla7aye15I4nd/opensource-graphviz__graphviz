@@ -125,6 +125,8 @@ static bool constraining_flat_edge(Agraph_t *g, Agedge_t *e);
 static void init_mincross(graph_t *g);
 static void merge2(graph_t *g);
 static void init_mccomp(graph_t *g, size_t c);
+static void untwist_clusters(graph_t *g);
+static void exchange(node_t *v, node_t *w);
 
 /// @param have_vlists Are there vlists that need resetting?
 static void cleanup2(graph_t *g, int64_t nc, bool have_vlists);
@@ -366,6 +368,7 @@ int dot_mincross(graph_t *g) {
   }
 
   merge2(g);
+  untwist_clusters(g);
 
   /* run mincross on contents of each cluster */
   for (int c = 1; c <= GD_n_cluster(g); c++) {
@@ -532,6 +535,175 @@ static void ordered_edges(graph_t *g) {
   }
 }
 
+/// skeletons of sibling clusters on one rank, from left to right
+typedef struct {
+  int *clust; ///< indices into `GD_clust` of the parent
+  int n;      ///< number of elements in `clust`
+  int first;  ///< position of the first cluster that is not placed yet
+} siblings_t;
+
+/// get the node representing a cluster that is not expanded yet on a rank
+static node_t *skeleton_node(graph_t *g, int c, int r) {
+  return GD_rankleader(GD_clust(g)[c])[r];
+}
+
+/// add the skeleton of a cluster to those on its rank, sorted by position
+///
+/// @param g Graph or cluster whose clusters are not expanded yet
+/// @param r Rank of the skeleton
+/// @param c Index of the cluster in `GD_clust(g)`
+/// @param [in,out] s Siblings on this rank, with room for one more
+static void add_sibling(graph_t *g, int r, int c, siblings_t *s) {
+  const int order = ND_order(skeleton_node(g, c, r));
+  int i = s->n++;
+  for (; i > 0 && ND_order(skeleton_node(g, s->clust[i - 1], r)) > order; i--)
+    s->clust[i] = s->clust[i - 1];
+  s->clust[i] = c;
+}
+
+/// find the skeletons of the clusters of `g` on each rank
+///
+/// @param g Graph or cluster whose clusters are not expanded yet
+/// @return Siblings on each rank, starting from the first rank of `g`. The
+///   caller must free this and the `clust` of each rank.
+static siblings_t *get_siblings(graph_t *g) {
+  const int minrank = GD_minrank(g);
+  const size_t n_ranks = (size_t)(GD_maxrank(g) - minrank) + 1;
+  siblings_t *const ranks = gv_calloc(n_ranks, sizeof(siblings_t));
+
+  // count first, as most clusters can be missing on most ranks
+  for (int c = 1; c <= GD_n_cluster(g); c++) {
+    graph_t *const clust = GD_clust(g)[c];
+    for (int r = GD_minrank(clust); r <= GD_maxrank(clust); r++) {
+      assert(r >= minrank && r <= GD_maxrank(g));
+      ++ranks[r - minrank].n;
+    }
+  }
+  for (size_t i = 0; i < n_ranks; i++) {
+    ranks[i].clust = gv_calloc((size_t)ranks[i].n, sizeof(int));
+    ranks[i].n = 0;
+  }
+
+  for (int c = 1; c <= GD_n_cluster(g); c++) {
+    graph_t *const clust = GD_clust(g)[c];
+    for (int r = GD_minrank(clust); r <= GD_maxrank(clust); r++)
+      add_sibling(g, r, c, &ranks[r - minrank]);
+  }
+  return ranks;
+}
+
+/// count the ranks on which each cluster of `g` has another one left of it
+///
+/// @param g Graph or cluster whose clusters are not expanded yet
+/// @param ranks Siblings on each rank
+/// @return Number of ranks for each cluster
+static int *count_blocked(graph_t *g, const siblings_t *ranks) {
+  int *const blocked = gv_calloc((size_t)GD_n_cluster(g) + 1, sizeof(int));
+  for (int r = 0; r <= GD_maxrank(g) - GD_minrank(g); r++) {
+    for (int i = 1; i < ranks[r].n; i++)
+      ++blocked[ranks[r].clust[i]];
+  }
+  return blocked;
+}
+
+/// after placing a cluster, unblock the clusters that are now the leftmost ones
+///
+/// @param clust Cluster that was placed
+/// @param [in,out] ranks Siblings on each rank, whose `first` this updates
+/// @param minrank Rank of the first element of `ranks`
+/// @param place Place in the order for each cluster, 0 if not placed yet
+/// @param [in,out] blocked Number of ranks on which each cluster is blocked
+static void unblock(graph_t *clust, siblings_t *ranks, int minrank,
+                    const int *place, int *blocked) {
+  for (int r = GD_minrank(clust); r <= GD_maxrank(clust); r++) {
+    siblings_t *const s = &ranks[r - minrank];
+    const int old = s->first;
+    while (s->first < s->n && place[s->clust[s->first]] != 0)
+      s->first++;
+    if (s->first != old && s->first < s->n) {
+      assert(blocked[s->clust[s->first]] > 0);
+      --blocked[s->clust[s->first]];
+    }
+  }
+}
+
+/// choose one order for the clusters of `g` to use on all ranks
+///
+/// This repeatedly takes the cluster that has clusters left of it on the fewest
+/// ranks, not counting those already taken.
+///
+/// @param g Graph or cluster whose clusters are not expanded yet
+/// @param [in,out] ranks Siblings on each rank, whose `first` this updates
+/// @param [in,out] place Place in the order for each cluster, all 0 on entry
+/// @return True if the order is already the same on all ranks
+static bool order_siblings(graph_t *g, siblings_t *ranks, int *place) {
+  int *const blocked = count_blocked(g, ranks);
+  bool consistent = true;
+  for (int next = 1; next <= GD_n_cluster(g); next++) {
+    int best = 0;
+    for (int c = 1; c <= GD_n_cluster(g); c++) {
+      if (place[c] == 0 && (best == 0 || blocked[c] < blocked[best]))
+        best = c;
+    }
+    assert(best != 0);
+    consistent &= blocked[best] == 0;
+    place[best] = next;
+    unblock(GD_clust(g)[best], ranks, GD_minrank(g), place, blocked);
+  }
+  free(blocked);
+  return consistent;
+}
+
+/// rearrange the skeletons on a rank, using the same positions
+///
+/// @param g Graph or cluster whose clusters are not expanded yet
+/// @param r Rank to rearrange
+/// @param [in,out] s Siblings on this rank
+/// @param place Place in the new order for each cluster
+static void reorder_siblings(graph_t *g, int r, siblings_t *s,
+                             const int *place) {
+  int *const clust = s->clust;
+  for (int i = 1; i < s->n; i++) {
+    for (int j = i; j > 0 && place[clust[j - 1]] > place[clust[j]]; j--) {
+      node_t *const v = skeleton_node(g, clust[j - 1], r);
+      node_t *const w = skeleton_node(g, clust[j], r);
+      assert(GD_rank(Root)[r].v[ND_order(v)] == v);
+      assert(GD_rank(Root)[r].v[ND_order(w)] == w);
+      exchange(v, w);
+      SWAP(&clust[j - 1], &clust[j]);
+    }
+  }
+  GD_rank(Root)[r].valid = false;
+  if (r > GD_minrank(Root))
+    GD_rank(Root)[r - 1].valid = false;
+}
+
+/// put the clusters of `g` in the same order on all ranks
+///
+/// `dot_position` needs this. Otherwise its constraints are cyclic, which leads
+/// to “trouble in init_rank”. Crossing minimization avoids changes of the
+/// order, but cannot always undo them: it exchanges nodes on one rank at a
+/// time, which moves such a change to the next rank. After this, clusters
+/// cannot trade places any more, as `left2right` keeps nodes of different
+/// clusters apart. The chosen order can have more crossings than necessary.
+///
+/// @param g Graph or cluster whose clusters are not expanded yet
+static void untwist_clusters(graph_t *g) {
+  if (GD_n_cluster(g) < 2)
+    return;
+
+  siblings_t *const ranks = get_siblings(g);
+  int *const place = gv_calloc((size_t)GD_n_cluster(g) + 1, sizeof(int));
+  const bool consistent = order_siblings(g, ranks, place);
+  for (int r = GD_minrank(g); r <= GD_maxrank(g); r++) {
+    if (!consistent)
+      reorder_siblings(g, r, &ranks[r - GD_minrank(g)], place);
+    free(ranks[r - GD_minrank(g)].clust);
+  }
+  free(place);
+  free(ranks);
+}
+
 static int64_t mincross_clust(graph_t *g) {
   int c;
 
@@ -545,6 +717,7 @@ static int64_t mincross_clust(graph_t *g) {
   if (nc < 0) {
     return nc;
   }
+  untwist_clusters(g);
 
   for (c = 1; c <= GD_n_cluster(g); c++) {
     const int64_t mc = mincross_clust(GD_clust(g)[c]);

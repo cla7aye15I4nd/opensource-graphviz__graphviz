@@ -126,6 +126,8 @@ and this project adheres to
 - dot no longer loses an edge between two nodes of the same rank, or draws it
   straight through the nodes in between, when there is little space between its
   end points. #2907
+- dot no longer fails with “trouble in init_rank” when crossing minimization
+  leaves clusters in a different order on different ranks. #1939
 
 ## [16.1.3] – 2026-12-06
 
