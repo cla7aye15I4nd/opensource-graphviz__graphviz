@@ -36,7 +36,6 @@ void delete_flat_edge(Agedge_t *);
 void dot_cleanup(graph_t *g);
 void dot_layout(Agraph_t *g);
 void dot_init_node_edge(graph_t *g);
-void dot_scan_ranks(graph_t *g);
 void enqueue_neighbors(node_queue_t *q, node_t *n0, int pass);
 /// @return 0 on success
 int expand_cluster(Agraph_t *);
@@ -74,8 +73,7 @@ void virtual_weight(Agedge_t *);
 void zapinlist(elist *, Agedge_t *);
 
 Agraph_t *dot_root(void *);
-/// @return 0 on success
-WUR int dot_concentrate(Agraph_t *);
+void dot_concentrate(Agraph_t *);
 /// @return 0 on success
 int dot_mincross(Agraph_t *);
 /// @return 0 on success

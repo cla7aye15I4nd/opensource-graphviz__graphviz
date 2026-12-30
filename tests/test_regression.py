@@ -1172,9 +1172,6 @@ def test_925():
 
 
 @pytest.mark.parametrize("testcase", ("1213-1.dot", "1213-2.dot"))
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1213"
-)
 def test_1213(testcase: str):
     """
     clustering should not trigger “trouble in init_rank” errors
@@ -5113,10 +5110,9 @@ def test_2470():
         "2471_2.dot",
         "2471_3.dot",
         "2471_4.dot",
+        "2471_5.dot",
+        "2471_6.dot",
     ),
-)
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/2471"
 )
 def test_2471(testcase: str):
     """
@@ -5131,6 +5127,31 @@ def test_2471(testcase: str):
 
     # run it through Graphviz
     dot("png", input)
+
+
+def test_concentrate_cluster_extent():
+    """
+    `concentrate=true` should cope with an edge within a cluster being merged with
+    an edge that leaves the cluster
+    https://gitlab.com/graphviz/graphviz/-/issues/2471
+    """
+
+    # the label puts a rank between each pair of nodes, and on that rank the only
+    # part of the cluster is the start shared by `b -> a` and `b -> c`
+    src = """
+        digraph {
+          concentrate=true;
+          subgraph cluster_0 { a; b; }
+          d -> a [label="x"];
+          b -> a;
+          b -> c;
+        }
+        """
+
+    plain = dot("plain", source=src)
+
+    edges = re.findall(r"^edge (\w+) (\w+) ", plain, flags=re.MULTILINE)
+    assert sorted(edges) == [("b", "a"), ("b", "c"), ("d", "a")]
 
 
 @pytest.mark.xfail(
@@ -7662,9 +7683,6 @@ def test_2784():
             raise
 
 
-@pytest.mark.xfail(
-    reason="https://gitlab.com/graphviz/graphviz/-/issues/2796", strict=True
-)
 def test_2796():
     """
     Graphviz should be able to triangulate the points in this graph
@@ -7765,7 +7783,7 @@ def test_2821(testcase: str):
 
 def test_2825():
     """
-    Graphviz should not crash when `rebuild_vlists` returns -1
+    a graph with nested clusters and `concentrate=true` should not fail
     https://gitlab.com/graphviz/graphviz/-/issues/2825
     """
 
@@ -7774,12 +7792,7 @@ def test_2825():
     assert src.exists(), "unexpectedly missing test case"
 
     # run this through Graphviz
-    try:
-        dot("png", src)
-    except subprocess.CalledProcessError as e:
-        # only fail if we crashed, not exited with failure
-        if e.returncode != 1:
-            raise
+    dot("png", src)
 
 
 def test_2827(tmp_path: Path):
