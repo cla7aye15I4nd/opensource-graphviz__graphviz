@@ -25,6 +25,7 @@ and this project adheres to
   it returned its input when no quoting was needed, and a string literal for an
   empty input, so a caller that released the input before using the result read
   freed memory. #2876
+- The Autotools build now defaults to `--with-quartz=yes`.
 
 ### Fixed
 
