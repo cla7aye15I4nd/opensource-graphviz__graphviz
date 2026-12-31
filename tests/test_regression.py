@@ -8,6 +8,7 @@ of these indicates that a past bug has been reintroduced.
 import dataclasses
 import hashlib
 import io
+import itertools
 import json
 import math
 import os
@@ -2879,9 +2880,6 @@ def test_1931():
     assert "line 5\nline 6" in xdot
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1939"
-)
 def test_1939():
     """
     clustering should not cause “trouble in init_rank” errors
@@ -2894,6 +2892,102 @@ def test_1939():
 
     # run it through Graphviz
     dot("svg", input)
+
+
+def check_clusters_apart(output: str):
+    """
+    check that clusters without common nodes do not overlap in JSON output
+
+    Args:
+        output: JSON output of dot
+    """
+
+    clusters = [o for o in json.loads(output)["objects"] if "nodes" in o and "bb" in o]
+    assert len(clusters) > 1, "clusters missing from output"
+
+    for a, b in itertools.combinations(clusters, 2):
+        if set(a["nodes"]) & set(b["nodes"]):
+            continue
+        a_x1, a_y1, a_x2, a_y2 = (float(v) for v in a["bb"].split(","))
+        b_x1, b_y1, b_x2, b_y2 = (float(v) for v in b["bb"].split(","))
+        assert (
+            a_x2 <= b_x1 or b_x2 <= a_x1 or a_y2 <= b_y1 or b_y2 <= a_y1
+        ), f"{a['name']} and {b['name']} overlap"
+
+
+@pytest.mark.parametrize("nested", (False, True))
+@pytest.mark.parametrize("repeat", (2, 10, 32))
+def test_1939_1(repeat: int, nested: bool):
+    """
+    repeated edges within a `group` should not cause “trouble in init_rank” errors
+    https://gitlab.com/graphviz/graphviz/-/issues/1939
+
+    Args:
+        repeat: Number of copies of the edges between the clusters. dot merges the
+            copies and adds up their penalties for crossing other edges.
+        nested: Put the clusters in another cluster?
+    """
+
+    # a variant of 1939.dot
+    source = (
+        "digraph {"
+        f"  subgraph {'cluster2' if nested else 'other'} {{"
+        "    subgraph cluster0 { a1; a2; a3[group=y]; a4[group=y]; }"
+        "    subgraph cluster1 { b1[group=y]; b2[group=y]; b3; }"
+        "  }"
+        "  a1 -> a2; b3 -> a2; b3 -> b2; a4 -> a3;"
+        f"  {'b2 -> a4; a3 -> b1;' * repeat}"
+        "}"
+    )
+
+    # run it through Graphviz
+    check_clusters_apart(dot("json", source=source))
+
+
+@pytest.mark.parametrize("attribute", ("", "newrank=true;", "remincross=false;"))
+@pytest.mark.parametrize(
+    "body",
+    (
+        # three clusters
+        "subgraph cluster_a { a0[group=y]; a1[group=y]; }"
+        "subgraph cluster_b { b0[group=y]; b1[group=y]; }"
+        "subgraph cluster_c { c0[group=y]; c1[group=y]; c2; }"
+        "a0 -> a1; b0 -> b1; b0 -> a1; c0 -> b1; c0 -> b1; c0 -> c1;"
+        "a0 -> c1; a0 -> c1; a0 -> c1;",
+        # nested clusters that start on different ranks, below the first one
+        "t;"
+        "subgraph cluster_p {"
+        "  subgraph cluster_a { a0; a1[group=y]; a2[group=y]; }"
+        "  subgraph cluster_b { b0[group=y]; b1[group=y]; }"
+        "}"
+        "t -> a0; a1 -> a2; b0 -> b1; a1 -> b1; b0 -> a2; b0 -> a2; a0 -> a1;",
+        # two levels of clusters
+        "subgraph cluster_p {"
+        "  subgraph cluster_a { a0[group=y]; a1; }"
+        "  subgraph cluster_b { b0[group=y]; b1; }"
+        "}"
+        "subgraph cluster_q {"
+        "  subgraph cluster_c { c0; c1[group=y]; c2; }"
+        "  subgraph cluster_d { d0; d1[group=y]; }"
+        "}"
+        "c1 -> c2; c1 -> b0; c1 -> b0; a0 -> b0; d0 -> d1; a0 -> d1;",
+    ),
+    ids=("siblings", "ranks", "levels"),
+)
+def test_1939_2(body: str, attribute: str):
+    """
+    clusters should not trade places between ranks
+    https://gitlab.com/graphviz/graphviz/-/issues/1939
+
+    Args:
+        body: Clusters and edges of the graph
+        attribute: Graph attribute to set
+    """
+
+    # run this through Graphviz
+    output = dot("json", source=f"digraph {{ {attribute} {body} }}")
+
+    check_clusters_apart(output)
 
 
 def test_1949():
