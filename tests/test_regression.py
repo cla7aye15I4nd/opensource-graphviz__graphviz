@@ -1472,9 +1472,6 @@ def test_1425_1():
     assert re.search(r"\btable tip\b", svg) is not None, "tooltip not propagated to SVG"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="https://gitlab.com/graphviz/graphviz/-/issues/1435"
-)
 def test_1435():
     """
     triangulation paths should be findable on this graph
@@ -1489,6 +1486,88 @@ def test_1435():
     err = run("dot", "-Tpng", "-o", os.devnull, input, stderr=subprocess.STDOUT)
 
     assert err.strip() == "", "errors were printed"
+
+
+@pytest.mark.parametrize("nodesep", (0, 0.1, 0.25))
+@pytest.mark.parametrize("count", (1, 3))
+@pytest.mark.parametrize("ports", (("", ""), (":s", ":s")))
+def test_2907(ports: tuple[str, str], count: int, nodesep: float):
+    """
+    edges between nodes of the same rank should not be lost if there is little
+    space between them
+    https://gitlab.com/graphviz/graphviz/-/issues/2907
+    """
+    flat = f"b{ports[0]} -> c{ports[1]} [minlen=0]; " * count
+    source = (
+        f"digraph {{ nodesep={nodesep}; newrank=true; subgraph cluster_0 {{ b }} "
+        f"subgraph cluster_1 {{ d; e }} a -> b; {flat}"
+        "c -> d; b -> f [constraint=false] }"
+    )
+    p = subprocess.run(
+        ["dot", "-Tplain"], input=source, capture_output=True, check=False, text=True
+    )
+    assert p.returncode == 0, p.stderr
+    assert p.stderr == "", "dot failed to route an edge"
+
+    edges = re.finditer(
+        r"^edge (?P<tail>\w+) (?P<head>\w+) ", p.stdout, flags=re.MULTILINE
+    )
+    drawn = [(m.group("tail"), m.group("head")) for m in edges]
+    assert sorted(drawn) == [("a", "b")] + [("b", "c")] * count + [
+        ("b", "f"),
+        ("c", "d"),
+    ], "drawn edges differ from those in the graph"
+
+
+def test_2907_1():
+    """
+    an edge between nodes of the same rank should go around the nodes between them
+    https://gitlab.com/graphviz/graphviz/-/issues/2907
+    """
+    source = (
+        "digraph { newrank=true; subgraph cluster_1 { n1; n4 } n2 -> n4; "
+        "n2 -> n0 [constraint=false]; n3 -> n1; n1 -> n2; "
+        "{rank=same; n2; n0; n3} }"
+    )
+    p = subprocess.run(
+        ["dot", "-Tplain"], input=source, capture_output=True, check=False, text=True
+    )
+    assert p.returncode == 0, p.stderr
+    assert p.stderr == "", "dot failed to route an edge"
+
+    node = re.search(
+        r"^node n3 \S+ (?P<y>\S+) \S+ (?P<height>\S+) ", p.stdout, flags=re.MULTILINE
+    )
+    assert node is not None, "node was not drawn"
+    top = float(node.group("y")) + float(node.group("height")) / 2
+
+    edge = re.search(
+        r"^edge n2 n0 \d+ (?P<points>(?:[\d.-]+ )+)", p.stdout, flags=re.MULTILINE
+    )
+    assert edge is not None, "edge was not drawn"
+    assert (
+        max(float(y) for y in edge.group("points").split()[1::2]) > top
+    ), "edge does not go above node n3"
+
+
+def test_2907_2():
+    """
+    a flat edge from a port of a wide node to one of a tall node should not be lost
+    https://gitlab.com/graphviz/graphviz/-/issues/2907
+    """
+    source = (
+        "digraph { nodesep=0.02; a [height=2]; c [width=2]; "
+        "b [shape=point, width=0.01, height=0.01]; {rank=same; a; b; c} "
+        "a -> b -> c [style=invis]; c:w -> a:e }"
+    )
+    p = subprocess.run(
+        ["dot", "-Tplain"], input=source, capture_output=True, check=False, text=True
+    )
+    assert p.returncode == 0, p.stderr
+    assert p.stderr == "", "dot failed to route an edge"
+    assert (
+        re.search(r"^edge c a ", p.stdout, flags=re.MULTILINE) is not None
+    ), "edge c -> a was not drawn"
 
 
 def test_1436():

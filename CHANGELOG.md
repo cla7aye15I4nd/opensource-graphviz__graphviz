@@ -123,6 +123,9 @@ and this project adheres to
   rank direction. This could lead to “rebuild_vlists: lead is null” or “trouble
   in init_rank” errors and no output. Some graphs that did not fail are now laid
   out differently. #2471
+- dot no longer loses an edge between two nodes of the same rank, or draws it
+  straight through the nodes in between, when there is little space between its
+  end points. #2907
 
 ## [16.1.3] – 2026-12-06
 
