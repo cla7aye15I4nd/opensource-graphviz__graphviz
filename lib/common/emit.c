@@ -359,10 +359,8 @@ static char **checkClusterStyle(graph_t *sg, graphviz_polygon_style_t *flagp) {
   graphviz_polygon_style_t istyle = {0};
 
   if ((style = agget(sg, "style")) != 0 && style[0]) {
-    char **pp;
-    char *p;
-    pp = pstyle = parse_style(style);
-    while ((p = *pp)) {
+    pstyle = parse_style(style);
+    for (char **pp = pstyle, *p; (p = *pp);) {
       if (streq(p, "filled")) {
         istyle.filled = true;
         pp++;
@@ -1756,9 +1754,6 @@ static void emit_node(GVJ_t *job, node_t *n) {
   GVC_t *gvc = job->gvc;
   char *s;
   char *style;
-  char **styles = NULL;
-  char **sp;
-  char *p;
 
   if (ND_shape(n)                            /* node has a shape */
       && node_in_layer(job, agraphof(n), n)  /* and is in layer */
@@ -1774,9 +1769,8 @@ static void emit_node(GVJ_t *job, node_t *n) {
 
     style = late_string(n, N_style, "");
     if (style[0]) {
-      styles = parse_style(style);
-      sp = styles;
-      while ((p = *sp++)) {
+      char **const styles = parse_style(style);
+      for (char **sp = styles, *p; (p = *sp++);) {
         if (streq(p, "invis"))
           return;
       }
@@ -2317,7 +2311,6 @@ static void emit_edge_graphics(GVJ_t *job, edge_t *e, char **styles) {
   splines offspl, tmpspl;
   pointf pf0, pf1, pf2 = {0, 0}, pf3, *offlist, *tmplist;
   double arrowsize, numc2, penwidth = job->obj->penwidth;
-  char *p;
   bool tapered = false;
   agxbuf buf = {0};
 
@@ -2329,7 +2322,7 @@ static void emit_edge_graphics(GVJ_t *job, edge_t *e, char **styles) {
 
     if (styles) {
       char **sp = styles;
-      while ((p = *sp++)) {
+      for (char *p; (p = *sp++);) {
         if (streq(p, "tapered")) {
           tapered = true;
           break;
@@ -2339,7 +2332,7 @@ static void emit_edge_graphics(GVJ_t *job, edge_t *e, char **styles) {
 
     /* need to know how many colors separated by ':' */
     size_t numc = 0;
-    for (p = color; *p; p++) {
+    for (char *p = color; *p; p++) {
       if (*p == ':')
         numc++;
       else if (*p == ';')
@@ -2991,8 +2984,6 @@ static void emit_edge(GVJ_t *job, edge_t *e) {
   char *s;
   char *style;
   char **styles = NULL;
-  char **sp;
-  char *p;
 
   if (edge_in_box(e, job->clip) && edge_in_layer(job, e)) {
 
@@ -3017,8 +3008,7 @@ static void emit_edge(GVJ_t *job, edge_t *e) {
      */
     if (style[0]) {
       styles = parse_style(style);
-      sp = styles;
-      while ((p = *sp++)) {
+      for (char **sp = styles, *p; (p = *sp++);) {
         if (streq(p, "invis"))
           return;
       }
